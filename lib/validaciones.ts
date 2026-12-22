@@ -1,0 +1,30 @@
+import { z } from "zod";
+
+/** Saca espacios, puntos, guiones, paréntesis y "+". Si queda algo que no es dígito, se rechaza. */
+function soloDigitos(min: number, max: number) {
+  return z
+    .string()
+    .transform((texto) => texto.replace(/[\s.\-()+]/g, ""))
+    .pipe(z.string().regex(new RegExp(`^[0-9]{${min},${max}}$`)));
+}
+
+const itemSchema = z.object({
+  id: z.int().positive(),
+  cantidad: z.int().min(1).max(99),
+});
+
+const clienteSchema = z.object({
+  nombre: z.string().trim().min(2).max(80),
+  mail: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  whatsapp: soloDigitos(8, 15),
+  dni: soloDigitos(7, 8),
+});
+
+export const checkoutSchema = z.object({
+  items: z.array(itemSchema).min(1).max(30),
+  cliente: clienteSchema,
+});
+
+export type ItemCarrito = z.infer<typeof itemSchema>;
+export type Cliente = z.infer<typeof clienteSchema>;
+export type CheckoutInput = z.infer<typeof checkoutSchema>;

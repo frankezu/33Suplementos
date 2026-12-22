@@ -1,0 +1,106 @@
+import { describe, expect, test } from "vitest";
+import { filaAVariante } from "./modelo";
+import { titulo } from "./variante";
+
+// Forma de select("*, productos(*, marcas(nombre), categorias(nombre))") sobre variantes.
+function fila(variante: object = {}, producto: object = {}) {
+  return {
+    id: 1,
+    producto_id: 7,
+    sabor: "Chocolate",
+    tamano: "1 kg",
+    precio: 50000,
+    precio_oferta: null,
+    stock: 6,
+    imagen: null,
+    activo: true,
+    creado_en: "2026-12-21T00:00:00+00:00",
+    productos: {
+      id: 7,
+      marca_id: 5,
+      submarca: "Platinum",
+      nombre: "Whey Protein",
+      categoria_id: 1,
+      descripcion: "Texto de prueba.",
+      imagen: "https://ejemplo.test/producto.jpg",
+      activo: true,
+      creado_en: "2026-12-21T00:00:00+00:00",
+      marcas: { nombre: "Star Nutrition" },
+      categorias: { nombre: "Proteína" },
+      ...producto,
+    },
+    ...variante,
+  };
+}
+
+describe("filaAVariante", () => {
+  test("fila válida → Variante plana", () => {
+    expect(filaAVariante(fila())).toEqual({
+      id: 1,
+      productoId: 7,
+      marca: "Star Nutrition",
+      submarca: "Platinum",
+      nombre: "Whey Protein",
+      categoria: "Proteína",
+      sabor: "Chocolate",
+      tamano: "1 kg",
+      precio: 50000,
+      precioOferta: null,
+      precioVigente: 50000,
+      stock: 6,
+      visible: true,
+      imagen: "https://ejemplo.test/producto.jpg",
+      descripcion: "Texto de prueba.",
+    });
+  });
+
+  test("oferta menor → precioVigente = oferta", () => {
+    expect(filaAVariante(fila({ precio_oferta: 45000 }))).toMatchObject({
+      precio: 50000,
+      precioOferta: 45000,
+      precioVigente: 45000,
+    });
+  });
+
+  test.each([50000, 60000])("oferta mayor o igual (%i) → se ignora", (oferta) => {
+    expect(filaAVariante(fila({ precio_oferta: oferta }))).toMatchObject({
+      precioOferta: null,
+      precioVigente: 50000,
+    });
+  });
+
+  // El editor de Supabase puede guardar un texto vacío en lugar de NULL.
+  test.each([null, "", "  "])("variante sin imagen (%j) usa la del producto", (imagen) => {
+    expect(filaAVariante(fila({ imagen }))?.imagen).toBe("https://ejemplo.test/producto.jpg");
+  });
+
+  test("variante con imagen reemplaza la del producto", () => {
+    const imagen = "https://ejemplo.test/variante.jpg";
+    expect(filaAVariante(fila({ imagen }))?.imagen).toBe(imagen);
+  });
+
+  test("producto inactivo → visible false", () => {
+    expect(filaAVariante(fila({}, { activo: false }))?.visible).toBe(false);
+  });
+
+  test("variante inactiva → visible false", () => {
+    expect(filaAVariante(fila({ activo: false }))?.visible).toBe(false);
+  });
+
+  test("fila sin producto → null", () => {
+    expect(filaAVariante(fila({ productos: null }))).toBeNull();
+  });
+});
+
+describe("titulo", () => {
+  test("titulo completo", () => {
+    expect(titulo(filaAVariante(fila())!)).toBe(
+      "Star Nutrition Platinum Whey Protein Chocolate 1 kg",
+    );
+  });
+
+  test("titulo omite submarca y sabor vacíos", () => {
+    const v = filaAVariante(fila({ sabor: "" }, { submarca: null }))!;
+    expect(titulo(v)).toBe("Star Nutrition Whey Protein 1 kg");
+  });
+});

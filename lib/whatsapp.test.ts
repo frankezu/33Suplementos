@@ -1,0 +1,22 @@
+import { expect, test } from "vitest";
+import { linkWhatsApp, textoComprobante, textoConsulta } from "./whatsapp";
+
+test("linkWhatsApp limpia el número y codifica el texto", () => {
+  expect(linkWhatsApp("+54 9 11 0000-0000", "Hola, ¿pedido #12 & más?")).toBe(
+    "https://wa.me/5491100000000?text=Hola%2C%20%C2%BFpedido%20%2312%20%26%20m%C3%A1s%3F",
+  );
+});
+
+test.each(["", "   ", "sin número"])("número vacío (%j) → null", (numero) => {
+  expect(linkWhatsApp(numero, "Hola")).toBeNull();
+});
+
+test("textoConsulta usa el nombre completo de la tienda", () => {
+  expect(textoConsulta()).toBe("Hola, tengo una consulta sobre 33 Suplementos.");
+});
+
+test("textoComprobante usa #id y formato es-AR", () => {
+  expect(textoComprobante(12, 63000)).toBe(
+    "Hola, te envío el comprobante del pedido #12 por $63.000.",
+  );
+});

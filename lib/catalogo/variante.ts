@@ -1,0 +1,25 @@
+// Sin Zod a propósito: esto también lo usa el navegador.
+
+export type Variante = {
+  id: number;
+  productoId: number;
+  marca: string;
+  submarca: string | null;
+  nombre: string;
+  categoria: string;
+  sabor: string | null;
+  tamano: string | null;
+  precio: number;
+  /** Solo si es menor que el precio; si no, null. */
+  precioOferta: number | null;
+  precioVigente: number;
+  stock: number;
+  visible: boolean;
+  imagen: string | null;
+  descripcion: string;
+};
+
+/** Nombre completo para mostrar, sin los datos vacíos. */
+export function titulo(v: Variante): string {
+  return [v.marca, v.submarca, v.nombre, v.sabor, v.tamano].filter(Boolean).join(" ");
+}

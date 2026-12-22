@@ -1,0 +1,42 @@
+import { Footer } from "@/components/layout/footer";
+import { BotonFlotante } from "@/components/whatsapp/boton-flotante";
+import { getCatalogo, getConfig } from "@/lib/catalogo";
+import { agruparPorCategoria } from "@/lib/catalogo/categorias";
+import { linkMaps } from "@/lib/maps";
+import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
+import { Encabezado } from "./encabezado";
+
+export const revalidate = 300;
+
+/** El encabezado y el pie no pueden tirar abajo la tienda: si un dato falla, se omite. */
+async function oNull<T>(promesa: Promise<T>): Promise<T | null> {
+  try {
+    return await promesa;
+  } catch (error) {
+    console.error("[tienda]", error instanceof Error ? error.message : "error desconocido");
+    return null;
+  }
+}
+
+export default async function TiendaLayout({ children }: { children: React.ReactNode }) {
+  const [config, variantes] = await Promise.all([oNull(getConfig()), oNull(getCatalogo())]);
+  const linkConsulta = config && linkWhatsApp(config.whatsappTienda, textoConsulta());
+  const categorias = agruparPorCategoria(variantes ?? []).map(({ nombre, ancla }) => ({
+    nombre,
+    href: `/#${ancla}`,
+  }));
+
+  return (
+    <>
+      <Encabezado categorias={categorias} />
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-12">{children}</main>
+      <Footer
+        direccionRetiro={config?.direccionRetiro ?? ""}
+        horarioRetiro={config?.horarioRetiro ?? ""}
+        linkMapa={linkMaps(config?.direccionRetiro ?? "")}
+        linkWhatsApp={linkConsulta}
+      />
+      {linkConsulta && <BotonFlotante href={linkConsulta} />}
+    </>
+  );
+}
