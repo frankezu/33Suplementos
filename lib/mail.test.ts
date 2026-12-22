@@ -58,6 +58,7 @@ const datos: DatosMail = {
     whatsappTienda: "5491100000000",
     instagram: "",
     linkMapa: "",
+    correoContacto: "",
   },
 };
 
@@ -84,7 +85,7 @@ describe("mailCliente", () => {
       "https://wa.me/5491100000000?text=",
       "Adjuntá la foto o el PDF del comprobante en el chat.",
       "Gimnasio de prueba",
-      "Coordiná el día y la hora con el vendedor.",
+      "Coordiná con nosotros por WhatsApp el día y la hora.",
       "Star Nutrition Platinum Whey Protein Chocolate 1 kg",
       "$115.000",
       "-$11.500",

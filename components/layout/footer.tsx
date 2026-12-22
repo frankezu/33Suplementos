@@ -1,5 +1,7 @@
-import { MapPin, MessageCircle } from "lucide-react";
-import { Wordmark } from "@/components/marca/wordmark";
+import { Mail, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
+import { IconoWhatsApp } from "@/components/whatsapp/icono";
+import { LinkInicio } from "./link-inicio";
 
 type FooterProps = {
   direccionRetiro: string;
@@ -10,7 +12,25 @@ type FooterProps = {
   linkWhatsApp: string | null;
   /** Null si no hay cuenta de Instagram cargada. */
   linkInstagram: string | null;
+  telefono: string;
+  /** Null si no hay teléfono cargado. */
+  linkTelefono: string | null;
+  correo: string;
+  /** Null si no hay correo cargado. */
+  linkCorreo: string | null;
+  anio: number;
 };
+
+function LinkPagina({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-7 w-fit items-center underline-offset-4 hover:underline"
+    >
+      {children}
+    </Link>
+  );
+}
 
 function LinkExterno({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -19,6 +39,18 @@ function LinkExterno({ href, children }: { href: string; children: React.ReactNo
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex h-11 items-center gap-2 underline underline-offset-4 [&_svg]:size-5"
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Teléfono o correo: abre la app del dispositivo, sin pestaña nueva. */
+function DatoContacto({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      className="flex min-h-11 items-center gap-2 break-all underline-offset-4 hover:underline [&_svg]:size-5 [&_svg]:shrink-0"
     >
       {children}
     </a>
@@ -51,16 +83,22 @@ function IconoInstagram() {
 
 export function Footer(p: FooterProps) {
   const { lugarRetiro, direccionRetiro, linkMapa, linkWhatsApp, linkInstagram } = p;
+  const { telefono, linkTelefono, correo, linkCorreo, anio } = p;
   return (
     <footer className="border-t">
-      {/* El espacio de abajo deja lugar al botón flotante de WhatsApp. */}
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-8 pb-24 text-sm sm:grid-cols-3">
-        <Wordmark className="text-xl" />
+      {/* El espacio de abajo deja lugar al botón flotante y a la insignia de Netlify. */}
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-8 pb-36 text-sm sm:grid-cols-3 xl:pb-24">
+        <div>
+          <LinkInicio className="-mt-3 flex min-h-11 w-fit items-center" classNameNombre="text-xl" />
+          <p className="-mt-1 mb-3 text-texto-suave">© {anio} Todos los derechos reservados.</p>
+          <LinkPagina href="/preguntas-frecuentes">Preguntas frecuentes</LinkPagina>
+          <LinkPagina href="/sobre-nosotros">Sobre nosotros</LinkPagina>
+        </div>
         {(lugarRetiro || direccionRetiro) && (
           <section>
-            <h2 className="mb-1 font-titulo font-bold">Retiro en el gimnasio</h2>
-            <p className="text-base font-medium">{lugarRetiro}</p>
-            <p className="text-texto-suave">{direccionRetiro}</p>
+            <h2 className="mb-2 text-texto-suave">Punto de retiro</h2>
+            <p className="font-titulo text-lg font-bold">{lugarRetiro}</p>
+            <p className="text-texto/80">{direccionRetiro}</p>
             {linkMapa && (
               <LinkExterno href={linkMapa}>
                 <MapPin aria-hidden /> Ver en Google Maps
@@ -68,10 +106,20 @@ export function Footer(p: FooterProps) {
             )}
           </section>
         )}
-        {(linkWhatsApp || linkInstagram) && (
+        {(linkWhatsApp || linkInstagram || linkTelefono || linkCorreo) && (
           <section>
-            <h2 className="mb-3 font-titulo font-bold">Contacto</h2>
-            <div className="flex flex-wrap gap-3">
+            <h2 className="text-texto-suave">Contacto</h2>
+            {linkTelefono && (
+              <DatoContacto href={linkTelefono}>
+                <Phone aria-hidden /> {telefono}
+              </DatoContacto>
+            )}
+            {linkCorreo && (
+              <DatoContacto href={linkCorreo}>
+                <Mail aria-hidden /> {correo}
+              </DatoContacto>
+            )}
+            <div className="mt-3 flex flex-wrap gap-3">
               {linkInstagram && (
                 <BotonContacto href={linkInstagram}>
                   <IconoInstagram /> Instagram
@@ -79,7 +127,7 @@ export function Footer(p: FooterProps) {
               )}
               {linkWhatsApp && (
                 <BotonContacto href={linkWhatsApp}>
-                  <MessageCircle aria-hidden /> WhatsApp
+                  <IconoWhatsApp /> WhatsApp
                 </BotonContacto>
               )}
             </div>

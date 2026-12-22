@@ -3,7 +3,7 @@
 import { Menu, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Wordmark } from "@/components/marca/wordmark";
+import { LinkInicio } from "./link-inicio";
 
 export type LinkCategoria = { nombre: string; href: string };
 
@@ -40,9 +40,11 @@ export function Header({ cantidadCarrito, categorias }: HeaderProps) {
           {abierto ? <X aria-hidden /> : <Menu aria-hidden />}
         </button>
 
-        <Link href="/" onClick={cerrar} className={`flex h-11 items-center lg:w-fit ${FOCO}`}>
-          <Wordmark className="text-xl lg:text-2xl" />
-        </Link>
+        <LinkInicio
+          onClick={cerrar}
+          className={`flex h-11 items-center lg:w-fit ${FOCO}`}
+          classNameNombre="text-xl lg:text-2xl"
+        />
 
         {/* "Productos" es la lista completa; las categorías son partes de ella y van más suaves. */}
         <nav aria-label="Principal" className="hidden items-center lg:flex">

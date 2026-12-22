@@ -10,6 +10,7 @@ export type ConfigTienda = {
   whatsappTienda: string;
   instagram: string;
   linkMapa: string;
+  correoContacto: string;
 };
 
 const filaSchema = z.object({
@@ -19,10 +20,11 @@ const filaSchema = z.object({
   titular: z.string(),
   direccion_retiro: z.string(),
   whatsapp_tienda: z.string(),
-  // Se agregaron después (0002 a 0004): si la columna todavía no existe, cuenta como vacía.
+  // Se agregaron después (0002 a 0005): si la columna todavía no existe, cuenta como vacía.
   instagram: z.string().default(""),
   link_mapa: z.string().default(""),
   lugar_retiro: z.string().default(""),
+  correo_contacto: z.string().default(""),
 });
 
 /** Convierte la fila de `config`. Si falta o no es válida: textos vacíos y sin descuento. */
@@ -39,5 +41,6 @@ export function filaAConfig(fila: unknown): ConfigTienda {
     whatsappTienda: datos?.whatsapp_tienda ?? "",
     instagram: datos?.instagram ?? "",
     linkMapa: datos?.link_mapa ?? "",
+    correoContacto: datos?.correo_contacto ?? "",
   };
 }

@@ -95,7 +95,7 @@ export function mailCliente(d: DatosMail): Mail {
         ["Lugar", d.config.lugarRetiro],
         ["Dirección", d.config.direccionRetiro],
       ]),
-      "<p>Coordiná el día y la hora con el vendedor.</p>",
+      "<p>Coordiná con nosotros por WhatsApp el día y la hora.</p>",
     ]
       .filter(Boolean)
       .join("\n"),

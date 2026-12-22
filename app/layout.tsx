@@ -18,6 +18,8 @@ export const metadata: Metadata = {
     template: "%s · 33 Suplementos",
   },
   description: "Suplementos para tu entrenamiento. Retiro en el gimnasio.",
+  // Tienda en prueba: que los buscadores no la muestren. Se saca al abrir al público.
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -74,7 +74,7 @@ export function Confirmacion(p: ConfirmacionProps) {
             ["Dirección", p.direccionRetiro],
           ]}
         />
-        <p>Coordiná el día y la hora con el vendedor.</p>
+        <p>Coordiná con nosotros por WhatsApp el día y la hora.</p>
       </section>
     </div>
   );

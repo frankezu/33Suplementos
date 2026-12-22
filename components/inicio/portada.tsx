@@ -23,7 +23,7 @@ export function Portada({ titulo, texto, beneficio, boton }: PortadaProps) {
         {titulo}
       </h1>
       <div className="flex flex-col gap-3 text-lg sm:text-xl">
-        <p className="text-texto-suave">{texto}</p>
+        <p className="text-balance text-texto-suave">{texto}</p>
         {beneficio && <p className="font-bold">{beneficio}</p>}
       </div>
       <Link

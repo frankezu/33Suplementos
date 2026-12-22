@@ -1,6 +1,7 @@
 import { Footer } from "@/components/layout/footer";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
+import { linkCorreo, linkTelefono, textoTelefono } from "@/lib/contacto";
 import { linkInstagram } from "@/lib/instagram";
 import { linkMaps } from "@/lib/maps";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
@@ -37,6 +38,11 @@ export default async function TiendaLayout({ children }: { children: React.React
         linkMapa={linkMaps(config?.direccionRetiro ?? "", config?.linkMapa)}
         linkWhatsApp={linkConsulta}
         linkInstagram={linkInstagram(config?.instagram ?? "")}
+        telefono={textoTelefono(config?.whatsappTienda ?? "")}
+        linkTelefono={linkTelefono(config?.whatsappTienda ?? "")}
+        correo={config?.correoContacto ?? ""}
+        linkCorreo={linkCorreo(config?.correoContacto ?? "")}
+        anio={new Date().getFullYear()}
       />
       {linkConsulta && <Flotante href={linkConsulta} />}
     </>
