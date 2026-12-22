@@ -42,7 +42,7 @@ const config = {
   cvu: "0000000000000000000000",
   titular: "Titular de prueba",
   direccionRetiro: "Dirección de prueba 123",
-  horarioRetiro: "Lunes a viernes de 8 a 22 h",
+  lugarRetiro: "Gimnasio de prueba",
   whatsappTienda: "",
 };
 
@@ -90,7 +90,7 @@ test("crea pedido con descuento de config y manda 2 mails", async () => {
     cvu: "0000000000000000000000",
     titular: "Titular de prueba",
     direccionRetiro: "Dirección de prueba 123",
-    horarioRetiro: "Lunes a viernes de 8 a 22 h",
+    lugarRetiro: "Gimnasio de prueba",
     whatsappTienda: "",
   });
   expect(crearPedido).toHaveBeenCalledExactlyOnceWith({

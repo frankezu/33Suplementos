@@ -29,7 +29,7 @@ export function Gracias() {
       cvu={pedido.cvu}
       titular={pedido.titular}
       direccionRetiro={pedido.direccionRetiro}
-      horarioRetiro={pedido.horarioRetiro}
+      lugarRetiro={pedido.lugarRetiro}
       linkComprobante={linkWhatsApp(
         pedido.whatsappTienda,
         textoComprobante(pedido.pedidoId, pedido.total),

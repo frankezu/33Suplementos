@@ -7,7 +7,7 @@ type ConfirmacionProps = {
   cvu: string;
   titular: string;
   direccionRetiro: string;
-  horarioRetiro: string;
+  lugarRetiro: string;
   /** Null si la tienda no tiene WhatsApp cargado. */
   linkComprobante: string | null;
 };
@@ -70,10 +70,11 @@ export function Confirmacion(p: ConfirmacionProps) {
         <h2 className="font-titulo text-xl font-bold">Retiro en el gimnasio</h2>
         <Datos
           filas={[
+            ["Lugar", p.lugarRetiro],
             ["Dirección", p.direccionRetiro],
-            ["Horario", p.horarioRetiro],
           ]}
         />
+        <p>Coordiná el día y la hora con el vendedor.</p>
       </section>
     </div>
   );

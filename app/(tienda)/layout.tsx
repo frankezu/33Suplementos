@@ -33,7 +33,7 @@ export default async function TiendaLayout({ children }: { children: React.React
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-12">{children}</main>
       <Footer
         direccionRetiro={config?.direccionRetiro ?? ""}
-        horarioRetiro={config?.horarioRetiro ?? ""}
+        lugarRetiro={config?.lugarRetiro ?? ""}
         linkMapa={linkMaps(config?.direccionRetiro ?? "", config?.linkMapa)}
         linkWhatsApp={linkConsulta}
         linkInstagram={linkInstagram(config?.instagram ?? "")}

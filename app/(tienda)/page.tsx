@@ -9,13 +9,17 @@ export const revalidate = 300;
 export default async function Inicio() {
   const [variantes, { descuentoTransferencia }] = await Promise.all([getCatalogo(), getConfig()]);
   const enOferta = ofertas(variantes, 4);
-  const descuento = descuentoTransferencia > 0 ? ` con ${descuentoTransferencia} % de descuento` : "";
 
   return (
     <>
       <Portada
-        titulo="Suplementos para tu entrenamiento"
-        texto={`Pagá por transferencia${descuento} y retirá en el gimnasio.`}
+        titulo="Las mejores marcas del país, en Allen"
+        texto="Comprá hoy y retirá mañana mismo."
+        beneficio={
+          descuentoTransferencia > 0
+            ? `${descuentoTransferencia} % de descuento por transferencia`
+            : null
+        }
         boton={{ texto: "Ver productos", href: "/productos" }}
       />
       {enOferta.length > 0 && (

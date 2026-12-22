@@ -7,7 +7,7 @@ const vacia = {
   cvu: "",
   titular: "",
   direccionRetiro: "",
-  horarioRetiro: "",
+  lugarRetiro: "",
   whatsappTienda: "",
   instagram: "",
   linkMapa: "",
@@ -20,7 +20,7 @@ const fila = {
   cvu: "0000000000000000000000",
   titular: "Titular de prueba",
   direccion_retiro: "Dirección de prueba 123",
-  horario_retiro: "Lunes a viernes de 8 a 22 h",
+  lugar_retiro: "Gimnasio de prueba",
   whatsapp_tienda: "",
   instagram: "@tienda.de_prueba",
   link_mapa: "https://maps.app.goo.gl/AbC123",
@@ -34,7 +34,7 @@ describe("filaAConfig", () => {
       cvu: "0000000000000000000000",
       titular: "Titular de prueba",
       direccionRetiro: "Dirección de prueba 123",
-      horarioRetiro: "Lunes a viernes de 8 a 22 h",
+      lugarRetiro: "Gimnasio de prueba",
       whatsappTienda: "",
       instagram: "@tienda.de_prueba",
       linkMapa: "https://maps.app.goo.gl/AbC123",
@@ -42,10 +42,11 @@ describe("filaAConfig", () => {
   });
 
   test("base sin las columnas agregadas después → el resto de la config se lee igual", () => {
-    expect(filaAConfig({ ...fila, instagram: undefined, link_mapa: undefined })).toMatchObject({
+    expect(filaAConfig({ ...fila, instagram: undefined, link_mapa: undefined, lugar_retiro: undefined })).toMatchObject({
       alias: "alias.de.prueba",
       instagram: "",
       linkMapa: "",
+      lugarRetiro: "",
     });
   });
 

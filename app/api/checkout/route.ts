@@ -64,7 +64,7 @@ export async function POST(req: Request): Promise<Response> {
 
   await mandarMails({ pedidoId, cliente, lineas, subtotal, descuento, total, config });
 
-  const { alias, cvu, titular, direccionRetiro, horarioRetiro, whatsappTienda } = config;
+  const { alias, cvu, titular, direccionRetiro, lugarRetiro, whatsappTienda } = config;
   return Response.json({
     pedidoId,
     total,
@@ -73,7 +73,7 @@ export async function POST(req: Request): Promise<Response> {
     cvu,
     titular,
     direccionRetiro,
-    horarioRetiro,
+    lugarRetiro,
     whatsappTienda,
   } satisfies PedidoConfirmado);
 }

@@ -9,7 +9,7 @@ const pedido = {
   cvu: "",
   titular: "",
   direccionRetiro: "",
-  horarioRetiro: "",
+  lugarRetiro: "",
   whatsappTienda: "",
 };
 

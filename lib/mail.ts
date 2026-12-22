@@ -92,9 +92,10 @@ export function mailCliente(d: DatosMail): Mail {
       link && `<p><a href="${escapar(link)}">Enviar comprobante por WhatsApp</a><br>Adjuntá la foto o el PDF del comprobante en el chat.</p>`,
       "<h2>Retiro en el gimnasio</h2>",
       datos([
+        ["Lugar", d.config.lugarRetiro],
         ["Dirección", d.config.direccionRetiro],
-        ["Horario", d.config.horarioRetiro],
       ]),
+      "<p>Coordiná el día y la hora con el vendedor.</p>",
     ]
       .filter(Boolean)
       .join("\n"),
