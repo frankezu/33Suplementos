@@ -8,3 +8,9 @@ export function ofertas(variantes: Variante[], maximo: number): Variante[] {
     .sort((a, b) => proporcion(a) - proporcion(b))
     .slice(0, maximo);
 }
+
+/** Descuento de la oferta en porcentaje entero. Null si no hay oferta o es menor al 1 %. */
+export function porcentajeOferta({ precio, precioOferta }: Variante): number | null {
+  if (precioOferta === null) return null;
+  return Math.floor(((precio - precioOferta) * 100) / precio) || null;
+}

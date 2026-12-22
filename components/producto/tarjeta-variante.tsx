@@ -8,6 +8,8 @@ import { cn } from "@/lib/utils";
 
 type TarjetaVarianteProps = {
   variante: Variante;
+  /** Null si no está en oferta. */
+  porcentajeOferta: number | null;
   onAgregar: () => void;
   /** Ya está en el carrito. */
   agregado: boolean;
@@ -15,7 +17,12 @@ type TarjetaVarianteProps = {
 
 const unir = (...partes: (string | null)[]) => partes.filter(Boolean).join(" · ");
 
-export function TarjetaVariante({ variante: v, onAgregar, agregado }: TarjetaVarianteProps) {
+export function TarjetaVariante({
+  variante: v,
+  porcentajeOferta,
+  onAgregar,
+  agregado,
+}: TarjetaVarianteProps) {
   return (
     <article className="flex h-full flex-col bg-panel/40 shadow-base">
       <div className="relative aspect-square bg-panel">
@@ -34,6 +41,12 @@ export function TarjetaVariante({ variante: v, onAgregar, agregado }: TarjetaVar
           >
             {v.nombre}
           </div>
+        )}
+        {porcentajeOferta !== null && (
+          <p className="absolute top-2 left-2 bg-oferta px-2 py-1 leading-none font-titulo font-bold">
+            <span aria-hidden>-{porcentajeOferta} %</span>
+            <span className="sr-only">{porcentajeOferta} % de descuento</span>
+          </p>
         )}
       </div>
 

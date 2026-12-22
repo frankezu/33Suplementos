@@ -7,7 +7,7 @@
 /*
  * Este es el ÚNICO archivo que conoce los colores reales.
  * Los componentes usan solo los tokens por uso (bg-fondo, bg-panel, bg-accion,
- * text-texto, text-texto-suave, bg-whatsapp). Para cambiar el diseño, se cambia acá.
+ * text-texto, text-texto-suave, bg-whatsapp, bg-oferta). Para cambiar el diseño, se cambia acá.
  */
 :root {
   /* 1. Paleta de la marca */
@@ -24,6 +24,8 @@
   --texto: var(--paleta-hielo);
   --texto-suave: var(--paleta-lavanda);
   --whatsapp: #25d366;
+  /* Fuera de la paleta de la marca: solo la etiqueta de descuento. */
+  --oferta: #dc2626;
   /* Se redondea solo lo que se toca (botones, campos). Los bloques van rectos. */
   --radius: 0.5rem;
 
@@ -56,6 +58,7 @@
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
   --color-whatsapp: var(--whatsapp);
+  --color-oferta: var(--oferta);
 
   /* Fuentes: font-titulo (Space Grotesk) y font-texto (Inter), cargadas en app/layout.tsx */
   --font-titulo: var(--fuente-titulo);
