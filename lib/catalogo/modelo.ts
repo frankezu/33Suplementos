@@ -7,6 +7,12 @@ const textoOpcional = z
   .nullable()
   .transform((texto) => texto?.trim() || null);
 
+// Mismo origen que `images.remotePatterns` en next.config.ts: con otro, next/image tira error.
+const FOTO_DE_SUPABASE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//;
+
+/** Una foto de otro sitio cuenta como "sin foto". */
+const foto = textoOpcional.transform((url) => (url && FOTO_DE_SUPABASE.test(url) ? url : null));
+
 const filaSchema = z.object({
   id: z.int().positive(),
   producto_id: z.int().positive(),
@@ -15,13 +21,13 @@ const filaSchema = z.object({
   precio: z.int().positive(),
   precio_oferta: z.int().positive().nullable(),
   stock: z.int().nonnegative(),
-  imagen: textoOpcional,
+  imagen: foto,
   activo: z.boolean(),
   productos: z.object({
     submarca: textoOpcional,
     nombre: z.string(),
     descripcion: z.string(),
-    imagen: textoOpcional,
+    imagen: foto,
     activo: z.boolean(),
     marcas: z.object({ nombre: z.string() }),
     categorias: z.object({ nombre: z.string() }),

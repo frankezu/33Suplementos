@@ -1,3 +1,4 @@
+import { MessageCircle } from "lucide-react";
 import { Wordmark } from "@/components/marca/wordmark";
 
 type FooterProps = {
@@ -7,6 +8,8 @@ type FooterProps = {
   linkMapa: string | null;
   /** Null si la tienda no tiene WhatsApp cargado. */
   linkWhatsApp: string | null;
+  /** Null si no hay cuenta de Instagram cargada. */
+  linkInstagram: string | null;
 };
 
 function LinkExterno({ href, children }: { href: string; children: React.ReactNode }) {
@@ -22,7 +25,32 @@ function LinkExterno({ href, children }: { href: string; children: React.ReactNo
   );
 }
 
-export function Footer({ direccionRetiro, horarioRetiro, linkMapa, linkWhatsApp }: FooterProps) {
+function BotonContacto({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="flex h-11 items-center gap-2 rounded-lg border px-4 font-medium hover:bg-panel [&_svg]:size-5"
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Lucide no trae íconos de marcas. */
+function IconoInstagram() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17" cy="7" r="0.5" />
+    </svg>
+  );
+}
+
+export function Footer(p: FooterProps) {
+  const { direccionRetiro, horarioRetiro, linkMapa, linkWhatsApp, linkInstagram } = p;
   return (
     <footer className="border-t">
       {/* El espacio de abajo deja lugar al botón flotante de WhatsApp. */}
@@ -36,10 +64,21 @@ export function Footer({ direccionRetiro, horarioRetiro, linkMapa, linkWhatsApp 
             {linkMapa && <LinkExterno href={linkMapa}>Ver en Google Maps</LinkExterno>}
           </section>
         )}
-        {linkWhatsApp && (
+        {(linkWhatsApp || linkInstagram) && (
           <section>
-            <h2 className="font-titulo font-bold">Contacto</h2>
-            <LinkExterno href={linkWhatsApp}>Escribinos por WhatsApp</LinkExterno>
+            <h2 className="mb-3 font-titulo font-bold">Contacto</h2>
+            <div className="flex flex-wrap gap-3">
+              {linkInstagram && (
+                <BotonContacto href={linkInstagram}>
+                  <IconoInstagram /> Instagram
+                </BotonContacto>
+              )}
+              {linkWhatsApp && (
+                <BotonContacto href={linkWhatsApp}>
+                  <MessageCircle aria-hidden /> WhatsApp
+                </BotonContacto>
+              )}
+            </div>
           </section>
         )}
       </div>

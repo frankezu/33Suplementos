@@ -9,6 +9,7 @@ const vacia = {
   direccionRetiro: "",
   horarioRetiro: "",
   whatsappTienda: "",
+  instagram: "",
 };
 
 const fila = {
@@ -20,6 +21,7 @@ const fila = {
   direccion_retiro: "Dirección de prueba 123",
   horario_retiro: "Lunes a viernes de 8 a 22 h",
   whatsapp_tienda: "",
+  instagram: "@tienda.de_prueba",
 };
 
 describe("filaAConfig", () => {
@@ -32,6 +34,14 @@ describe("filaAConfig", () => {
       direccionRetiro: "Dirección de prueba 123",
       horarioRetiro: "Lunes a viernes de 8 a 22 h",
       whatsappTienda: "",
+      instagram: "@tienda.de_prueba",
+    });
+  });
+
+  test("base sin la columna instagram → el resto de la config se lee igual", () => {
+    expect(filaAConfig({ ...fila, instagram: undefined })).toMatchObject({
+      alias: "alias.de.prueba",
+      instagram: "",
     });
   });
 

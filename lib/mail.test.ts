@@ -56,6 +56,7 @@ const datos: DatosMail = {
     direccionRetiro: "Dirección de prueba 123",
     horarioRetiro: "Lunes a viernes de 8 a 22 h",
     whatsappTienda: "5491100000000",
+    instagram: "",
   },
 };
 

@@ -38,7 +38,7 @@ export function Confirmacion(p: ConfirmacionProps) {
 
       <section className="flex flex-col gap-3 bg-panel p-4 shadow-base">
         <h2 className="font-titulo text-xl font-bold">
-          Transferí {formatearPesos(p.total)}
+          Para pagar, transferí {formatearPesos(p.total)} a esta cuenta
         </h2>
         <Datos
           filas={[

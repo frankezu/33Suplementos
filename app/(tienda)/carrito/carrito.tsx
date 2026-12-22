@@ -35,7 +35,7 @@ export function Carrito({ variantes, descuentoPct }: CarritoProps) {
     return (
       <p>
         Tu carrito está vacío.{" "}
-        <Link href="/" className="text-texto-suave underline">
+        <Link href="/productos" className="text-texto-suave underline">
           Ver productos
         </Link>
       </p>

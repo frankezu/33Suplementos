@@ -5,17 +5,18 @@ type PrecioProps = {
   precioOferta: number | null;
 };
 
-/** Precio vigente. Si hay oferta, muestra el normal tachado al lado. */
+/** Precio vigente, en grande. Si hay oferta, muestra el normal tachado arriba. */
 export function Precio({ precio, precioOferta }: PrecioProps) {
-  if (precioOferta === null) {
-    return <p className="font-titulo text-lg font-bold">{formatearPesos(precio)}</p>;
-  }
   return (
-    <p className="flex flex-wrap items-baseline gap-x-2 font-titulo">
-      <span className="sr-only">Precio de oferta:</span>
-      <span className="text-lg font-bold">{formatearPesos(precioOferta)}</span>
-      <span className="sr-only">Precio normal:</span>
-      <s className="text-sm text-texto-suave">{formatearPesos(precio)}</s>
+    <p className="flex flex-col font-titulo leading-tight">
+      {precioOferta !== null && (
+        <>
+          <span className="sr-only">Precio normal:</span>
+          <s className="text-sm text-texto-suave">{formatearPesos(precio)}</s>
+          <span className="sr-only">Precio de oferta:</span>
+        </>
+      )}
+      <span className="text-2xl font-bold">{formatearPesos(precioOferta ?? precio)}</span>
     </p>
   );
 }

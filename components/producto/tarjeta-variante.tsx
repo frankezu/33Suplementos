@@ -1,3 +1,4 @@
+import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Precio } from "@/components/producto/precio";
@@ -60,7 +61,7 @@ export function TarjetaVariante({ variante: v, onAgregar, agregado }: TarjetaVar
               aria-label={`Agregar ${titulo(v)} al carrito`}
               className="h-11 w-full bg-accion text-texto"
             >
-              Agregar
+              <ShoppingCart aria-hidden /> Agregar
             </Button>
           )}
         </div>

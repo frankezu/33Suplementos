@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import { filaAVariante } from "./modelo";
 import { titulo } from "./variante";
 
+const FOTOS = "https://proyecto.supabase.co/storage/v1/object/public/productos";
+
 // Forma de select("*, productos(*, marcas(nombre), categorias(nombre))") sobre variantes.
 function fila(variante: object = {}, producto: object = {}) {
   return {
@@ -22,7 +24,7 @@ function fila(variante: object = {}, producto: object = {}) {
       nombre: "Whey Protein",
       categoria_id: 1,
       descripcion: "Texto de prueba.",
-      imagen: "https://ejemplo.test/producto.jpg",
+      imagen: `${FOTOS}/producto.jpg`,
       activo: true,
       creado_en: "2026-12-21T00:00:00+00:00",
       marcas: { nombre: "Star Nutrition" },
@@ -49,7 +51,7 @@ describe("filaAVariante", () => {
       precioVigente: 50000,
       stock: 6,
       visible: true,
-      imagen: "https://ejemplo.test/producto.jpg",
+      imagen: `${FOTOS}/producto.jpg`,
       descripcion: "Texto de prueba.",
     });
   });
@@ -71,12 +73,24 @@ describe("filaAVariante", () => {
 
   // El editor de Supabase puede guardar un texto vacío en lugar de NULL.
   test.each([null, "", "  "])("variante sin imagen (%j) usa la del producto", (imagen) => {
-    expect(filaAVariante(fila({ imagen }))?.imagen).toBe("https://ejemplo.test/producto.jpg");
+    expect(filaAVariante(fila({ imagen }))?.imagen).toBe(`${FOTOS}/producto.jpg`);
   });
 
   test("variante con imagen reemplaza la del producto", () => {
-    const imagen = "https://ejemplo.test/variante.jpg";
+    const imagen = `${FOTOS}/variante.jpg`;
     expect(filaAVariante(fila({ imagen }))?.imagen).toBe(imagen);
+  });
+
+  // next/image tira error con fotos de otro sitio: un link mal pegado no puede romper la tienda.
+  test.each([
+    "https://cdn.discordapp.com/attachments/1/2/foto.png",
+    "http://proyecto.supabase.co/storage/v1/object/public/productos/foto.png",
+    "https://proyecto.supabase.co/storage/v1/object/sign/productos/foto.png",
+    "https://supabase.co.ejemplo.test/storage/v1/object/public/foto.png",
+    "foto.png",
+  ])("ignora la foto que no es de Supabase Storage: %s", (imagen) => {
+    expect(filaAVariante(fila({ imagen }))?.imagen).toBe(`${FOTOS}/producto.jpg`);
+    expect(filaAVariante(fila({}, { imagen }))).toMatchObject({ id: 1, imagen: null });
   });
 
   test("producto inactivo → visible false", () => {

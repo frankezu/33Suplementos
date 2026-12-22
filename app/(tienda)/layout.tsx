@@ -1,10 +1,11 @@
 import { Footer } from "@/components/layout/footer";
-import { BotonFlotante } from "@/components/whatsapp/boton-flotante";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
+import { linkInstagram } from "@/lib/instagram";
 import { linkMaps } from "@/lib/maps";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 import { Encabezado } from "./encabezado";
+import { Flotante } from "./flotante";
 
 export const revalidate = 300;
 
@@ -23,7 +24,7 @@ export default async function TiendaLayout({ children }: { children: React.React
   const linkConsulta = config && linkWhatsApp(config.whatsappTienda, textoConsulta());
   const categorias = agruparPorCategoria(variantes ?? []).map(({ nombre, ancla }) => ({
     nombre,
-    href: `/#${ancla}`,
+    href: `/productos#${ancla}`,
   }));
 
   return (
@@ -35,8 +36,9 @@ export default async function TiendaLayout({ children }: { children: React.React
         horarioRetiro={config?.horarioRetiro ?? ""}
         linkMapa={linkMaps(config?.direccionRetiro ?? "")}
         linkWhatsApp={linkConsulta}
+        linkInstagram={linkInstagram(config?.instagram ?? "")}
       />
-      {linkConsulta && <BotonFlotante href={linkConsulta} />}
+      {linkConsulta && <Flotante href={linkConsulta} />}
     </>
   );
 }
