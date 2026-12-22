@@ -55,6 +55,13 @@ next-env.d.ts
 # Claude Code: ajustes locales
 .claude/settings.local.json
 
+# Impeccable (herramienta local de diseño)
+/.claude/agents/impeccable-*.md
+/.claude/skills/impeccable/
+/.impeccable/
+/PRODUCT.md
+/DESIGN.md
+
 # documentación interna (el repo es público)
 /CLAUDE.md
 /docs/

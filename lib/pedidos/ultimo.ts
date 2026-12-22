@@ -15,7 +15,9 @@ export function textoUltimoPedido(): string | null {
 export function leerUltimoPedido(texto: string | null): PedidoConfirmado | null {
   try {
     const pedido = JSON.parse(texto ?? "null");
-    return Number.isInteger(pedido?.pedidoId) && Number.isInteger(pedido?.total) ? pedido : null;
+    if (!Number.isInteger(pedido?.pedidoId) || !Number.isInteger(pedido?.total)) return null;
+    // Los pedidos guardados antes de este cambio no traen las líneas.
+    return { ...pedido, lineas: pedido.lineas ?? [] };
   } catch {
     return null;
   }

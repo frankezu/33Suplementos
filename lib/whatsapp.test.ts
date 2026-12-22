@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { linkWhatsApp, textoComprobante, textoConsulta } from "./whatsapp";
+import { linkWhatsApp, textoComprobante, textoConsulta, textoEntrega } from "./whatsapp";
 
 test("linkWhatsApp limpia el número y codifica el texto", () => {
   expect(linkWhatsApp("+54 9 11 0000-0000", "Hola, ¿pedido #12 & más?")).toBe(
@@ -18,5 +18,11 @@ test("textoConsulta usa el nombre completo de la tienda", () => {
 test("textoComprobante usa #id y formato es-AR", () => {
   expect(textoComprobante(12, 63000)).toBe(
     "Hola, te envío el comprobante del pedido #12 por $63.000.",
+  );
+});
+
+test("textoEntrega usa #id y formato es-AR", () => {
+  expect(textoEntrega(12, 63000)).toBe(
+    "Hola, quiero coordinar la entrega del pedido #12 por $63.000.",
   );
 });

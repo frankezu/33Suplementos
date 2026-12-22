@@ -86,6 +86,14 @@ test("crea pedido con descuento de config y manda 2 mails", async () => {
     pedidoId: 12,
     total: 81000,
     descuento: 9000,
+    lineas: [
+      {
+        id: 1,
+        titulo: "Star Nutrition Platinum Whey Protein Chocolate 1 kg",
+        cantidad: 2,
+        subtotal: 90000,
+      },
+    ],
     alias: "alias.de.prueba",
     cvu: "0000000000000000000000",
     titular: "Titular de prueba",

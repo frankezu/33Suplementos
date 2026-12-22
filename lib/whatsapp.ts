@@ -11,6 +11,10 @@ export function textoConsulta(): string {
   return "Hola, tengo una consulta sobre 33 Suplementos.";
 }
 
+export function textoEntrega(pedidoId: number, total: number): string {
+  return `Hola, quiero coordinar la entrega del pedido #${pedidoId} por ${formatearPesos(total)}.`;
+}
+
 export function textoComprobante(pedidoId: number, total: number): string {
   return `Hola, te envío el comprobante del pedido #${pedidoId} por ${formatearPesos(total)}.`;
 }

@@ -1,4 +1,5 @@
 import { getConfig, getVariantesPorId } from "@/lib/catalogo";
+import { titulo } from "@/lib/catalogo/variante";
 import type { ConfigTienda } from "@/lib/config";
 import { variableDeEntorno } from "@/lib/entorno";
 import { enviarMail, mailAviso, mailCliente, type DatosMail } from "@/lib/mail";
@@ -14,6 +15,7 @@ export type PedidoConfirmado = Omit<
   pedidoId: number;
   total: number;
   descuento: number;
+  lineas: { id: number; titulo: string; cantidad: number; subtotal: number }[];
 };
 
 export type ErrorCheckout =
@@ -72,6 +74,12 @@ export async function POST(req: Request): Promise<Response> {
     pedidoId,
     total,
     descuento,
+    lineas: lineas.map(({ variante, cantidad, subtotal }) => ({
+      id: variante.id,
+      titulo: titulo(variante),
+      cantidad,
+      subtotal,
+    })),
     alias,
     cvu,
     titular,

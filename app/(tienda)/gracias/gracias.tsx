@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { Confirmacion } from "@/components/pedido/confirmacion";
 import { leerUltimoPedido, textoUltimoPedido } from "@/lib/pedidos/ultimo";
-import { linkWhatsApp, textoComprobante } from "@/lib/whatsapp";
+import { linkWhatsApp, textoEntrega } from "@/lib/whatsapp";
 
 const sinCambios = () => () => {};
 
@@ -24,15 +24,17 @@ export function Gracias() {
   return (
     <Confirmacion
       pedidoId={pedido.pedidoId}
+      lineas={pedido.lineas}
+      descuento={pedido.descuento}
       total={pedido.total}
       alias={pedido.alias}
       cvu={pedido.cvu}
       titular={pedido.titular}
       direccionRetiro={pedido.direccionRetiro}
       lugarRetiro={pedido.lugarRetiro}
-      linkComprobante={linkWhatsApp(
+      linkEntrega={linkWhatsApp(
         pedido.whatsappTienda,
-        textoComprobante(pedido.pedidoId, pedido.total),
+        textoEntrega(pedido.pedidoId, pedido.total),
       )}
     />
   );
