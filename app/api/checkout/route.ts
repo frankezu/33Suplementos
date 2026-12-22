@@ -7,7 +7,7 @@ import { crearPedido } from "@/lib/pedidos/repositorio";
 import { checkoutSchema } from "@/lib/validaciones";
 
 /** Respuesta 200: lo que muestra la página de gracias. Sin datos del cliente. */
-export type PedidoConfirmado = Omit<ConfigTienda, "descuentoTransferencia" | "instagram"> & {
+export type PedidoConfirmado = Omit<ConfigTienda, "descuentoTransferencia" | "instagram" | "linkMapa"> & {
   pedidoId: number;
   total: number;
   descuento: number;

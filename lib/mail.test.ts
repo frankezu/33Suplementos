@@ -57,6 +57,7 @@ const datos: DatosMail = {
     horarioRetiro: "Lunes a viernes de 8 a 22 h",
     whatsappTienda: "5491100000000",
     instagram: "",
+    linkMapa: "",
   },
 };
 

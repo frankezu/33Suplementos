@@ -34,7 +34,7 @@ export default async function TiendaLayout({ children }: { children: React.React
       <Footer
         direccionRetiro={config?.direccionRetiro ?? ""}
         horarioRetiro={config?.horarioRetiro ?? ""}
-        linkMapa={linkMaps(config?.direccionRetiro ?? "")}
+        linkMapa={linkMaps(config?.direccionRetiro ?? "", config?.linkMapa)}
         linkWhatsApp={linkConsulta}
         linkInstagram={linkInstagram(config?.instagram ?? "")}
       />

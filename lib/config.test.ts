@@ -10,6 +10,7 @@ const vacia = {
   horarioRetiro: "",
   whatsappTienda: "",
   instagram: "",
+  linkMapa: "",
 };
 
 const fila = {
@@ -22,6 +23,7 @@ const fila = {
   horario_retiro: "Lunes a viernes de 8 a 22 h",
   whatsapp_tienda: "",
   instagram: "@tienda.de_prueba",
+  link_mapa: "https://maps.app.goo.gl/AbC123",
 };
 
 describe("filaAConfig", () => {
@@ -35,13 +37,15 @@ describe("filaAConfig", () => {
       horarioRetiro: "Lunes a viernes de 8 a 22 h",
       whatsappTienda: "",
       instagram: "@tienda.de_prueba",
+      linkMapa: "https://maps.app.goo.gl/AbC123",
     });
   });
 
-  test("base sin la columna instagram → el resto de la config se lee igual", () => {
-    expect(filaAConfig({ ...fila, instagram: undefined })).toMatchObject({
+  test("base sin las columnas agregadas después → el resto de la config se lee igual", () => {
+    expect(filaAConfig({ ...fila, instagram: undefined, link_mapa: undefined })).toMatchObject({
       alias: "alias.de.prueba",
       instagram: "",
+      linkMapa: "",
     });
   });
 

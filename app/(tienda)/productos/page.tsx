@@ -14,7 +14,7 @@ export default async function PaginaProductos() {
       <div className="flex flex-col gap-10">
         {grupos.map(({ nombre, ancla, variantes }) => (
           // El margen evita que el encabezado fijo tape el título al llegar desde un link.
-          <section key={ancla} id={ancla} className="scroll-mt-20 md:scroll-mt-24">
+          <section key={ancla} id={ancla} className="scroll-mt-20 lg:scroll-mt-24">
             <h2 className="mb-4 font-titulo text-2xl font-bold">{nombre}</h2>
             <ListaVariantes variantes={variantes} />
           </section>
