@@ -2,22 +2,35 @@ import type { ConfigTienda } from "@/lib/config";
 
 export type Pregunta = { pregunta: string; respuesta: string };
 
-export const PASOS = [
+export type Momento = { cuando: string; pasos: { titulo: string; texto: string }[] };
+
+/** "Cómo comprar", separado por el día en que se hace cada paso. */
+export const PASOS: Momento[] = [
   {
-    titulo: "Elegí tus productos",
-    texto: "Sumalos al carrito y fijate las cantidades.",
+    cuando: "Hoy",
+    pasos: [
+      {
+        titulo: "Elegí tus productos",
+        texto: "O consultanos y te orientamos.",
+      },
+      {
+        titulo: "Confirmá el pedido",
+        texto: "Con tus datos de contacto, sin necesidad de crear una cuenta.",
+      },
+      {
+        titulo: "Transferí",
+        texto: "Cuando quieras, o en el momento de la entrega.",
+      },
+    ],
   },
   {
-    titulo: "Confirmá el pedido",
-    texto: "Completá tu nombre, mail, WhatsApp y DNI. No hace falta crear una cuenta.",
-  },
-  {
-    titulo: "Transferí",
-    texto: "Mandanos el comprobante por WhatsApp o transferí en el momento de la entrega.",
-  },
-  {
-    titulo: "Retirá tu compra",
-    texto: "Coordiná con nosotros por WhatsApp y pasá a buscarla.",
+    cuando: "Mañana",
+    pasos: [
+      {
+        titulo: "Retirá tu compra",
+        texto: "Coordiná con nosotros por WhatsApp.",
+      },
+    ],
   },
 ];
 

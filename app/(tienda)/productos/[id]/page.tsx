@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getCatalogo, getConfig } from "@/lib/catalogo";
+import { agruparPorCategoria } from "@/lib/catalogo/categorias";
+import { agruparPorProducto } from "@/lib/catalogo/productos";
+import { linkWhatsApp, textoConsultaProducto } from "@/lib/whatsapp";
+import { Ficha } from "./ficha";
+
+export const revalidate = 300;
+
+type Props = { params: Promise<{ id: string }> };
+
+/** Las páginas de lo que hay hoy se arman al publicar; las nuevas, en la primera visita. */
+export async function generateStaticParams() {
+  return agruparPorProducto(await getCatalogo()).map((p) => ({ id: String(p.id) }));
+}
+
+async function buscar({ params }: Props) {
+  const { id } = await params;
+  const variantes = await getCatalogo();
+  // Compara como texto: "7abc" o "007" no son el producto 7.
+  const producto = agruparPorProducto(variantes).find((p) => String(p.id) === id);
+  if (!producto) notFound();
+  const categoria = agruparPorCategoria(variantes).find((c) => c.nombre === producto.categoria)!;
+  const nombre = [producto.marca, producto.submarca, producto.nombre].filter(Boolean).join(" ");
+  return { producto, categoria, nombre };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  return { title: (await buscar(props)).nombre };
+}
+
+export default async function PaginaProducto(props: Props) {
+  const [{ producto, categoria, nombre }, config] = await Promise.all([
+    buscar(props),
+    getConfig(),
+  ]);
+  const { descuentoTransferencia: pct } = config;
+  return (
+    <div className="franja -mt-6 -mb-12 bg-estante">
+      <Ficha
+        producto={producto}
+        volver={{ texto: categoria.nombre, href: `/productos#${categoria.ancla}` }}
+        beneficio={pct > 0 ? `${pct} % de descuento por transferencia` : null}
+        linkConsulta={linkWhatsApp(config.whatsappTienda, textoConsultaProducto(nombre))}
+      />
+    </div>
+  );
+}

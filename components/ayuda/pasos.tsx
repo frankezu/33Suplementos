@@ -1,19 +1,57 @@
-type PasosProps = { pasos: { titulo: string; texto: string }[] };
+import type { Momento } from "@/lib/ayuda";
 
-export function Pasos({ pasos }: PasosProps) {
+type PasosProps = { momentos: Momento[] };
+
+/**
+ * Un panel por día, del claro al violeta: se ve de un vistazo qué se hace hoy y qué queda
+ * para mañana. Cada panel ocupa según la cantidad de pasos que tiene.
+ */
+export function Pasos({ momentos }: PasosProps) {
+  // La numeración sigue de un día al otro.
+  const desde = momentos.map((_, i) =>
+    momentos.slice(0, i).reduce((suma, m) => suma + m.pasos.length, 1),
+  );
   return (
-    <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
-      {pasos.map(({ titulo, texto }, i) => (
-        <li key={titulo} className="flex gap-4 lg:flex-col lg:gap-2">
-          <span aria-hidden className="w-6 shrink-0 font-titulo text-3xl leading-none font-bold text-texto-suave">
-            {i + 1}
-          </span>
-          <div>
-            <h3 className="font-titulo text-lg font-bold">{titulo}</h3>
-            <p className="text-texto/80">{texto}</p>
+    <div className="flex flex-col lg:flex-row">
+      {momentos.map(({ cuando, pasos }, i) => (
+        <section
+          key={cuando}
+          style={{ flexGrow: pasos.length }}
+          className="basis-0 bg-nicho px-5 pt-6 pb-8 text-fondo last:bg-accion last:text-texto sm:px-8 lg:pt-8 lg:pb-9"
+        >
+          <div className="flex items-center gap-8">
+            <h3 className="font-titulo text-5xl leading-none font-bold tracking-tight lg:text-7xl">
+              {cuando}
+            </h3>
+            {i < momentos.length - 1 && <Flecha />}
           </div>
-        </li>
+          <ol
+            start={desde[i]}
+            className="mt-6 grid gap-5 lg:mt-8 lg:auto-cols-fr lg:grid-flow-col lg:gap-8"
+          >
+            {pasos.map(({ titulo, texto }, j) => (
+              <li key={titulo} className="border-t-2 border-current pt-4">
+                <h4 className="font-titulo text-xl leading-tight font-bold">
+                  {desde[i] + j}. {titulo}
+                </h4>
+                <p className="mt-1.5 max-w-[34ch] text-pretty">{texto}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
       ))}
-    </ol>
+    </div>
+  );
+}
+
+/** En computadora, une un día con el siguiente. En celular van uno abajo del otro. */
+function Flecha() {
+  return (
+    <span aria-hidden className="mt-2 hidden flex-1 items-center text-accion lg:flex">
+      <span className="h-[7px] flex-1 bg-current" />
+      <svg viewBox="0 0 24 32" fill="none" stroke="currentColor" strokeWidth="7" className="-ml-5 h-9">
+        <path d="M4 3l14 13L4 29" />
+      </svg>
+    </span>
   );
 }

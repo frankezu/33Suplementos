@@ -43,7 +43,7 @@ export function Header({ cantidadCarrito, categorias }: HeaderProps) {
         <LinkInicio
           onClick={cerrar}
           className={`flex h-11 items-center lg:w-fit ${FOCO}`}
-          classNameNombre="text-xl lg:text-2xl"
+          classNameNombre="text-[clamp(1.45rem,7.2vw,1.8rem)] whitespace-nowrap lg:text-4xl"
         />
 
         {/* "Productos" es la lista completa; las categorías son partes de ella y van más suaves. */}

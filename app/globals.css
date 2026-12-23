@@ -7,7 +7,8 @@
 /*
  * Este es el ÚNICO archivo que conoce los colores reales.
  * Los componentes usan solo los tokens por uso (bg-fondo, bg-panel, bg-accion,
- * text-texto, text-texto-suave, bg-whatsapp, bg-oferta). Para cambiar el diseño, se cambia acá.
+ * text-texto, text-texto-suave, bg-estante, bg-nicho, bg-whatsapp, bg-oferta). Para cambiar el
+ * diseño, se cambia acá.
  */
 :root {
   /* 1. Paleta de la marca */
@@ -17,12 +18,28 @@
   --paleta-lavanda: #a5b4fc;
   --paleta-hielo: #f8fafc;
 
+  /* Tonos derivados de los cinco de arriba */
+  --paleta-intenso-medio: #2847a3;
+  --paleta-intenso-hondo: #1a3179;
+  --paleta-intenso-profundo: #152764;
+  --paleta-violeta-oscuro: #5b49db;
+  --paleta-violeta-claro: #8f81f2;
+  --paleta-lavanda-clara: #e3e8ff;
+
   /* 2. Tokens por uso: qué color de la paleta cumple cada función */
   --fondo: var(--paleta-noche);
   --panel: var(--paleta-intenso);
   --accion: var(--paleta-violeta);
   --texto: var(--paleta-hielo);
   --texto-suave: var(--paleta-lavanda);
+  --accion-fuerte: var(--paleta-violeta-oscuro);
+  --adorno: var(--paleta-intenso-medio);
+  /* La góndola: fondo del estante, frente y canto de la repisa, y el fondo claro de las fotos. */
+  --estante: var(--paleta-intenso-hondo);
+  --estante-hondo: var(--paleta-intenso-profundo);
+  --repisa: var(--paleta-violeta);
+  --repisa-canto: var(--paleta-violeta-claro);
+  --nicho: var(--paleta-lavanda-clara);
   --whatsapp: #25d366;
   /* Fuera de la paleta de la marca: solo la etiqueta de descuento. */
   --oferta: #dc2626;
@@ -57,6 +74,13 @@
   --color-accion: var(--accion);
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
+  --color-accion-fuerte: var(--accion-fuerte);
+  --color-adorno: var(--adorno);
+  --color-estante: var(--estante);
+  --color-estante-hondo: var(--estante-hondo);
+  --color-repisa: var(--repisa);
+  --color-repisa-canto: var(--repisa-canto);
+  --color-nicho: var(--nicho);
   --color-whatsapp: var(--whatsapp);
   --color-oferta: var(--oferta);
 
@@ -68,6 +92,8 @@
 
   /* Sombra base: shadow-base */
   --shadow-base: 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  /* La repisa hace sombra sobre lo que tiene abajo: shadow-repisa */
+  --shadow-repisa: 0 26px 30px -10px rgb(0 0 0 / 0.45);
 
   /* Colores que usan los componentes de shadcn */
   --color-background: var(--background);
@@ -106,4 +132,19 @@
   body {
     @apply bg-fondo text-texto font-texto;
   }
+  /* Las franjas usan 100vw, que incluye la barra de desplazamiento. Va en los dos: el de html
+     se aplica a la ventana y recién ahí el de body recorta. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  ::selection {
+    @apply bg-accion text-texto;
+  }
+}
+
+/* Estira el fondo a todo el ancho de la pantalla y deja el contenido alineado con la página. */
+@utility franja {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
 }
