@@ -1,26 +1,41 @@
-export type TipoEnvase = "frasco" | "doypack";
+import type { Variante } from "./variante";
 
-/** Cuántas imágenes hay de cada uno en public/envases. */
-const CANTIDAD: Record<TipoEnvase, number> = { frasco: 4, doypack: 3 };
+/** Frasco alto (proteínas), pote mediano (creatinas), tarro bajo (pre-entrenos) o bolsa. */
+export type TipoEnvase = "frasco" | "pote" | "tarro" | "doypack";
 
-export function tipoEnvase(tamano: string | null): TipoEnvase {
-  return /doypack|bolsa/i.test(tamano ?? "") ? "doypack" : "frasco";
+/** Lo que define la forma del envase. */
+type Datos = Pick<Variante, "tamano" | "categoria">;
+
+/** Imágenes de public/envases: medidas, cuántos colores hay y cuáles tienen la etiqueta clara. */
+const ENVASES: Record<
+  TipoEnvase,
+  { ancho: number; alto: number; colores: number; claros: number[] }
+> = {
+  frasco: { ancho: 351, alto: 600, colores: 8, claros: [1, 3, 4, 5, 6, 8] },
+  pote: { ancho: 351, alto: 435, colores: 4, claros: [2, 3, 4] },
+  tarro: { ancho: 351, alto: 363, colores: 4, claros: [1, 2, 3, 4] },
+  doypack: { ancho: 384, alto: 532, colores: 3, claros: [1, 3] },
+};
+
+export function tipoEnvase({ tamano, categoria }: Datos): TipoEnvase {
+  if (/doypack|bolsa/i.test(tamano ?? "")) return "doypack";
+  if (/pre[-\s]?entren/i.test(categoria)) return "tarro";
+  if (/creatina/i.test(categoria)) return "pote";
+  return "frasco";
 }
 
 /** Envase en blanco para lo que no tiene foto. `orden` hace rotar los colores. */
-export function imagenEnvase(tamano: string | null, orden: number): string {
-  const tipo = tipoEnvase(tamano);
-  return `/envases/${tipo}-${(orden % CANTIDAD[tipo]) + 1}.webp`;
+export function imagenEnvase(datos: Datos, orden: number) {
+  const tipo = tipoEnvase(datos);
+  const { ancho, alto, colores } = ENVASES[tipo];
+  return { tipo, ancho, alto, src: `/envases/${tipo}-${(orden % colores) + 1}.webp` };
 }
 
-/** Los que tienen la etiqueta clara, donde se lee un texto oscuro. */
-const CON_ETIQUETA_CLARA: Record<TipoEnvase, number[]> = { frasco: [1, 2, 4], doypack: [1, 3] };
-
-/** Envase para escribirle el nombre del producto en la etiqueta. */
-export function envaseConNombre(tamano: string | null, orden: number) {
-  const tipo = tipoEnvase(tamano);
-  const numeros = CON_ETIQUETA_CLARA[tipo];
-  return { tipo, src: `/envases/${tipo}-${numeros[orden % numeros.length]}.webp` };
+/** Envase para escribirle el nombre del producto: solo los de etiqueta clara, donde se lee. */
+export function envaseConNombre(datos: Datos, orden: number) {
+  const tipo = tipoEnvase(datos);
+  const { claros } = ENVASES[tipo];
+  return { tipo, src: `/envases/${tipo}-${claros[orden % claros.length]}.webp` };
 }
 
 /** Solo la medida del tamaño: "Doypack 300 g" → "300 g". Null si no tiene número. */

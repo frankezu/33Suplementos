@@ -20,7 +20,7 @@ export function ListaOfertas({ variantes }: { variantes: Variante[] }) {
             href={`/productos/${v.productoId}`}
             detalle={[v.sabor, v.tamano].filter(Boolean).join(" · ")}
             foto={esSinFondo(v.imagen) ? v.imagen : null}
-            envase={envaseConNombre(v.tamano, i + 1)}
+            envase={envaseConNombre(v, i + 1)}
             precio={v.precio}
             precioOferta={v.precioOferta}
             porcentaje={porcentajeOferta(v)}

@@ -72,7 +72,7 @@ function Bloque({ fino, fuerte, texto, href, boton, classNameBoton }: BloqueProp
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className={`mt-7 flex h-14 w-full items-center justify-center gap-2 rounded-lg px-8 text-lg font-bold text-fondo outline-none focus-visible:ring-3 focus-visible:ring-texto-suave sm:w-fit [&_svg]:size-5 ${classNameBoton}`}
+          className={`mt-7 flex h-14 w-full items-center justify-center gap-2 rounded-lg px-8 text-lg font-bold text-fondo shadow-boton outline-none focus-visible:ring-3 focus-visible:ring-texto-suave sm:w-fit [&_svg]:size-5 ${classNameBoton}`}
         >
           {boton}
         </a>

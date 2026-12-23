@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { agruparPorProducto, destacados, esSinFondo, opcionInicial, textoStock } from "./productos";
+import { agruparPorProducto, esSinFondo, opcionInicial, textoStock } from "./productos";
 import type { Variante } from "./variante";
 
 const v = (datos: Partial<Variante>): Variante => ({
@@ -119,26 +119,6 @@ describe("opcionInicial", () => {
   });
   test("mismo precio → la primera", () => expect(inicial([[300, 1], [300, 1]])).toBe(1));
   test("sin stock en ninguna → la primera", () => expect(inicial([[700, 0], [300, 0]])).toBe(1));
-});
-
-describe("destacados", () => {
-  const ids = (lista: Variante[]) => destacados(lista, 2).map((x) => x.id);
-
-  test("solo con foto sin fondo y stock, una por producto", () => {
-    expect(
-      ids([
-        v({ id: 1, productoId: 1 }),
-        v({ id: 2, productoId: 2, imagen: "a-sin-fondo.webp", stock: 0 }),
-        v({ id: 3, productoId: 2, imagen: "a-sin-fondo.webp" }),
-        v({ id: 4, productoId: 2, imagen: "a-sin-fondo.webp" }),
-        v({ id: 5, productoId: 3, imagen: "b.jpg" }),
-        v({ id: 6, productoId: 4, imagen: "c-sin-fondo.webp" }),
-        v({ id: 7, productoId: 5, imagen: "d-sin-fondo.webp" }),
-      ]),
-    ).toEqual([3, 6]);
-  });
-
-  test("sin fotos no hay destacados", () => expect(ids([v({})])).toEqual([]));
 });
 
 test.each([

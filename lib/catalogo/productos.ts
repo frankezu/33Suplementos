@@ -91,15 +91,3 @@ export function textoStock(stock: number): string {
 export function esSinFondo(url: string | null): boolean {
   return /sin(?:[-_ ]|%20)?fondo/i.test(url ?? "");
 }
-
-/** Para la portada: con foto sin fondo y con stock, una por producto. */
-export function destacados(variantes: Variante[], maximo: number): Variante[] {
-  const vistos = new Set<number>();
-  return variantes
-    .filter((v) => {
-      if (!esSinFondo(v.imagen) || v.stock === 0 || vistos.has(v.productoId)) return false;
-      vistos.add(v.productoId);
-      return true;
-    })
-    .slice(0, maximo);
-}

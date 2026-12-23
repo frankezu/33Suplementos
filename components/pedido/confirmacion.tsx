@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Pagina } from "@/components/layout/pagina";
 import { BotonCopiar } from "@/components/pedido/boton-copiar";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
 import { formatearPesos } from "@/lib/formato";
@@ -20,33 +21,37 @@ type ConfirmacionProps = {
 type DatoProps = {
   etiqueta: string;
   valor: string;
+  /** El que más importa: en letra grande. */
+  grande?: boolean;
   /** Letra más chica en el celular, para que un número largo entre en un renglón. */
   largo?: boolean;
   children?: ReactNode;
 };
 
 /** Un dato con su etiqueta. Vacío, no se muestra. */
-function Dato({ etiqueta, valor, largo = false, children }: DatoProps) {
+function Dato({ etiqueta, valor, grande = false, largo = false, children }: DatoProps) {
   if (!valor) return null;
+  const letra = grande
+    ? "font-titulo text-5xl leading-tight font-bold tracking-tight"
+    : `font-bold ${largo ? "text-sm leading-7 sm:text-lg" : "text-lg"}`;
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <dt className="text-sm text-texto-suave">{etiqueta}</dt>
-        <dd
-          className={`font-medium break-words select-all ${largo ? "text-sm leading-6 sm:text-base" : ""}`}
-        >
-          {valor}
-        </dd>
+        <dt className="text-sm">{etiqueta}</dt>
+        <dd className={`break-words select-all ${letra}`}>{valor}</dd>
       </div>
       {children}
     </div>
   );
 }
 
+const TITULO = "font-titulo text-2xl leading-none font-bold tracking-tight";
+const BLOQUE = "flex flex-col gap-5 px-5 py-6 shadow-panel sm:px-8 sm:py-8";
+
 function Compra({ lineas, descuento, total }: Pick<ConfirmacionProps, "lineas" | "descuento" | "total">) {
   return (
-    <section className="flex flex-col gap-3 bg-panel/40 p-4">
-      <h2 className="font-titulo text-xl font-bold">Tu compra</h2>
+    <section className={`${BLOQUE} placa`}>
+      <h2 className={TITULO}>Tu compra</h2>
       <ul className="flex flex-col gap-2">
         {lineas.map((linea) => (
           <li key={linea.id} className="flex justify-between gap-4">
@@ -57,14 +62,14 @@ function Compra({ lineas, descuento, total }: Pick<ConfirmacionProps, "lineas" |
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-1 border-t pt-3">
+      <div className="flex flex-col gap-1 border-t border-texto-suave/30 pt-4">
         {descuento > 0 && (
           <p className="flex justify-between gap-4 text-texto-suave">
             <span>Descuento por transferencia</span>
             <span className="shrink-0">-{formatearPesos(descuento)}</span>
           </p>
         )}
-        <p className="flex justify-between gap-4 font-titulo text-xl font-bold">
+        <p className="flex justify-between gap-4 font-titulo text-2xl font-bold tracking-tight">
           <span>Total</span>
           <span>{formatearPesos(total)}</span>
         </p>
@@ -73,54 +78,56 @@ function Compra({ lineas, descuento, total }: Pick<ConfirmacionProps, "lineas" |
   );
 }
 
+/** Primero lo que hay que hacer (transferir) y al lado lo que ya se sabe. */
 export function Confirmacion(p: ConfirmacionProps) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-      <div>
-        <p className="text-texto-suave">¡Gracias! Recibimos tu compra.</p>
-        <h1 className="font-titulo text-3xl font-bold">Pedido #{p.pedidoId}</h1>
+    <Pagina
+      titulo={{ fuerte: "Pedido", fino: `#${p.pedidoId}` }}
+      bajada="¡Gracias! Recibimos tu compra."
+    >
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+        <section className={`${BLOQUE} papel`}>
+          <h2 className={TITULO}>Datos para transferir</h2>
+          <p>Podés transferir ahora o en el momento de la entrega.</p>
+          <dl className="flex flex-col gap-4 border-t-2 border-current pt-5">
+            <Dato etiqueta="Monto" valor={formatearPesos(p.total)} grande />
+            <Dato etiqueta="Alias" valor={p.alias}>
+              <BotonCopiar nombre="alias" valor={p.alias} />
+            </Dato>
+            <Dato etiqueta="CVU" valor={p.cvu} largo>
+              <BotonCopiar nombre="CVU" valor={p.cvu} />
+            </Dato>
+            <Dato etiqueta="Titular" valor={p.titular} />
+          </dl>
+          {/* Un link de WhatsApp no puede adjuntar archivos: lo hace el cliente. */}
+          <p className="mt-auto border-t-2 border-current pt-5">
+            Cuando transfieras, mandanos el comprobante por WhatsApp.
+          </p>
+        </section>
+
+        <div className="flex flex-col gap-6">
+          <Compra lineas={p.lineas} descuento={p.descuento} total={p.total} />
+          <section className={`${BLOQUE} flex-1 placa`}>
+            <h2 className={TITULO}>Retiro en el gimnasio</h2>
+            <dl className="flex flex-col gap-3">
+              <Dato etiqueta="Lugar" valor={p.lugarRetiro} />
+              <Dato etiqueta="Dirección" valor={p.direccionRetiro} />
+            </dl>
+            <p>Coordiná con nosotros por WhatsApp el día y la hora.</p>
+            {p.linkEntrega && (
+              <a
+                href={p.linkEntrega}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-14 items-center justify-center gap-2 rounded-lg bg-whatsapp px-3 py-2 text-center font-bold sm:text-lg text-fondo shadow-boton outline-none hover:bg-whatsapp/90 focus-visible:ring-3 focus-visible:ring-texto-suave"
+              >
+                <IconoWhatsApp className="size-5 shrink-0" />
+                Coordinar entrega por WhatsApp
+              </a>
+            )}
+          </section>
+        </div>
       </div>
-
-      <Compra lineas={p.lineas} descuento={p.descuento} total={p.total} />
-
-      <section className="flex flex-col gap-3 bg-panel p-4 shadow-base">
-        <h2 className="font-titulo text-xl font-bold">Datos para transferir</h2>
-        <p>Podés transferir ahora o en el momento de la entrega.</p>
-        <dl className="flex flex-col gap-3">
-          <Dato etiqueta="Monto" valor={formatearPesos(p.total)} />
-          <Dato etiqueta="Alias" valor={p.alias}>
-            <BotonCopiar nombre="alias" valor={p.alias} />
-          </Dato>
-          <Dato etiqueta="CVU" valor={p.cvu} largo>
-            <BotonCopiar nombre="CVU" valor={p.cvu} />
-          </Dato>
-          <Dato etiqueta="Titular" valor={p.titular} />
-        </dl>
-        {/* Un link de WhatsApp no puede adjuntar archivos: lo hace el cliente. */}
-        <p className="text-sm text-texto-suave">
-          Cuando transfieras, mandanos el comprobante por WhatsApp.
-        </p>
-      </section>
-
-      <section className="flex flex-col gap-3 bg-panel/40 p-4">
-        <h2 className="font-titulo text-xl font-bold">Retiro en el gimnasio</h2>
-        <dl className="flex flex-col gap-2">
-          <Dato etiqueta="Lugar" valor={p.lugarRetiro} />
-          <Dato etiqueta="Dirección" valor={p.direccionRetiro} />
-        </dl>
-        <p>Coordiná con nosotros por WhatsApp el día y la hora.</p>
-        {p.linkEntrega && (
-          <a
-            href={p.linkEntrega}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-whatsapp px-4 py-2 text-center font-bold text-fondo"
-          >
-            <IconoWhatsApp className="size-5 shrink-0" />
-            Coordinar entrega por WhatsApp
-          </a>
-        )}
-      </section>
-    </div>
+    </Pagina>
   );
 }

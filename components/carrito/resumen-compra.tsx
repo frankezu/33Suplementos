@@ -9,7 +9,7 @@ type ResumenCompraProps = {
 
 export function ResumenCompra({ subtotal, descuentoPct, descuento, total }: ResumenCompraProps) {
   return (
-    <section aria-label="Resumen" className="flex flex-col gap-2 bg-panel p-4 shadow-base">
+    <section aria-label="Resumen" className="flex flex-col gap-2">
       {descuento > 0 && (
         <>
           <p className="flex justify-between">
@@ -22,7 +22,7 @@ export function ResumenCompra({ subtotal, descuentoPct, descuento, total }: Resu
           </p>
         </>
       )}
-      <p className="flex justify-between font-titulo text-xl font-bold">
+      <p className="flex items-baseline justify-between font-titulo text-3xl font-bold tracking-tight">
         <span>Total</span>
         <span>{formatearPesos(total)}</span>
       </p>

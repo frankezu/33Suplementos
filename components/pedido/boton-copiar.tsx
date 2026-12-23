@@ -35,7 +35,7 @@ export function BotonCopiar({ nombre, valor }: BotonCopiarProps) {
     <button
       type="button"
       onClick={copiar}
-      className="-mr-2 flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm text-texto-suave hover:text-texto"
+      className="-mr-2 flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-accion-fuerte outline-none hover:text-fondo focus-visible:ring-3 focus-visible:ring-accion"
     >
       <Icono aria-hidden className="size-3.5" />
       <span aria-live="polite">{TEXTOS[estado]}</span>

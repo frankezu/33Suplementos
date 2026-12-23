@@ -31,7 +31,7 @@ export default async function TiendaLayout({ children }: { children: React.React
   return (
     <>
       <Encabezado categorias={categorias} />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-12">{children}</main>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4">{children}</main>
       <Footer
         direccionRetiro={config?.direccionRetiro ?? ""}
         lugarRetiro={config?.lugarRetiro ?? ""}

@@ -37,7 +37,7 @@ export default async function PaginaProducto(props: Props) {
   ]);
   const { descuentoTransferencia: pct } = config;
   return (
-    <div className="franja -mt-6 -mb-12 bg-estante">
+    <div className="franja iluminado flex-1 bg-panel [--foco:26%_24rem] [--techo:var(--panel)]">
       <Ficha
         producto={producto}
         volver={{ texto: categoria.nombre, href: `/productos#${categoria.ancla}` }}

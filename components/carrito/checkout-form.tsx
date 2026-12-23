@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { CLASES_BOTON } from "@/components/layout/boton-link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ErroresCliente } from "@/lib/errores-cliente";
@@ -71,7 +71,7 @@ export function CheckoutForm({ enviando, bloqueado, error, onEnviar }: CheckoutF
   // noValidate: los mensajes son los nuestros, no los del navegador.
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
-      <h2 className="font-titulo text-xl font-bold">Tus datos</h2>
+      <h2 className="font-titulo text-2xl leading-none font-bold tracking-tight">Tus datos</h2>
       {CAMPOS.map(({ label, ...campo }) => {
         const mensaje = errores[campo.name];
         const idError = `${campo.name}-error`;
@@ -86,7 +86,7 @@ export function CheckoutForm({ enviando, bloqueado, error, onEnviar }: CheckoutF
               onChange={() => {
                 if (mensaje) setErrores((previos) => ({ ...previos, [campo.name]: undefined }));
               }}
-              className="h-11 placeholder:text-texto-suave/60 md:text-base"
+              className="h-12 border-texto-suave/45 bg-fondo/40 px-3.5 placeholder:text-texto-suave/70 focus-visible:border-texto-suave focus-visible:ring-texto-suave/50 md:text-base dark:bg-fondo/40"
               {...campo}
             />
             {mensaje && (
@@ -100,13 +100,13 @@ export function CheckoutForm({ enviando, bloqueado, error, onEnviar }: CheckoutF
       <p role="alert" className="text-sm text-destructive empty:hidden">
         {error}
       </p>
-      <Button
+      <button
         type="submit"
         disabled={enviando || bloqueado}
-        className="h-12 w-full bg-accion text-base text-texto"
+        className={`mt-2 ${CLASES_BOTON} sm:w-full`}
       >
         {enviando ? "Enviando…" : "Confirmar pedido"}
-      </Button>
+      </button>
     </form>
   );
 }

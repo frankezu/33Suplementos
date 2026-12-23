@@ -45,16 +45,16 @@ export function FichaProducto(props: FichaProductoProps) {
         <ArrowLeft aria-hidden /> {volver.texto}
       </a>
 
-      <div className="mt-4 grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16">
+      <div className="mt-4 grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
         {/* Parado en su propio pedazo de repisa. */}
-        <div className="border-b-[14px] border-repisa bg-panel px-6 pt-8 lg:pt-12">
+        <div className="border-b-[14px] border-repisa placa px-6 pt-8 shadow-panel lg:pt-12">
           <div className="relative mx-auto h-72 max-w-sm sm:h-96 lg:h-[28rem]">
             {!elegida.imagen ? (
               <Envase
-                {...envaseConNombre(elegida.tamano, p.id)}
+                {...envaseConNombre({ tamano: elegida.tamano, categoria: p.categoria }, p.id)}
                 nombre={p.nombre}
                 detalle={medida(elegida.tamano) ?? undefined}
-                className="mx-auto h-full max-w-full drop-shadow-lg"
+                className="mx-auto h-full max-w-full drop-shadow-envase"
               />
             ) : esSinFondo(elegida.imagen) ? (
               <Image
@@ -63,7 +63,7 @@ export function FichaProducto(props: FichaProductoProps) {
                 fill
                 preload
                 sizes="(min-width: 640px) 384px, 90vw"
-                className="object-contain object-bottom drop-shadow-lg"
+                className="object-contain object-bottom drop-shadow-envase"
               />
             ) : (
               <div className="absolute inset-x-0 bottom-0 mx-auto aspect-square max-h-full bg-nicho">

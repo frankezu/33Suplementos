@@ -24,7 +24,7 @@ const COLORES = {
     sinStock: "bg-nicho text-panel",
   },
   oscuro: {
-    boton: "bg-texto text-fondo hover:bg-nicho focus-visible:ring-texto-suave",
+    boton: "bg-texto text-fondo shadow-boton hover:bg-nicho focus-visible:ring-texto-suave",
     link: "border-2 border-texto text-texto hover:bg-estante focus-visible:ring-texto-suave",
     sinStock: "bg-estante text-texto-suave",
   },

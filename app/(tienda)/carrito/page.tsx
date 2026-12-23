@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Pagina } from "@/components/layout/pagina";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { Carrito } from "./carrito";
 
@@ -8,9 +9,8 @@ export const revalidate = 300;
 export default async function PaginaCarrito() {
   const [variantes, config] = await Promise.all([getCatalogo(), getConfig()]);
   return (
-    <>
-      <h1 className="mb-4 font-titulo text-3xl font-bold">Carrito</h1>
+    <Pagina titulo={{ fuerte: "Tu", fino: "carrito" }}>
       <Carrito variantes={variantes} descuentoPct={config.descuentoTransferencia} />
-    </>
+    </Pagina>
   );
 }

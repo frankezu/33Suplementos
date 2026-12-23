@@ -19,6 +19,7 @@
   --paleta-hielo: #f8fafc;
 
   /* Tonos derivados de los cinco de arriba */
+  --paleta-intenso-claro: #3560cf;
   --paleta-intenso-medio: #2847a3;
   --paleta-intenso-hondo: #1a3179;
   --paleta-intenso-profundo: #152764;
@@ -34,6 +35,9 @@
   --texto-suave: var(--paleta-lavanda);
   --accion-fuerte: var(--paleta-violeta-oscuro);
   --adorno: var(--paleta-intenso-medio);
+  /* La luz que llega al fondo de cada franja, y la penumbra de los bordes. */
+  --luz: var(--paleta-intenso-claro);
+  --penumbra: rgb(5 9 24 / 0.28);
   /* La góndola: fondo del estante, frente y canto de la repisa, y el fondo claro de las fotos. */
   --estante: var(--paleta-intenso-hondo);
   --estante-hondo: var(--paleta-intenso-profundo);
@@ -43,6 +47,8 @@
   --whatsapp: #25d366;
   /* Fuera de la paleta de la marca: solo la etiqueta de descuento. */
   --oferta: #dc2626;
+  /* Rojo de los avisos sobre papel: más oscuro, para que se lea en letra chica. */
+  --aviso: #b3161b;
   /* Se redondea solo lo que se toca (botones, campos). Los bloques van rectos. */
   --radius: 0.5rem;
 
@@ -61,7 +67,8 @@
   --muted-foreground: var(--texto-suave);
   --accent: var(--panel);
   --accent-foreground: var(--texto);
-  --destructive: oklch(0.704 0.191 22.216);
+  /* Rojo claro: los avisos van siempre sobre azul. */
+  --destructive: #ffb3ab;
   --border: color-mix(in oklab, var(--texto-suave) 20%, transparent);
   --input: color-mix(in oklab, var(--texto-suave) 25%, transparent);
   --ring: var(--accion);
@@ -76,6 +83,7 @@
   --color-texto-suave: var(--texto-suave);
   --color-accion-fuerte: var(--accion-fuerte);
   --color-adorno: var(--adorno);
+  --color-luz: var(--luz);
   --color-estante: var(--estante);
   --color-estante-hondo: var(--estante-hondo);
   --color-repisa: var(--repisa);
@@ -83,6 +91,7 @@
   --color-nicho: var(--nicho);
   --color-whatsapp: var(--whatsapp);
   --color-oferta: var(--oferta);
+  --color-aviso: var(--aviso);
 
   /* Fuentes: font-titulo (Space Grotesk) y font-texto (Inter), cargadas en app/layout.tsx */
   --font-titulo: var(--fuente-titulo);
@@ -93,7 +102,15 @@
   /* Sombra base: shadow-base */
   --shadow-base: 0 8px 24px -12px rgb(0 0 0 / 0.6);
   /* La repisa hace sombra sobre lo que tiene abajo: shadow-repisa */
-  --shadow-repisa: 0 26px 30px -10px rgb(0 0 0 / 0.45);
+  --shadow-repisa: 0 14px 20px -10px rgb(0 0 0 / 0.35);
+  /* Relieve, con medida: una sola sombra por objeto y la luz siempre de arriba a la izquierda. */
+  --shadow-boton: 0 4px 10px -3px rgb(0 0 0 / 0.4);
+  --shadow-fila: 0 2px 4px rgb(0 0 0 / 0.25);
+  --shadow-panel: 5px 8px 18px -6px rgb(0 0 0 / 0.42);
+  --drop-shadow-letra: 8px 14px 16px rgb(5 9 24 / 0.42);
+  /* La misma sombra de la sigla, a escala del nombre: más fuerte ensucia la letra. */
+  --drop-shadow-nombre: 1px 2px 3px rgb(5 9 24 / 0.4);
+  --drop-shadow-envase: 4px 3px 4px rgb(0 0 0 / 0.36);
 
   /* Colores que usan los componentes de shadcn */
   --color-background: var(--background);
@@ -147,4 +164,53 @@
 @utility franja {
   margin-inline: calc(50% - 50vw);
   padding-inline: calc(50vw - 50%);
+}
+
+/* Luz sobre un fondo: un foco (--foco: dónde cae; --fuerza: cuánta) y penumbra hacia los bordes
+   y abajo. --techo: color con el que empieza arriba, para seguir sin corte lo que tiene encima. */
+@utility iluminado {
+  background-image:
+    linear-gradient(to bottom, var(--techo, transparent), transparent 40%),
+    radial-gradient(
+      ellipse 46rem 24rem at var(--foco, 50% 45%),
+      color-mix(in oklab, var(--luz) var(--fuerza, 62%), transparent),
+      transparent 100%
+    ),
+    linear-gradient(to bottom, transparent 45%, var(--penumbra)),
+    radial-gradient(ellipse 75% 130% at 50% 0%, transparent 60%, var(--penumbra));
+}
+
+/* Superficies con relieve: papel (clara, texto oscuro) y placa (azul, texto claro). */
+@utility papel {
+  background-color: var(--nicho);
+  background-image: linear-gradient(
+    to bottom right,
+    color-mix(in oklab, var(--texto) 55%, transparent),
+    transparent,
+    color-mix(in oklab, var(--texto-suave) 16%, transparent)
+  );
+  color: var(--fondo);
+}
+
+@utility placa {
+  background-color: var(--panel);
+  background-image: linear-gradient(
+    to bottom right,
+    color-mix(in oklab, var(--luz) 32%, transparent),
+    transparent,
+    color-mix(in oklab, var(--fondo) 16%, transparent)
+  );
+  color: var(--texto);
+}
+
+/* Frente de una repisa: se oscurece hacia abajo, y la luz se va perdiendo hacia la derecha. */
+@utility frente {
+  background-image:
+    linear-gradient(to bottom, transparent 30%, rgb(5 9 24 / 0.16)),
+    linear-gradient(to right, transparent 55%, rgb(5 9 24 / 0.1));
+}
+
+/* Sombra de lo que está apoyado en una repisa. */
+@utility apoyo {
+  background-image: radial-gradient(ellipse 54% 46% at 50% 100%, rgb(3 6 18 / 0.45), transparent);
 }

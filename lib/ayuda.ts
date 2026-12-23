@@ -2,7 +2,11 @@ import type { ConfigTienda } from "@/lib/config";
 
 export type Pregunta = { pregunta: string; respuesta: string };
 
-export type Momento = { cuando: string; pasos: { titulo: string; texto: string }[] };
+export type Momento = {
+  cuando: string;
+  /** El texto va siempre en dos líneas, una por cada parte: como mucho, unas 26 letras. */
+  pasos: { titulo: string; texto: [string, string] }[];
+};
 
 /** "Cómo comprar", separado por el día en que se hace cada paso. */
 export const PASOS: Momento[] = [
@@ -11,15 +15,15 @@ export const PASOS: Momento[] = [
     pasos: [
       {
         titulo: "Elegí tus productos",
-        texto: "O consultanos y te orientamos.",
+        texto: ["¿Tenés dudas?", "Te damos una mano."],
       },
       {
         titulo: "Confirmá el pedido",
-        texto: "Con tus datos de contacto, sin necesidad de crear una cuenta.",
+        texto: ["Con tus datos de contacto,", "sin crear una cuenta."],
       },
       {
         titulo: "Transferí",
-        texto: "Cuando quieras, o en el momento de la entrega.",
+        texto: ["Cuando quieras, o en", "el momento de la entrega."],
       },
     ],
   },
@@ -28,7 +32,7 @@ export const PASOS: Momento[] = [
     pasos: [
       {
         titulo: "Retirá tu compra",
-        texto: "Coordiná con nosotros por WhatsApp.",
+        texto: ["Coordiná con nosotros", "por WhatsApp."],
       },
     ],
   },

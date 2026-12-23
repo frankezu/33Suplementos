@@ -1,10 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { medida } from "@/lib/catalogo/envase";
+import { envaseConNombre } from "@/lib/catalogo/envase";
 import { opcionInicial, type Producto } from "@/lib/catalogo/productos";
 import { formatearPesos } from "@/lib/formato";
 import { Descuento } from "./descuento";
-import { Foto } from "./foto";
+import { Miniatura } from "./miniatura";
 
 type FilaProductoProps = {
   producto: Producto;
@@ -20,20 +20,13 @@ export function FilaProducto({ producto: p, href }: FilaProductoProps) {
   return (
     <Link
       href={href}
-      className="group grid grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-1 bg-texto p-2.5 pr-4 text-fondo outline-none hover:bg-nicho focus-visible:ring-3 focus-visible:ring-texto-suave sm:grid-cols-[6rem_1fr_auto_auto] sm:gap-x-6 sm:p-3 sm:pr-6 lg:grid-cols-[6rem_1.3fr_1fr_15rem_auto] lg:gap-x-8"
+      className="group grid grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-1 papel p-2.5 pr-4 shadow-fila outline-none hover:brightness-105 focus-visible:ring-3 focus-visible:ring-texto-suave sm:grid-cols-[6rem_1fr_auto_auto] sm:gap-x-6 sm:p-3 sm:pr-6 lg:grid-cols-[6rem_1.3fr_1fr_15rem_auto] lg:gap-x-8"
     >
-      <span className="relative row-span-2 flex aspect-square items-center justify-center bg-nicho sm:row-span-1">
-        {opcion.imagen ? (
-          <Foto src={opcion.imagen} alt="" sizes="96px" className="p-1.5" />
-        ) : (
-          <span
-            aria-hidden
-            className="px-1 text-center font-titulo text-xl leading-none font-bold tracking-tight text-accion-fuerte sm:text-2xl"
-          >
-            {medida(opcion.tamano) ?? p.nombre}
-          </span>
-        )}
-      </span>
+      <Miniatura
+        foto={opcion.imagen}
+        envase={envaseConNombre({ tamano: opcion.tamano, categoria: p.categoria }, p.id)}
+        className="row-span-2 sm:row-span-1"
+      />
 
       <span className="self-end sm:self-center">
         <span className="block text-sm text-panel">
@@ -42,6 +35,7 @@ export function FilaProducto({ producto: p, href }: FilaProductoProps) {
         <span className="block font-titulo text-xl leading-tight font-bold tracking-tight sm:text-2xl">
           {p.nombre}
         </span>
+        {p.resumen && <span className="block text-sm text-panel lg:hidden">{p.resumen}</span>}
       </span>
 
       <span className="hidden text-panel lg:block">{p.resumen}</span>

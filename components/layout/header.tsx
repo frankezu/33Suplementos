@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, ShoppingCart, X } from "lucide-react";
+import { CircleUserRound, Menu, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { LinkInicio } from "./link-inicio";
@@ -69,19 +69,25 @@ export function Header({ cantidadCarrito, categorias }: HeaderProps) {
           )}
         </nav>
 
-        <Link
-          href="/carrito"
-          onClick={cerrar}
-          aria-label={`Carrito, ${productos}`}
-          className={`relative -mr-2.5 flex size-11 items-center justify-center justify-self-end ${FOCO}`}
-        >
-          <ShoppingCart aria-hidden />
-          {cantidadCarrito > 0 && (
-            <span className="absolute top-0 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-texto px-1 text-xs font-bold text-fondo">
-              {cantidadCarrito}
-            </span>
-          )}
-        </Link>
+        <div className="-mr-1.5 flex justify-self-end lg:-mr-2.5">
+          {/* Muestra visual: las cuentas todavía no existen, así que no se puede tocar. */}
+          <span aria-hidden className="flex h-11 w-9 items-center justify-center lg:w-11">
+            <CircleUserRound />
+          </span>
+          <Link
+            href="/carrito"
+            onClick={cerrar}
+            aria-label={`Carrito, ${productos}`}
+            className={`relative flex h-11 w-9 items-center justify-center lg:w-11 ${FOCO}`}
+          >
+            <ShoppingCart aria-hidden />
+            {cantidadCarrito > 0 && (
+              <span className="absolute top-0 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-texto px-1 text-xs font-bold text-fondo">
+                {cantidadCarrito}
+              </span>
+            )}
+          </Link>
+        </div>
       </div>
 
       {abierto && (
