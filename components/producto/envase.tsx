@@ -10,6 +10,8 @@ type EnvaseProps = {
   nombre?: string;
   /** Más chico, abajo del nombre. */
   detalle?: string;
+  /** Se ve apenas se abre la página: se carga sin esperar. */
+  arriba?: boolean;
   className?: string;
 };
 
@@ -25,14 +27,21 @@ const ETIQUETA: Record<TipoEnvase, { lugar: string; ancho: number; letra: number
 };
 
 /** Reemplaza a la foto cuando el producto todavía no tiene. */
-export function Envase({ tipo, src, nombre, detalle, className }: EnvaseProps) {
+export function Envase({ tipo, src, nombre, detalle, arriba, className }: EnvaseProps) {
   const { lugar, ancho, letra: maxima } = ETIQUETA[tipo];
   // La letra se achica para que entre la palabra más larga (cada letra mide unos 0,62 em).
   const masLarga = Math.max(...(nombre ?? "").split(/\s+/).map((palabra) => palabra.length));
   const letra = Math.min(maxima, ancho / (Math.max(masLarga, 1) * 0.62));
   return (
     <span aria-hidden className={cn("@container relative block aspect-[351/600]", className)}>
-      <Image src={src} alt="" fill unoptimized className="object-contain object-bottom" />
+      <Image
+        src={src}
+        alt=""
+        fill
+        unoptimized
+        loading={arriba ? "eager" : "lazy"}
+        className="object-contain object-bottom"
+      />
       <span
         style={{ fontSize: `${letra}cqw` }}
         className={`absolute inset-x-0 flex items-center justify-center text-center font-titulo leading-none font-bold text-fondo ${lugar}`}

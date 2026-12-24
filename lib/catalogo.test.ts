@@ -60,7 +60,7 @@ describe("getCatalogo", () => {
     respuesta.data = [fila(1)];
     expect(await getCatalogo()).toMatchObject([{ id: 1, marca: "ENA Sport", precioVigente: 20000 }]);
     expect(llamadas.from).toHaveBeenCalledWith("variantes");
-    expect(llamadas.select).toHaveBeenCalledWith("*, productos(*, marcas(nombre), categorias(nombre))");
+    expect(llamadas.select).toHaveBeenCalledWith("*, productos(*, marcas(nombre), categorias(*))");
   });
 
   test("getCatalogo saltea filas inválidas", async () => {

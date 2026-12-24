@@ -15,7 +15,7 @@ export function Preguntas({ preguntas }: PreguntasProps) {
               className="size-6 shrink-0 text-accion transition-transform group-open:rotate-180 motion-reduce:transition-none"
             />
           </summary>
-          <p className="max-w-[70ch] px-5 pb-6 text-pretty sm:px-8">{respuesta}</p>
+          <p className="px-5 pb-6 sm:px-8">{respuesta}</p>
         </details>
       ))}
     </div>

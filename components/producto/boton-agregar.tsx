@@ -1,5 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
+import type { Ref } from "react";
 import { cn } from "@/lib/utils";
 
 type BotonAgregarProps = {
@@ -11,6 +12,9 @@ type BotonAgregarProps = {
   onAgregar: () => void;
   /** Color de lo que tiene detrás. */
   sobre?: "claro" | "oscuro";
+  /** Por defecto, "Agregar". */
+  texto?: string;
+  ref?: Ref<HTMLButtonElement>;
   className?: string;
 };
 
@@ -30,7 +34,8 @@ const COLORES = {
   },
 };
 
-export function BotonAgregar(p: BotonAgregarProps) {
+export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
+  const texto = p.texto ?? "Agregar";
   const colores = COLORES[p.sobre ?? "claro"];
   if (p.sinStock) {
     return (
@@ -51,12 +56,13 @@ export function BotonAgregar(p: BotonAgregarProps) {
   }
   return (
     <button
+      ref={ref}
       type="button"
       onClick={p.onAgregar}
-      aria-label={`Agregar ${p.producto} al carrito`}
+      aria-label={`${texto} ${p.producto} al carrito`}
       className={cn(BASE, colores.boton, p.className)}
     >
-      <ShoppingCart aria-hidden /> Agregar
+      <ShoppingCart aria-hidden /> {texto}
     </button>
   );
 }

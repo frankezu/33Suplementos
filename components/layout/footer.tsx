@@ -91,6 +91,7 @@ export function Footer(p: FooterProps) {
         <div>
           <LinkInicio className="-mt-3 flex min-h-11 w-fit items-center" classNameNombre="text-xl" />
           <p className="-mt-1 mb-3 text-texto-suave">© {anio} Todos los derechos reservados.</p>
+          <LinkPagina href="/guia/creatina">Guía de suplementos</LinkPagina>
           <LinkPagina href="/preguntas-frecuentes">Preguntas frecuentes</LinkPagina>
           <LinkPagina href="/sobre-nosotros">Sobre nosotros</LinkPagina>
         </div>

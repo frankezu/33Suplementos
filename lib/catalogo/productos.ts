@@ -1,4 +1,5 @@
 import { porcentajeOferta } from "./ofertas";
+import { calcularScoops, type Scoops } from "./scoops";
 import type { Variante } from "./variante";
 
 /** Una variante como se elige en la tienda: "Chocolate 1 kg". */
@@ -8,6 +9,8 @@ export type Opcion = Pick<
 > & {
   etiqueta: string;
   porcentajeOferta: number | null;
+  /** Null si no se puede calcular. */
+  scoops: Scoops | null;
 };
 
 export type Producto = Pick<Variante, "marca" | "submarca" | "nombre" | "categoria" | "descripcion"> & {
@@ -62,6 +65,7 @@ function aProducto(variantes: Variante[]): Producto {
         unir([mismoSabor ? null : v.sabor, mismoTamano ? null : v.tamano], " ") ||
         `Opción ${i + 1}`,
       porcentajeOferta: porcentajeOferta(v),
+      scoops: calcularScoops(v),
     })),
   };
 }

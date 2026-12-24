@@ -18,6 +18,8 @@ const v = (datos: Partial<Variante>): Variante => ({
   visible: true,
   imagen: null,
   descripcion: "",
+  gramos: null,
+  gramosScoop: null,
   ...datos,
 });
 
@@ -66,6 +68,19 @@ describe("agruparPorProducto", () => {
     expect(opciones[0]).toMatchObject({ precioOferta: 900, porcentajeOferta: 10, imagen: "a" });
     expect(opciones[1]).toMatchObject({ precioOferta: null, porcentajeOferta: null, imagen: null });
   });
+});
+
+test("los scoops se calculan por opción, con el precio de oferta", () => {
+  const [{ opciones }] = agruparPorProducto([
+    v({ id: 1, gramos: 1000, gramosScoop: 30, precioVigente: 45000 }),
+    v({ id: 2, tamano: "3 kg", gramos: 3000, gramosScoop: 30, precioVigente: 130000 }),
+    v({ id: 3, tamano: null, gramosScoop: 30 }),
+  ]);
+  expect(opciones.map((o) => o.scoops)).toEqual([
+    { cantidad: 33, precio: 1364 },
+    { cantidad: 100, precio: 1300 },
+    null,
+  ]);
 });
 
 describe("resumen", () => {

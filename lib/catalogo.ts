@@ -4,7 +4,7 @@ import type { Variante } from "@/lib/catalogo/variante";
 import { filaAConfig, type ConfigTienda } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
 
-const COLUMNAS = "*, productos(*, marcas(nombre), categorias(nombre))";
+const COLUMNAS = "*, productos(*, marcas(nombre), categorias(*))";
 
 function aVariantes(filas: { id?: unknown }[]): Variante[] {
   return filas.flatMap((fila) => {

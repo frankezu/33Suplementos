@@ -13,11 +13,15 @@ const FOTO_DE_SUPABASE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/obje
 /** Una foto de otro sitio cuenta como "sin foto". */
 const foto = textoOpcional.transform((url) => (url && FOTO_DE_SUPABASE.test(url) ? url : null));
 
+// Un dato inválido, o una base sin estas columnas, solo oculta el precio por scoop.
+const gramosOpcionales = z.number().positive().nullable().catch(null);
+
 const filaSchema = z.object({
   id: z.int().positive(),
   producto_id: z.int().positive(),
   sabor: textoOpcional,
   tamano: textoOpcional,
+  gramos: gramosOpcionales,
   precio: z.int().positive(),
   precio_oferta: z.int().positive().nullable(),
   stock: z.int().nonnegative(),
@@ -29,8 +33,9 @@ const filaSchema = z.object({
     descripcion: z.string(),
     imagen: foto,
     activo: z.boolean(),
+    gramos_scoop: gramosOpcionales,
     marcas: z.object({ nombre: z.string() }),
-    categorias: z.object({ nombre: z.string() }),
+    categorias: z.object({ nombre: z.string(), gramos_scoop: gramosOpcionales }),
   }),
 });
 
@@ -59,5 +64,7 @@ export function filaAVariante(fila: unknown): Variante | null {
     visible: variante.activo && producto.activo,
     imagen: variante.imagen ?? producto.imagen,
     descripcion: producto.descripcion,
+    gramos: variante.gramos,
+    gramosScoop: producto.gramos_scoop ?? producto.categorias.gramos_scoop,
   };
 }

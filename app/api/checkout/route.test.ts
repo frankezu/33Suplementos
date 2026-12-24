@@ -34,6 +34,8 @@ const variante: Variante = {
   visible: true,
   imagen: null,
   descripcion: "",
+  gramos: null,
+  gramosScoop: null,
 };
 
 const config = {

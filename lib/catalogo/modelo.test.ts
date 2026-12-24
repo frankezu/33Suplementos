@@ -4,13 +4,14 @@ import { titulo } from "./variante";
 
 const FOTOS = "https://proyecto.supabase.co/storage/v1/object/public/productos";
 
-// Forma de select("*, productos(*, marcas(nombre), categorias(nombre))") sobre variantes.
+// Forma de select("*, productos(*, marcas(nombre), categorias(*))") sobre variantes.
 function fila(variante: object = {}, producto: object = {}) {
   return {
     id: 1,
     producto_id: 7,
     sabor: "Chocolate",
     tamano: "1 kg",
+    gramos: 1000,
     precio: 50000,
     precio_oferta: null,
     stock: 6,
@@ -28,7 +29,8 @@ function fila(variante: object = {}, producto: object = {}) {
       activo: true,
       creado_en: "2026-12-21T00:00:00+00:00",
       marcas: { nombre: "Star Nutrition" },
-      categorias: { nombre: "Proteína" },
+      gramos_scoop: null,
+      categorias: { nombre: "Proteína", gramos_scoop: 30 },
       ...producto,
     },
     ...variante,
@@ -53,7 +55,27 @@ describe("filaAVariante", () => {
       visible: true,
       imagen: `${FOTOS}/producto.jpg`,
       descripcion: "Texto de prueba.",
+      gramos: 1000,
+      gramosScoop: 30,
     });
+  });
+
+  test("el scoop del producto manda sobre el de la categoría", () => {
+    expect(filaAVariante(fila({}, { gramos_scoop: 31 }))).toMatchObject({ gramosScoop: 31 });
+  });
+
+  test("gramos o scoop vacíos, inválidos o sin la columna → null, y el producto se ve igual", () => {
+    const sinDatos = { gramos: null, gramosScoop: null };
+    const categorias = { nombre: "Vitaminas", gramos_scoop: null };
+    expect(filaAVariante(fila({ gramos: null }, { categorias }))).toMatchObject(sinDatos);
+    expect(
+      filaAVariante(fila({ gramos: 0 }, { categorias: { ...categorias, gramos_scoop: -1 } })),
+    ).toMatchObject(sinDatos);
+    expect(
+      filaAVariante(
+        fila({ gramos: undefined }, { gramos_scoop: undefined, categorias: { nombre: "Vitaminas" } }),
+      ),
+    ).toMatchObject(sinDatos);
   });
 
   test("oferta menor → precioVigente = oferta", () => {

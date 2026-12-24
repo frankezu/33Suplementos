@@ -1,11 +1,13 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
 import { envaseConNombre, medida } from "@/lib/catalogo/envase";
 import { esSinFondo, opcionInicial, textoStock, type Producto } from "@/lib/catalogo/productos";
+import { textoScoops } from "@/lib/catalogo/scoops";
 import { formatearPesos } from "@/lib/formato";
 import { BotonAgregar } from "./boton-agregar";
 import { Descuento } from "./descuento";
@@ -18,6 +20,10 @@ type FichaProductoProps = {
   volver: { texto: string; href: string };
   /** Mensaje del descuento por transferencia. Null si no hay. */
   beneficio: string | null;
+  /** Explica la categoría. Null si no hay guía. */
+  guia: { texto: string; href: string } | null;
+  /** Dónde se retira. Lo que no está cargado va vacío y no se muestra. */
+  retiro: { lugar: string; direccion: string; linkMapa: string | null };
   /** Null si la tienda no tiene WhatsApp cargado. */
   linkConsulta: string | null;
   /** Ids de las variantes que ya están en el carrito. */
@@ -29,11 +35,13 @@ const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-te
 
 /** Página de un producto. La imagen, el precio y el botón son los de la opción elegida. */
 export function FichaProducto(props: FichaProductoProps) {
-  const { producto: p, volver, beneficio, linkConsulta, enCarrito, onAgregar } = props;
+  const { producto: p, volver, beneficio, guia, retiro, linkConsulta, enCarrito, onAgregar } = props;
   const [elegidaId, setElegidaId] = useState(() => opcionInicial(p).id);
   const elegida = p.opciones.find((o) => o.id === elegidaId) ?? opcionInicial(p);
   const marca = [p.marca, p.submarca].filter(Boolean).join(" ");
   const conOpciones = p.opciones.length > 1;
+  const fotoConFondo = elegida.imagen !== null && !esSinFondo(elegida.imagen);
+  const lugar = retiro.lugar || retiro.direccion;
 
   return (
     <article className="pt-6 pb-16 lg:pt-8 lg:pb-24">
@@ -46,34 +54,36 @@ export function FichaProducto(props: FichaProductoProps) {
       </a>
 
       <div className="mt-4 grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
-        {/* Parado en su propio pedazo de repisa. */}
-        <div className="border-b-[14px] border-repisa placa px-6 pt-8 shadow-panel lg:pt-12">
-          <div className="relative mx-auto h-72 max-w-sm sm:h-96 lg:h-[28rem]">
+        {/* Parado en su propio pedazo de repisa. Una foto con fondo ocupa el recuadro entero. */}
+        <div
+          className={`border-b-[14px] border-repisa shadow-panel ${fotoConFondo ? "papel" : "placa px-6 pt-8 lg:pt-10"}`}
+        >
+          <div className={`relative ${fotoConFondo ? "aspect-square" : "h-80 sm:h-[30rem]"}`}>
             {!elegida.imagen ? (
               <Envase
                 {...envaseConNombre({ tamano: elegida.tamano, categoria: p.categoria }, p.id)}
                 nombre={p.nombre}
                 detalle={medida(elegida.tamano) ?? undefined}
+                arriba
                 className="mx-auto h-full max-w-full drop-shadow-envase"
               />
-            ) : esSinFondo(elegida.imagen) ? (
+            ) : fotoConFondo ? (
+              <Foto
+                src={elegida.imagen}
+                alt={`${marca} ${p.nombre}`}
+                sizes="(min-width: 1024px) 528px, 100vw"
+                arriba
+                className="p-3 lg:p-4"
+              />
+            ) : (
               <Image
                 src={elegida.imagen}
                 alt={`${marca} ${p.nombre}`}
                 fill
                 preload
-                sizes="(min-width: 640px) 384px, 90vw"
+                sizes="(min-width: 1024px) 480px, 90vw"
                 className="object-contain object-bottom drop-shadow-envase"
               />
-            ) : (
-              <div className="absolute inset-x-0 bottom-0 mx-auto aspect-square max-h-full bg-nicho">
-                <Foto
-                  src={elegida.imagen}
-                  alt={`${marca} ${p.nombre}`}
-                  sizes="(min-width: 640px) 384px, 90vw"
-                  className="p-4"
-                />
-              </div>
             )}
           </div>
         </div>
@@ -127,6 +137,11 @@ export function FichaProducto(props: FichaProductoProps) {
                 {formatearPesos(elegida.precioOferta ?? elegida.precio)}
               </b>
             </p>
+            {elegida.scoops && (
+              <p aria-live="polite" className="mt-3 text-lg text-texto-suave">
+                {textoScoops(elegida.scoops)}
+              </p>
+            )}
             <p aria-live="polite" className="mt-4 font-bold">
               {textoStock(elegida.stock)}
             </p>
@@ -156,10 +171,44 @@ export function FichaProducto(props: FichaProductoProps) {
             )}
           </div>
 
-          {p.descripcion && (
-            <p className="max-w-[60ch] border-t border-texto-suave/30 pt-6 text-pretty whitespace-pre-line">
-              {p.descripcion}
-            </p>
+          {lugar && elegida.stock > 0 && (
+            <div className="flex w-full gap-3 pt-2">
+              <MapPin aria-hidden className="mt-0.5 size-6 shrink-0 text-texto-suave" />
+              <div>
+                <p className="text-lg leading-snug">
+                  Retiro disponible en <b>{lugar}</b>
+                </p>
+                {retiro.lugar && retiro.direccion && (
+                  <p className="mt-0.5 text-texto-suave">{retiro.direccion}</p>
+                )}
+                {retiro.linkMapa && (
+                  <a
+                    href={retiro.linkMapa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex h-11 items-center underline underline-offset-4 ${FOCO}`}
+                  >
+                    Ver en Google Maps
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          {(p.descripcion || guia) && (
+            <div className="w-full">
+              {p.descripcion && (
+                <p className="max-w-[60ch] text-pretty whitespace-pre-line">{p.descripcion}</p>
+              )}
+              {guia && (
+                <Link
+                  href={guia.href}
+                  className={`mt-2 inline-flex h-11 items-center underline underline-offset-4 ${FOCO}`}
+                >
+                  {guia.texto}
+                </Link>
+              )}
+            </div>
           )}
         </div>
       </div>

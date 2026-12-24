@@ -17,6 +17,10 @@ export type Variante = {
   visible: boolean;
   imagen: string | null;
   descripcion: string;
+  /** Contenido neto. Null si no está cargado. */
+  gramos: number | null;
+  /** Del producto o, si no tiene, de su categoría. Null si no se mide en scoops. */
+  gramosScoop: number | null;
 };
 
 /** Nombre completo para mostrar, sin los datos vacíos. */

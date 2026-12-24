@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
 import { agruparPorProducto } from "@/lib/catalogo/productos";
+import { linkGuia } from "@/lib/guia";
+import { linkMaps } from "@/lib/maps";
 import { linkWhatsApp, textoConsultaProducto } from "@/lib/whatsapp";
 import { Ficha } from "./ficha";
 
@@ -42,6 +44,12 @@ export default async function PaginaProducto(props: Props) {
         producto={producto}
         volver={{ texto: categoria.nombre, href: `/productos#${categoria.ancla}` }}
         beneficio={pct > 0 ? `${pct} % de descuento por transferencia` : null}
+        guia={linkGuia(categoria.ancla)}
+        retiro={{
+          lugar: config.lugarRetiro,
+          direccion: config.direccionRetiro,
+          linkMapa: linkMaps(config.direccionRetiro, config.linkMapa),
+        }}
         linkConsulta={linkWhatsApp(config.whatsappTienda, textoConsultaProducto(nombre))}
       />
     </div>

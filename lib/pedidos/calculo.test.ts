@@ -19,6 +19,8 @@ function variante(cambios: Partial<Variante> = {}): Variante {
     visible: true,
     imagen: null,
     descripcion: "",
+    gramos: null,
+    gramosScoop: null,
     ...cambios,
   };
 }
