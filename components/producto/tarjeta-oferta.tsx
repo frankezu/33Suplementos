@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { TipoEnvase } from "@/lib/catalogo/envase";
 import { BotonAgregar } from "./boton-agregar";
 import { Descuento } from "./descuento";
 import { Envase } from "./envase";
@@ -13,10 +12,8 @@ type TarjetaOfertaProps = {
   href: string;
   /** Sabor y tamaño. */
   detalle: string;
-  /** Con el fondo quitado: va directo sobre el azul. */
+  /** Con el fondo quitado: va directo sobre el azul. Null: se muestra el pote. */
   foto: string | null;
-  /** Envase en blanco, para cuando no hay foto sin fondo. */
-  envase: { tipo: TipoEnvase; src: string };
   precio: number;
   precioOferta: number | null;
   /** Null si es menor al 1 %. */
@@ -40,11 +37,7 @@ export function TarjetaOferta(p: TarjetaOfertaProps) {
               className="object-contain object-bottom drop-shadow-lg"
             />
           ) : (
-            <Envase
-              {...p.envase}
-              nombre={p.nombre}
-              className="mx-auto h-full max-w-full drop-shadow-lg"
-            />
+            <Envase nombre={p.nombre} className="absolute bottom-0 w-full drop-shadow-lg" />
           )}
           {p.porcentaje !== null && (
             <Descuento

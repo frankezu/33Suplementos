@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
-import { BotonLink } from "@/components/layout/boton-link";
+import { BotonLink, CLASES_BOTON } from "@/components/layout/boton-link";
 import { Pagina } from "@/components/layout/pagina";
-import { getCatalogo } from "@/lib/catalogo";
+import { IconoWhatsApp } from "@/components/whatsapp/icono";
+import { getCatalogo, getConfig } from "@/lib/catalogo";
+import { cn } from "@/lib/utils";
+import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Sobre nosotros" };
 export const revalidate = 300;
 
 export default async function SobreNosotros() {
-  const marcas = [...new Set((await getCatalogo()).map((v) => v.marca))];
+  const [variantes, config] = await Promise.all([getCatalogo(), getConfig()]);
+  const marcas = [...new Set(variantes.map((v) => v.marca))];
+  const linkConsulta = linkWhatsApp(config.whatsappTienda, textoConsulta());
   return (
     <Pagina titulo={{ fuerte: "Sobre", fino: "nosotros" }}>
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
@@ -16,19 +21,31 @@ export default async function SobreNosotros() {
             Somos de Allen y vendemos suplementos para los que entrenan todos los días y para los
             que recién arrancan.
           </p>
-          <p className="text-lg">
-            ¿No sabés cuál llevar? Mandanos un WhatsApp y te damos una mano, sin vueltas.
-          </p>
-          <BotonLink href="/productos">Ver productos</BotonLink>
+          {linkConsulta && (
+            <p className="text-lg">
+              ¿No sabés cuál llevar? Mandanos un WhatsApp y te damos una mano, sin vueltas.
+            </p>
+          )}
+          <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+            <BotonLink href="/productos">Ver productos</BotonLink>
+            {linkConsulta && (
+              <a
+                href={linkConsulta}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(CLASES_BOTON, "bg-whatsapp hover:bg-whatsapp/90 [&_svg]:size-5")}
+              >
+                <IconoWhatsApp /> Escribinos
+              </a>
+            )}
+          </div>
         </div>
         {marcas.length > 0 && (
           <section className="papel px-5 py-7 shadow-panel sm:px-8 lg:py-8">
-            <h2 className="text-lg">Laburamos con marcas que ya conocés:</h2>
-            <ul className="mt-5 font-titulo text-2xl font-bold tracking-tight sm:text-3xl">
+            <h2 className="text-lg">Laburamos con las mejores marcas del mercado:</h2>
+            <ul className="mt-5 flex flex-col gap-4 font-titulo text-2xl font-bold tracking-tight sm:text-3xl">
               {marcas.map((marca) => (
-                <li key={marca} className="border-t-2 border-current py-3 last:pb-0">
-                  {marca}
-                </li>
+                <li key={marca}>{marca}</li>
               ))}
             </ul>
           </section>

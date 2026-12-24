@@ -8,7 +8,6 @@ import { LineaCarrito } from "@/components/carrito/linea-carrito";
 import { ResumenCompra } from "@/components/carrito/resumen-compra";
 import { useCarrito } from "@/components/carrito/use-carrito";
 import { BotonLink } from "@/components/layout/boton-link";
-import { envaseConNombre } from "@/lib/catalogo/envase";
 import { titulo, type Variante } from "@/lib/catalogo/variante";
 import { erroresCliente, type ErroresCliente } from "@/lib/errores-cliente";
 import { calcularPedido } from "@/lib/pedidos/calculo";
@@ -103,7 +102,6 @@ export function Carrito({ variantes, descuentoPct }: CarritoProps) {
               key={item.id}
               titulo={nombre(item.id)}
               foto={variante?.imagen ?? null}
-              envase={variante ? envaseConNombre(variante, variante.productoId) : null}
               cantidad={item.cantidad}
               subtotal={subtotales.get(item.id) ?? null}
               aviso={aviso(item)}

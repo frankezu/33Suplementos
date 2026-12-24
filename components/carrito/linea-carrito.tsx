@@ -1,13 +1,10 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Miniatura } from "@/components/producto/miniatura";
-import type { TipoEnvase } from "@/lib/catalogo/envase";
 import { formatearPesos } from "@/lib/formato";
 
 type LineaCarritoProps = {
   titulo: string;
   foto: string | null;
-  /** Null si el producto ya no existe: no se sabe qué envase tiene. */
-  envase: { tipo: TipoEnvase; src: string } | null;
   cantidad: number;
   /** Null si el producto ya no se puede comprar. */
   subtotal: number | null;
@@ -24,7 +21,7 @@ const CANTIDAD = `flex size-11 items-center justify-center border border-panel/3
 export function LineaCarrito(p: LineaCarritoProps) {
   return (
     <li className="grid grid-cols-[4.5rem_1fr] gap-x-4 papel p-2.5 pr-4 shadow-fila sm:grid-cols-[6rem_1fr] sm:gap-x-6 sm:p-3 sm:pr-5">
-      {p.envase ? <Miniatura foto={p.foto} envase={p.envase} className="self-start" /> : <span />}
+      <Miniatura foto={p.foto} className="self-start" />
       <div className="flex flex-col justify-between gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <p className="min-w-0 flex-1 basis-44 font-titulo text-lg leading-tight font-bold tracking-tight">

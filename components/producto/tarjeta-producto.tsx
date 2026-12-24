@@ -4,7 +4,6 @@ import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { envaseConNombre } from "@/lib/catalogo/envase";
 import { opcionInicial, type Producto } from "@/lib/catalogo/productos";
 import { formatearPesos } from "@/lib/formato";
 import { BotonAgregar } from "./boton-agregar";
@@ -51,7 +50,6 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
         <div className="relative">
           <Miniatura
             foto={opcion.imagen}
-            envase={envaseConNombre({ tamano: opcion.tamano, categoria: p.categoria }, p.id)}
             nombre={p.nombre}
             arriba={arriba}
             sizes="(min-width: 1024px) 250px, (min-width: 640px) 30vw, 45vw"

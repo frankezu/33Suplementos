@@ -50,8 +50,9 @@ export function preguntasFrecuentes(
     {
       pregunta: "¿Cómo puedo pagar?",
       respuesta:
-        "Por transferencia bancaria. No aceptamos efectivo." +
-        (pct > 0 ? ` Tenés ${pct} % de descuento, que ya ves aplicado en el carrito.` : ""),
+        "Por transferencia bancaria, al confirmar el pedido o en el momento de la entrega. No aceptamos efectivo." +
+        (pct > 0 ? ` Tenés ${pct} % de descuento, que ya ves aplicado en el carrito.` : "") +
+        " Más adelante vas a poder pagar con débito y crédito por Mercado Pago.",
     },
     {
       pregunta: "¿Dónde retiro mi compra?",
@@ -64,7 +65,7 @@ export function preguntasFrecuentes(
     },
     {
       pregunta: "¿Hacen envíos?",
-      respuesta: "Por ahora no, lo pasás a buscar.",
+      respuesta: "Por ahora no, lo pasás a buscar. Más adelante vamos a sumar envío gratis.",
     },
     {
       pregunta: "Cerré la página y no anoté los datos para transferir. ¿Qué hago?",
