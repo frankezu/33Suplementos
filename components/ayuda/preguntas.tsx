@@ -1,9 +1,13 @@
 import { ChevronDown } from "lucide-react";
+import { type Enlaces, Texto } from "@/components/ayuda/texto";
 
-type PreguntasProps = { preguntas: { pregunta: string; respuesta: string }[] };
+type PreguntasProps = {
+  preguntas: { pregunta: string; respuesta: string }[];
+  enlaces?: Enlaces;
+};
 
 /** Una fila por pregunta, del mismo ancho y con el mismo relieve que las de productos. */
-export function Preguntas({ preguntas }: PreguntasProps) {
+export function Preguntas({ preguntas, enlaces }: PreguntasProps) {
   return (
     <div className="flex flex-col gap-3">
       {preguntas.map(({ pregunta, respuesta }) => (
@@ -15,7 +19,9 @@ export function Preguntas({ preguntas }: PreguntasProps) {
               className="size-6 shrink-0 text-accion transition-transform group-open:rotate-180 motion-reduce:transition-none"
             />
           </summary>
-          <p className="px-5 pb-6 sm:px-8">{respuesta}</p>
+          <p className="px-5 pb-6 sm:px-8">
+            <Texto enlaces={enlaces}>{respuesta}</Texto>
+          </p>
         </details>
       ))}
     </div>

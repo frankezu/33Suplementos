@@ -1,5 +1,6 @@
 import type { ConfigTienda } from "@/lib/config";
 
+/** En la respuesta: `**negrita**`, `[frase](whatsapp)` y `[frase](lugar)`, que son links. */
 export type Pregunta = { pregunta: string; respuesta: string };
 
 export type Momento = {
@@ -50,27 +51,27 @@ export function preguntasFrecuentes(
     {
       pregunta: "¿Cómo puedo pagar?",
       respuesta:
-        "Por transferencia bancaria, al confirmar el pedido o en el momento de la entrega. No aceptamos efectivo." +
-        (pct > 0 ? ` Tenés ${pct} % de descuento, que ya ves aplicado en el carrito.` : "") +
+        "Por **transferencia bancaria**, al confirmar el pedido o **en el momento de la entrega**. No aceptamos efectivo." +
+        (pct > 0 ? ` Tenés **${pct} % de descuento**, que ya ves aplicado en el carrito.` : "") +
         " Más adelante vas a poder pagar con débito y crédito por Mercado Pago.",
     },
     {
       pregunta: "¿Dónde retiro mi compra?",
-      respuesta: `Retirás ${enLugar}.`,
+      respuesta: `Retirás [${enLugar}](lugar).`,
     },
     {
       pregunta: "¿Cuándo puedo retirar?",
       respuesta:
-        "Coordiná con nosotros por WhatsApp el día y la hora. Podés transferir antes o en el momento de la entrega.",
+        "**Al día siguiente, seguro.** Si comprás temprano, a veces también **el mismo día**. [Coordiná con nosotros por WhatsApp](whatsapp) el día y la hora.",
     },
     {
       pregunta: "¿Hacen envíos?",
-      respuesta: "Por ahora no, lo pasás a buscar. Más adelante vamos a sumar envío gratis.",
+      respuesta: "Por ahora no, **lo pasás a buscar**. Más adelante vamos a sumar **envío gratis**.",
     },
     {
       pregunta: "Cerré la página y no anoté los datos para transferir. ¿Qué hago?",
       respuesta:
-        "Escribinos por WhatsApp con tu nombre y, si lo tenés, el número de pedido. No hace falta que compres de nuevo.",
+        "[Escribinos por WhatsApp](whatsapp) con tu nombre y, si lo tenés, el número de pedido. **No hace falta que hagas el pedido de nuevo.**",
     },
   ];
 }

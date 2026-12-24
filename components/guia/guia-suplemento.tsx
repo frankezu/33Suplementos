@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Preguntas } from "@/components/ayuda/preguntas";
+import { type Enlaces, Texto } from "@/components/ayuda/texto";
 import { BotonLink } from "@/components/layout/boton-link";
 import { TituloSeccion } from "@/components/layout/titulo-seccion";
 import type { Estudio, Guia } from "@/lib/guia";
@@ -13,20 +14,23 @@ type GuiaSuplementoProps = {
   /** A los productos de la categoría. */
   hrefProductos: string;
   leyenda: string;
+  enlaces: Enlaces;
 };
 
 function Lista({ items }: { items: string[] }) {
   return (
     <ul className="flex list-disc flex-col gap-2.5 pl-[1.1em] marker:text-texto-suave">
       {items.map((item) => (
-        <li key={item}>{item}</li>
+        <li key={item}>
+          <Texto>{item}</Texto>
+        </li>
       ))}
     </ul>
   );
 }
 
 export function GuiaSuplemento(props: GuiaSuplementoProps) {
-  const { guia, estudios, guias, hrefProductos, leyenda } = props;
+  const { guia, estudios, guias, hrefProductos, leyenda, enlaces } = props;
   const verProductos = `Ver ${guia.nombre.toLowerCase()}`;
   return (
     <div className="flex flex-col gap-14 lg:gap-16">
@@ -46,11 +50,11 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
         <div className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
           <div className="flex flex-col items-start gap-5">
             <p className="font-titulo text-2xl leading-snug tracking-tight text-pretty sm:text-3xl">
-              {guia.queEs[0]}
+              <Texto>{guia.queEs[0]}</Texto>
             </p>
             {guia.queEs.slice(1).map((parrafo) => (
               <p key={parrafo} className="max-w-[60ch] text-lg text-pretty">
-                {parrafo}
+                <Texto enlaces={enlaces}>{parrafo}</Texto>
               </p>
             ))}
             <BotonLink href={hrefProductos} className="mt-3">
@@ -77,7 +81,9 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
               <h3 className="font-titulo text-xl leading-tight font-bold tracking-tight text-balance sm:text-2xl">
                 {titulo}
               </h3>
-              <p className="mt-3 mb-2 text-pretty">{texto}</p>
+              <p className="mt-3 mb-2 text-pretty">
+                <Texto>{texto}</Texto>
+              </p>
               <a
                 href={estudio.url}
                 target="_blank"
@@ -93,7 +99,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
 
       <section className="flex flex-col gap-5 lg:gap-6">
         <TituloSeccion fuerte="Dudas" fino="comunes" chico />
-        <Preguntas preguntas={guia.dudas} />
+        <Preguntas preguntas={guia.dudas} enlaces={enlaces} />
         <BotonLink href={hrefProductos} className="mt-3 sm:self-start">
           {verProductos}
         </BotonLink>

@@ -22,6 +22,19 @@ describe("linkGuia", () => {
   test("categoría sin guía → null", () => expect(linkGuia("vitaminas")).toBeNull());
 });
 
+describe("negritas", () => {
+  test.each(GUIAS)("$nombre: toda la que abre cierra", (guia) => {
+    const textos = [
+      ...guia.queEs,
+      ...guia.beneficios.map((b) => b.texto),
+      ...guia.comoSeToma,
+      ...guia.aTenerEnCuenta,
+      ...guia.dudas.map((d) => d.respuesta),
+    ];
+    for (const texto of textos) expect(texto).toMatch(/^[^*]*(\*\*[^*]+\*\*[^*]*)*$/);
+  });
+});
+
 describe("estudiosDe", () => {
   test.each(GUIAS)("$nombre: con link y sin repetir", (guia) => {
     const urls = estudiosDe(guia).map((e) => e.url);

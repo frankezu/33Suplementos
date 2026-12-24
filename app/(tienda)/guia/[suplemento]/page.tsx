@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GuiaSuplemento } from "@/components/guia/guia-suplemento";
 import { Pagina } from "@/components/layout/pagina";
+import { getConfig } from "@/lib/catalogo";
 import { estudiosDe, GUIAS, LEYENDA_ANMAT } from "@/lib/guia";
+import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 
 export const revalidate = 300;
 // Solo existen las guías escritas: cualquier otra dirección da "no encontrado".
@@ -26,6 +28,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function PaginaGuia(props: Props) {
   const guia = await buscar(props);
+  // Si falla, la guía se ve igual, sin ese link; el layout ya registra el error.
+  const config = await getConfig().catch(() => null);
   return (
     <Pagina titulo={{ fuerte: "¿Qué es", fino: `${guia.conArticulo}?` }} bajada={guia.bajada}>
       <GuiaSuplemento
@@ -38,6 +42,7 @@ export default async function PaginaGuia(props: Props) {
         }))}
         hrefProductos={`/productos#${guia.ancla}`}
         leyenda={LEYENDA_ANMAT}
+        enlaces={{ whatsapp: linkWhatsApp(config?.whatsappTienda ?? "", textoConsulta()) }}
       />
     </Pagina>
   );
