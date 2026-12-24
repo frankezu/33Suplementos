@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { ErrorCheckout, PedidoConfirmado } from "@/app/api/checkout/route";
+import { useRef, useState } from "react";
 import { CheckoutForm } from "@/components/carrito/checkout-form";
 import { LineaCarrito } from "@/components/carrito/linea-carrito";
 import { ResumenCompra } from "@/components/carrito/resumen-compra";
@@ -11,6 +10,13 @@ import { BotonLink } from "@/components/layout/boton-link";
 import { titulo, type Variante } from "@/lib/catalogo/variante";
 import { erroresCliente, type ErroresCliente } from "@/lib/errores-cliente";
 import { calcularPedido } from "@/lib/pedidos/calculo";
+import {
+  conPrecios,
+  enviarPedido,
+  mensajeDeError,
+  type CambioDePrecio,
+} from "@/lib/pedidos/enviar";
+import { siguienteIntento, type Intento } from "@/lib/pedidos/intento";
 import { guardarUltimoPedido } from "@/lib/pedidos/ultimo";
 import type { Cliente, ItemCarrito } from "@/lib/validaciones";
 
@@ -19,18 +25,28 @@ type CarritoProps = {
   descuentoPct: number;
 };
 
-const NO_DISPONIBLE = "No pudimos tomar el pedido. Probá de nuevo en unos minutos.";
-const CARRITO_INVALIDO =
-  "Hay un problema con los productos del carrito. Quitalos y volvé a agregarlos.";
-
-/** Los precios son informativos: al confirmar, el servidor vuelve a calcular todo. */
-export function Carrito({ variantes, descuentoPct }: CarritoProps) {
+/**
+ * Los precios son informativos: al confirmar, el servidor vuelve a calcular todo. Si el total no
+ * es el que se ve acá, avisa, y el carrito pasa a mostrar los precios nuevos.
+ */
+export function Carrito(props: CarritoProps) {
   const router = useRouter();
-  const { items, quitar, cambiarCantidad, vaciar } = useCarrito();
+  const { items, cargado, quitar, cambiarCantidad, vaciar } = useCarrito();
   const [estado, setEstado] = useState<"editando" | "enviando" | "confirmado">("editando");
   const [error, setError] = useState<string | null>(null);
+  const [cambio, setCambio] = useState<CambioDePrecio | null>(null);
+  const variantes = cambio ? conPrecios(props.variantes, cambio.precios) : props.variantes;
+  const descuentoPct = cambio?.descuentoPct ?? props.descuentoPct;
+  const intento = useRef<Intento | null>(null);
 
   if (estado === "confirmado") return <p role="status">Pedido confirmado. Un momento…</p>;
+  if (!cargado) {
+    return (
+      <p role="status" className="text-lg">
+        Cargando tu carrito…
+      </p>
+    );
+  }
   if (items.length === 0) {
     return (
       <div className="flex flex-col items-start gap-7">
@@ -67,7 +83,13 @@ export function Carrito({ variantes, descuentoPct }: CarritoProps) {
   async function enviar(cliente: Cliente): Promise<ErroresCliente> {
     setError(null);
     setEstado("enviando");
-    const resultado = await pedir(items, cliente);
+    intento.current = siguienteIntento(intento.current, { items, cliente });
+    const resultado = await enviarPedido({
+      items,
+      cliente,
+      intento: intento.current.id,
+      totalVisto: pedido.ok ? pedido.total : undefined,
+    });
 
     if ("pedidoId" in resultado) {
       guardarUltimoPedido(resultado);
@@ -80,15 +102,10 @@ export function Carrito({ variantes, descuentoPct }: CarritoProps) {
     setEstado("editando");
     if (resultado.error === "datos_invalidos") {
       const errores = erroresCliente(resultado.campos);
-      if (Object.keys(errores).length === 0) setError(CARRITO_INVALIDO);
-      return errores;
+      if (Object.keys(errores).length > 0) return errores;
     }
-    if (resultado.error === "items_invalidos") {
-      const titulos = resultado.ids.map(nombre).join(", ");
-      setError(`Algunos productos ya no están disponibles: ${titulos}. Quitalos para continuar.`);
-    } else {
-      setError(NO_DISPONIBLE);
-    }
+    if (resultado.error === "precio_cambiado") setCambio(resultado);
+    setError(mensajeDeError(resultado, variantes));
     return {};
   }
 
@@ -128,7 +145,7 @@ export function Carrito({ variantes, descuentoPct }: CarritoProps) {
           bloqueado={invalidos.size > 0}
           error={
             invalidos.size > 0
-              ? `Algunos productos ya no están disponibles: ${[...invalidos].map(nombre).join(", ")}. Quitalos para continuar.`
+              ? mensajeDeError({ error: "items_invalidos", ids: [...invalidos] }, variantes)
               : error
           }
           onEnviar={enviar}
@@ -136,20 +153,4 @@ export function Carrito({ variantes, descuentoPct }: CarritoProps) {
       </div>
     </div>
   );
-}
-
-async function pedir(
-  items: ItemCarrito[],
-  cliente: Cliente,
-): Promise<PedidoConfirmado | ErrorCheckout> {
-  try {
-    const respuesta = await fetch("/api/checkout", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, cliente }),
-    });
-    return await respuesta.json();
-  } catch {
-    return { error: "no_disponible" };
-  }
 }

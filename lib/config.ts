@@ -29,7 +29,12 @@ const filaSchema = z.object({
 
 /** Convierte la fila de `config`. Si falta o no es válida: textos vacíos y sin descuento. */
 export function filaAConfig(fila: unknown): ConfigTienda {
-  const datos = filaSchema.safeParse(fila).data;
+  const { data: datos, error } = filaSchema.safeParse(fila);
+  if (error) {
+    // Solo los nombres de las columnas, no lo que tienen.
+    const columnas = error.issues.map((i) => i.path.join(".")).filter(Boolean);
+    console.error("[config] falta la fila o no es válida:", columnas.join(", ") || "sin fila");
+  }
 
   return {
     descuentoTransferencia: datos?.descuento_transferencia ?? 0,
@@ -43,4 +48,9 @@ export function filaAConfig(fila: unknown): ConfigTienda {
     linkMapa: datos?.link_mapa ?? "",
     correoContacto: datos?.correo_contacto ?? "",
   };
+}
+
+/** Sin alias ni CVU el cliente no tiene a dónde transferir. */
+export function tieneDatosDePago({ alias, cvu }: Pick<ConfigTienda, "alias" | "cvu">): boolean {
+  return Boolean(alias.trim() || cvu.trim());
 }

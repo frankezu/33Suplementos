@@ -1,5 +1,5 @@
-import { describe, expect, test } from "vitest";
-import { filaAConfig } from "./config";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { filaAConfig, tieneDatosDePago } from "./config";
 
 const vacia = {
   descuentoTransferencia: 0,
@@ -27,6 +27,16 @@ const fila = {
   link_mapa: "https://maps.app.goo.gl/AbC123",
   correo_contacto: "contacto@ejemplo.test",
 };
+
+let registro: ReturnType<typeof vi.spyOn>;
+
+beforeEach(() => {
+  registro = vi.spyOn(console, "error").mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("filaAConfig", () => {
   test("fila válida → ConfigTienda", () => {
@@ -67,5 +77,35 @@ describe("filaAConfig", () => {
 
   test("descuento fuera de 0 a 100 → config vacía", () => {
     expect(filaAConfig({ ...fila, descuento_transferencia: 150 })).toEqual(vacia);
+  });
+
+  test("una fila válida no registra nada", () => {
+    filaAConfig(fila);
+    expect(registro).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["falta la fila", null, ""],
+    ["un dato no es válido", { ...fila, descuento_transferencia: 150 }, "descuento_transferencia"],
+  ])("%s → queda registrado, sin los valores", (_, mala, campo) => {
+    filaAConfig(mala);
+    const logs = JSON.stringify(registro.mock.calls);
+    expect(registro).toHaveBeenCalledOnce();
+    expect(logs).toContain(campo);
+    expect(logs).not.toContain("alias.de.prueba");
+  });
+});
+
+describe("tieneDatosDePago", () => {
+  const cargada = { ...vacia, alias: "alias.de.prueba", cvu: "0000000000000000000000" };
+
+  test.each([
+    ["alias y CVU", cargada, true],
+    ["solo alias", { ...cargada, cvu: "" }, true],
+    ["solo CVU", { ...cargada, alias: "" }, true],
+    ["ninguno", vacia, false],
+    ["solo espacios", { ...vacia, alias: "  ", cvu: " " }, false],
+  ])("%s → %s", (_, config, esperado) => {
+    expect(tieneDatosDePago(config)).toBe(esperado);
   });
 });

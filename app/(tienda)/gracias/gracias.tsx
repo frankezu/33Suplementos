@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { Confirmacion } from "@/components/pedido/confirmacion";
+import { descargar } from "@/lib/descargar";
+import { comprobantePdf } from "@/lib/pedidos/comprobante";
 import { leerUltimoPedido, textoUltimoPedido } from "@/lib/pedidos/ultimo";
 import { linkWhatsApp, textoEntrega } from "@/lib/whatsapp";
 
@@ -36,6 +38,13 @@ export function Gracias() {
         pedido.whatsappTienda,
         textoEntrega(pedido.pedidoId, pedido.total),
       )}
+      onDescargar={() =>
+        descargar(
+          comprobantePdf(pedido),
+          "application/pdf",
+          `33-suplementos-pedido-${pedido.pedidoId}.pdf`,
+        )
+      }
     />
   );
 }

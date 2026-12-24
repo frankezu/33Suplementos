@@ -1,26 +1,29 @@
+import { after } from "next/server";
 import { getConfig, getVariantesPorId } from "@/lib/catalogo";
 import { titulo } from "@/lib/catalogo/variante";
-import type { ConfigTienda } from "@/lib/config";
+import { tieneDatosDePago, type ConfigTienda } from "@/lib/config";
 import { variableDeEntorno } from "@/lib/entorno";
 import { enviarMail, mailAviso, mailCliente, type DatosMail } from "@/lib/mail";
 import { calcularPedido, resumenPedido } from "@/lib/pedidos/calculo";
-import { crearPedido } from "@/lib/pedidos/repositorio";
+import { buscarPedido, crearPedido, type PedidoGuardado } from "@/lib/pedidos/repositorio";
 import { checkoutSchema } from "@/lib/validaciones";
 
 /** Respuesta 200: lo que muestra la página de gracias. Sin datos del cliente. */
 export type PedidoConfirmado = Omit<
   ConfigTienda,
   "descuentoTransferencia" | "instagram" | "linkMapa" | "correoContacto"
-> & {
-  pedidoId: number;
-  total: number;
-  descuento: number;
-  lineas: { id: number; titulo: string; cantidad: number; subtotal: number }[];
-};
+> &
+  PedidoGuardado;
 
 export type ErrorCheckout =
   | { error: "datos_invalidos"; campos: string[] }
   | { error: "items_invalidos"; ids: number[] }
+  | {
+      error: "precio_cambiado";
+      total: number;
+      descuentoPct: number;
+      precios: { id: number; precio: number }[];
+    }
   | { error: "no_disponible" };
 
 const responderError = (cuerpo: ErrorCheckout, status: number) =>
@@ -41,16 +44,24 @@ export async function POST(req: Request): Promise<Response> {
     const campos = [...new Set(entrada.error.issues.map((i) => i.path.join(".")).filter(Boolean))];
     return responderError({ error: "datos_invalidos", campos }, 400);
   }
-  const { items, cliente } = entrada.data;
+  const { items, cliente, intento, totalVisto } = entrada.data;
 
-  let variantes, config;
+  let variantes, config, guardado;
   try {
-    [variantes, config] = await Promise.all([
+    [variantes, config, guardado] = await Promise.all([
       getVariantesPorId([...new Set(items.map((i) => i.id))]),
       getConfig(),
+      intento ? buscarPedido(intento) : null,
     ]);
   } catch (error) {
-    return noDisponible("no se pudo leer el catálogo", error);
+    return noDisponible("no se pudo leer la base", error);
+  }
+
+  // Es un reintento y el pedido ya estaba: vale lo que se guardó, aunque cambie el precio o el stock.
+  if (guardado) return confirmar(guardado, config);
+
+  if (!tieneDatosDePago(config)) {
+    return noDisponible("pedido rechazado", new Error("config no tiene alias ni CVU"));
   }
 
   const calculo = calcularPedido(items, variantes, config.descuentoTransferencia);
@@ -59,27 +70,46 @@ export async function POST(req: Request): Promise<Response> {
   }
   const { lineas, subtotal, descuento, total } = calculo;
 
+  // La página del carrito puede ser vieja: no se confirma un total que el cliente no vio.
+  if (totalVisto !== undefined && totalVisto !== total) {
+    const precios = lineas.map((l) => ({ id: l.variante.id, precio: l.precioUnitario }));
+    const descuentoPct = config.descuentoTransferencia;
+    return responderError({ error: "precio_cambiado", total, descuentoPct, precios }, 409);
+  }
+
   let pedidoId: number;
   try {
     const resumen = resumenPedido(lineas);
-    pedidoId = await crearPedido({ cliente, lineas, subtotal, descuento, total, resumen });
+    pedidoId = await crearPedido({
+      cliente,
+      lineas,
+      subtotal,
+      descuento,
+      total,
+      resumen,
+      intento,
+    });
   } catch (error) {
     return noDisponible("no se pudo guardar el pedido", error);
   }
 
-  await mandarMails({ pedidoId, cliente, lineas, subtotal, descuento, total, config });
+  // Después de responder: si el correo tarda, el cliente no espera.
+  after(() => mandarMails({ pedidoId, cliente, lineas, subtotal, descuento, total, config }));
 
+  const resumidas = lineas.map(({ variante, cantidad, subtotal }) => ({
+    id: variante.id,
+    titulo: titulo(variante),
+    cantidad,
+    subtotal,
+  }));
+  const fecha = new Date().toISOString();
+  return confirmar({ pedidoId, fecha, total, descuento, lineas: resumidas }, config);
+}
+
+function confirmar(pedido: PedidoGuardado, config: ConfigTienda): Response {
   const { alias, cvu, titular, direccionRetiro, lugarRetiro, whatsappTienda } = config;
   return Response.json({
-    pedidoId,
-    total,
-    descuento,
-    lineas: lineas.map(({ variante, cantidad, subtotal }) => ({
-      id: variante.id,
-      titulo: titulo(variante),
-      cantidad,
-      subtotal,
-    })),
+    ...pedido,
     alias,
     cvu,
     titular,

@@ -23,6 +23,10 @@ const clienteSchema = z.object({
 export const checkoutSchema = z.object({
   items: z.array(itemSchema).min(1).max(30),
   cliente: clienteSchema,
+  /** Identifica la compra para no guardarla dos veces. Las páginas ya abiertas no lo mandan. */
+  intento: z.uuid().optional(),
+  /** Total que mostraba el carrito. Solo se compara con el del servidor: nunca se cobra. */
+  totalVisto: z.int().optional(),
 });
 
 export type ItemCarrito = z.infer<typeof itemSchema>;

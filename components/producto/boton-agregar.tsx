@@ -1,6 +1,6 @@
 import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
-import type { Ref } from "react";
+import { useRef, type Ref } from "react";
 import { cn } from "@/lib/utils";
 
 type BotonAgregarProps = {
@@ -35,6 +35,15 @@ const COLORES = {
 };
 
 export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
+  // Al agregar, el link reemplaza al botón y recibe el foco: si no, con teclado se vuelve al
+  // principio de la página.
+  const pulsado = useRef(false);
+  function recibirFoco(link: HTMLAnchorElement | null) {
+    if (!link || !pulsado.current) return;
+    pulsado.current = false;
+    link.focus({ preventScroll: true });
+  }
+
   const texto = p.texto ?? "Agregar";
   const colores = COLORES[p.sobre ?? "claro"];
   if (p.sinStock) {
@@ -47,6 +56,7 @@ export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
   if (p.agregado) {
     return (
       <Link
+        ref={recibirFoco}
         href="/carrito"
         className={cn(BASE, colores.link, p.className)}
       >
@@ -58,7 +68,10 @@ export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
     <button
       ref={ref}
       type="button"
-      onClick={p.onAgregar}
+      onClick={() => {
+        pulsado.current = true;
+        p.onAgregar();
+      }}
       aria-label={`${texto} ${p.producto} al carrito`}
       className={cn(BASE, colores.boton, p.className)}
     >

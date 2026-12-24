@@ -12,7 +12,7 @@ export function BotonFlotante({ href }: BotonFlotanteProps) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribinos por WhatsApp"
-      className="fixed right-4 bottom-20 z-20 flex size-14 items-center justify-center rounded-full bg-whatsapp text-texto shadow-base"
+      className="fixed right-4 bottom-20 z-20 flex size-14 items-center justify-center rounded-full bg-whatsapp text-fondo shadow-base"
     >
       <IconoWhatsApp className="size-8" />
     </a>

@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import type { ReactNode } from "react";
 import { Pagina } from "@/components/layout/pagina";
 import { BotonCopiar } from "@/components/pedido/boton-copiar";
@@ -16,6 +17,8 @@ type ConfirmacionProps = {
   lugarRetiro: string;
   /** Null si la tienda no tiene WhatsApp cargado. */
   linkEntrega: string | null;
+  /** Descarga el comprobante del pedido. El de compra es otro: va cuando se confirma el pago. */
+  onDescargar: () => void;
 };
 
 type DatoProps = {
@@ -48,7 +51,9 @@ function Dato({ etiqueta, valor, grande = false, largo = false, children }: Dato
 const TITULO = "font-titulo text-2xl leading-none font-bold tracking-tight";
 const BLOQUE = "flex flex-col gap-5 px-5 py-6 shadow-panel sm:px-8 sm:py-8";
 
-function Compra({ lineas, descuento, total }: Pick<ConfirmacionProps, "lineas" | "descuento" | "total">) {
+type CompraProps = Pick<ConfirmacionProps, "lineas" | "descuento" | "total" | "onDescargar">;
+
+function Compra({ lineas, descuento, total, onDescargar }: CompraProps) {
   return (
     <section className={`${BLOQUE} placa`}>
       <h2 className={TITULO}>Tu compra</h2>
@@ -73,6 +78,17 @@ function Compra({ lineas, descuento, total }: Pick<ConfirmacionProps, "lineas" |
           <span>Total</span>
           <span>{formatearPesos(total)}</span>
         </p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={onDescargar}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-texto px-3 py-2 text-sm font-bold outline-none hover:bg-estante focus-visible:ring-3 focus-visible:ring-texto-suave sm:text-base"
+        >
+          <Download aria-hidden className="size-5 shrink-0" />
+          Descargar comprobante del pedido
+        </button>
+        <p className="text-sm text-texto-suave">Es el detalle del pedido, no confirma el pago.</p>
       </div>
     </section>
   );
@@ -101,12 +117,17 @@ export function Confirmacion(p: ConfirmacionProps) {
           </dl>
           {/* Un link de WhatsApp no puede adjuntar archivos: lo hace el cliente. */}
           <p className="mt-auto border-t-2 border-current pt-5">
-            Cuando transfieras, mandanos el comprobante por WhatsApp.
+            Cuando transfieras, mandanos por WhatsApp el comprobante de la transferencia.
           </p>
         </section>
 
         <div className="flex flex-col gap-6">
-          <Compra lineas={p.lineas} descuento={p.descuento} total={p.total} />
+          <Compra
+            lineas={p.lineas}
+            descuento={p.descuento}
+            total={p.total}
+            onDescargar={p.onDescargar}
+          />
           <section className={`${BLOQUE} flex-1 placa`}>
             <h2 className={TITULO}>Retiro en el gimnasio</h2>
             <dl className="flex flex-col gap-3">

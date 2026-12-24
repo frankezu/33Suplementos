@@ -23,7 +23,9 @@ export type Variante = {
   gramosScoop: number | null;
 };
 
+type Nombre = Pick<Variante, "marca" | "submarca" | "nombre" | "sabor" | "tamano">;
+
 /** Nombre completo para mostrar, sin los datos vacíos. */
-export function titulo(v: Variante): string {
+export function titulo(v: Nombre): string {
   return [v.marca, v.submarca, v.nombre, v.sabor, v.tamano].filter(Boolean).join(" ");
 }
