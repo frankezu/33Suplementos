@@ -56,7 +56,7 @@ export function AgregarOContar(props: AgregarOContarProps) {
       refSumar={sumar}
       onCambiar={cambiar}
       className={cn(
-        "scroll-mt-20 scroll-mb-36 lg:scroll-mt-24 lg:scroll-mb-34 xl:scroll-mb-6",
+        "scroll-mt-40 scroll-mb-36 lg:scroll-mb-34 xl:scroll-mb-6",
         className,
       )}
     />

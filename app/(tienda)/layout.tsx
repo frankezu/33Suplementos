@@ -27,7 +27,7 @@ export default async function TiendaLayout({ children }: { children: React.React
   const linkConsulta = linkWhatsApp(whatsapp, textoConsulta());
   const categorias = agruparPorCategoria(variantes ?? []).map(({ nombre, ancla }) => ({
     nombre,
-    href: `/productos#${ancla}`,
+    ancla,
   }));
 
   return (
@@ -39,12 +39,12 @@ export default async function TiendaLayout({ children }: { children: React.React
       >
         Saltar al contenido
       </a>
-      <Encabezado categorias={categorias} />
-      {/* El margen de desplazamiento evita que el encabezado fijo tape el título. */}
+      <Encabezado categorias={categorias} descuento={config?.descuentoTransferencia ?? 0} />
+      {/* El margen de desplazamiento evita que el encabezado, fijo arriba, tape el título. */}
       <main
         id="contenido"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-1 scroll-mt-16 flex-col px-4 outline-none lg:scroll-mt-20"
+        className="mx-auto flex w-full max-w-6xl flex-1 scroll-mt-36 flex-col px-4 outline-none"
       >
         {children}
       </main>

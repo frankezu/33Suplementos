@@ -3,7 +3,7 @@ import { Texto } from "@/components/ayuda/texto";
 import { Pagina } from "@/components/layout/pagina";
 import { TituloSeccion } from "@/components/layout/titulo-seccion";
 import { BloqueConsulta } from "@/components/whatsapp/bloque-consulta";
-import { bajadaProductos } from "@/lib/ayuda";
+import { BAJADA_PRODUCTOS } from "@/lib/ayuda";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
 import { agruparPorProducto, conStockPrimero } from "@/lib/catalogo/productos";
@@ -24,36 +24,18 @@ export default async function PaginaProductos() {
   return (
     <Pagina
       titulo={{ fuerte: "Todos", fino: "los suplementos" }}
-      bajada={<Texto enlaces={{ lugar }}>{bajadaProductos(config)}</Texto>}
+      bajada={<Texto enlaces={{ lugar }}>{BAJADA_PRODUCTOS}</Texto>}
     >
       {grupos.length === 0 ? (
         <SinProductos link={linkWhatsApp(config.whatsappTienda, textoConsulta())} />
       ) : (
         <div className="flex flex-col gap-14 lg:gap-16">
-          {/* En computadora las categorías ya están en el encabezado. */}
-          {grupos.length > 1 && (
-            <nav aria-label="Categorías" className="-mt-4 -mb-6 lg:hidden">
-              <ul className="flex flex-wrap gap-2">
-                {grupos.map(({ nombre, ancla }) => (
-                  <li key={ancla}>
-                    {/* Link común: con el de Next, a veces se perdía el #categoría. */}
-                    <a
-                      href={`#${ancla}`}
-                      className="flex h-11 items-center rounded-lg border border-texto-suave/60 px-3 outline-none hover:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave"
-                    >
-                      {nombre}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
           {grupos.map(({ nombre, ancla, variantes }, i) => (
-            // El margen evita que el encabezado fijo tape el título al llegar desde un link.
+            // El margen evita que las categorías, fijas arriba, tapen el título al llegar desde un link.
             <section
               key={ancla}
               id={ancla}
-              className="flex scroll-mt-24 flex-col gap-5 lg:scroll-mt-32 lg:gap-6"
+              className="flex scroll-mt-40 flex-col gap-5 lg:scroll-mt-45 lg:gap-6"
             >
               <TituloSeccion fuerte={nombre} link={linkGuia(ancla) ?? undefined} chico />
               <ListaProductos

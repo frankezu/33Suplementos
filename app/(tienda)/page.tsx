@@ -21,18 +21,12 @@ const esBolsa = (v: Variante) => Number(tipoEnvase(v) === "doypack");
 
 export default async function Inicio() {
   const [variantes, config] = await Promise.all([getCatalogo(), getConfig()]);
-  const { descuentoTransferencia } = config;
 
   return (
     <div>
       <Portada
         titulo={{ fuerte: "Las mejores marcas", fino: "del país, en Allen" }}
         texto="Comprá hoy y retirá mañana mismo, así de sencillo."
-        beneficio={
-          descuentoTransferencia > 0
-            ? `${descuentoTransferencia} % de descuento por transferencia`
-            : null
-        }
         boton={{ texto: "Ver productos", href: "/productos" }}
       />
       {variantes.length > 0 && (

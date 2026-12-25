@@ -26,6 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es-AR"
+      // Al cambiar de página, Next va directo; el deslizamiento es solo dentro de la misma.
+      data-scroll-behavior="smooth"
       // Tema oscuro único: la clase "dark" activa las variantes oscuras de shadcn.
       className={`dark ${fuenteTitulo.variable} ${fuenteTexto.variable} h-full antialiased`}
     >

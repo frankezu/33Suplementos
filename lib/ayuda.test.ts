@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bajadaProductos, preguntasFrecuentes } from "./ayuda";
+import { preguntasFrecuentes } from "./ayuda";
 
 const config = {
   descuentoTransferencia: 10,
@@ -11,15 +11,6 @@ const texto = (datos: typeof config) =>
   preguntasFrecuentes(datos)
     .map((p) => p.respuesta)
     .join("\n");
-
-test("bajadaProductos dice dónde se retira y cómo se paga", () => {
-  expect(bajadaProductos({ descuentoTransferencia: 10 })).toBe(
-    "Retirás mañana en [Allen](lugar). Pagás por transferencia con **10 % de descuento**.",
-  );
-  expect(bajadaProductos({ descuentoTransferencia: 0 })).toBe(
-    "Retirás mañana en [Allen](lugar). Pagás por transferencia.",
-  );
-});
 
 describe("preguntasFrecuentes", () => {
   test("cada respuesta destaca algo, y toda negrita que abre cierra", () => {
