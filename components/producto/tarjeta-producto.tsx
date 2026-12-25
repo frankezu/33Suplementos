@@ -1,76 +1,150 @@
 "use client";
 
-import { Check, X } from "lucide-react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { opcionInicial, type Producto } from "@/lib/catalogo/productos";
+import { AgregarOContar } from "@/components/carrito/agregar-o-contar";
+import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
+import { IconoWhatsApp } from "@/components/whatsapp/icono";
+import {
+  descuentoDe,
+  disponibles,
+  nombreConSubmarca,
+  opcionInicial,
+  type Producto,
+} from "@/lib/catalogo/productos";
 import { formatearPesos } from "@/lib/formato";
-import { BotonAgregar } from "./boton-agregar";
+import { cn } from "@/lib/utils";
+import { BASE, BotonAgregar, COLORES } from "./boton-agregar";
 import { Descuento } from "./descuento";
 import { Miniatura } from "./miniatura";
+import { OpcionesTarjeta } from "./opciones-tarjeta";
 
 type TarjetaProductoProps = {
   producto: Producto;
   /** Página del producto. */
   href: string;
-  /** Ids de las variantes que ya están en el carrito. */
-  enCarrito: number[];
+  /** Unidades en el carrito, por id de variante. */
+  cantidades: Record<number, number>;
   onAgregar: (id: number) => void;
+  onCambiar: (id: number, cantidad: number) => void;
+  /** Para pedir aviso si está agotado. Null si la tienda no tiene WhatsApp cargado. */
+  linkAviso: string | null;
   /** Se ve apenas se abre la página: se carga sin esperar. */
   arriba?: boolean;
 };
 
-const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-accion";
+/** Por encima del link, que ocupa toda la tarjeta. */
+const BOTON = "relative mt-3 h-11 px-2 text-sm sm:text-base";
+
+/** El verde de los botones de WhatsApp: no compite con "Agregar". */
+const AVISO = "bg-whatsapp text-fondo hover:bg-whatsapp/90 focus-visible:ring-accion";
 
 /**
  * Tarjeta de la lista: toda la tarjeta lleva a la página del producto, menos el botón, que
- * agrega sin salir. Si hay varias opciones, primero se elige una en la misma tarjeta.
+ * agrega sin salir. Si hay varias opciones, se eligen y se cuentan en la misma tarjeta.
  */
 export function TarjetaProducto(props: TarjetaProductoProps) {
-  const { producto: p, href, enCarrito, onAgregar, arriba } = props;
+  const { producto: p, href, cantidades, onAgregar, onCambiar, linkAviso, arriba } = props;
   const [eligiendo, setEligiendo] = useState(false);
+  const tarjeta = useRef<HTMLElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
+  const cerrarOpciones = useRef<HTMLButtonElement>(null);
+  const titulo = useRef<HTMLAnchorElement>(null);
 
   const opcion = opcionInicial(p);
-  const marca = [p.marca, p.submarca].filter(Boolean).join(" ");
-  const conOpciones = p.opciones.length > 1;
-  const disponibles = p.opciones.filter((o) => o.stock > 0);
-  const agregadas = disponibles.filter((o) => enCarrito.includes(o.id));
+  const sinStock = disponibles(p).length === 0;
+  // Sin stock no hay panel: el contador es el de lo que haya quedado en el carrito.
+  const enCarrito = sinStock ? p.opciones.find((o) => cantidades[o.id]) : undefined;
+  const contada = enCarrito ?? opcion;
+  const cantidad = cantidades[contada.id] ?? 0;
+  const unidades = p.opciones.reduce((suma, o) => suma + (cantidades[o.id] ?? 0), 0);
+  // En la lista, la submarca acompaña al nombre: es lo que distingue productos de una marca.
+  const nombre = nombreConSubmarca(p);
+  // Entre varias agotadas, la tarjeta tiene que decir cuál cuenta el contador.
+  const detalle = enCarrito && p.opciones.length > 1 ? enCarrito.etiqueta : p.resumen;
+  const completo = [p.marca, nombre, detalle].filter(Boolean).join(" ");
+  const descuento = descuentoDe(p);
 
+  // Se redibuja antes de mover el foco: lo que está tapado no lo puede recibir.
+  function abrir(evento: React.MouseEvent) {
+    frenarDobleToque(evento);
+    flushSync(() => setEligiendo(true));
+    cerrarOpciones.current?.focus({ preventScroll: true });
+    tarjeta.current?.scrollIntoView({ block: "nearest" });
+  }
   function cerrar() {
-    // Se redibuja antes de devolver el foco: con las opciones abiertas, el botón está inactivo.
     flushSync(() => setEligiendo(false));
-    boton.current?.focus();
+    boton.current?.focus({ preventScroll: true });
   }
 
+  useEffect(() => {
+    if (!eligiendo) return;
+    function tocar(evento: MouseEvent) {
+      if (evento.composedPath().includes(tarjeta.current!)) return;
+      frenarDobleToque(evento);
+      setEligiendo(false);
+    }
+    function teclear(evento: KeyboardEvent) {
+      if (evento.key === "Escape") cerrar();
+    }
+    // En la captura: si el toque abre otra tarjeta, esta se cierra antes de que aquella se
+    // acomode en la pantalla.
+    document.addEventListener("click", tocar, true);
+    document.addEventListener("keydown", teclear);
+    // Safari de iOS no avisa un toque en una zona vacía si solo escucha `document`.
+    const contenido = tarjeta.current?.closest("main");
+    const nada = () => {};
+    contenido?.addEventListener("click", nada);
+    return () => {
+      document.removeEventListener("click", tocar, true);
+      document.removeEventListener("keydown", teclear);
+      contenido?.removeEventListener("click", nada);
+    };
+  }, [eligiendo]);
+
   return (
-    <article className="relative h-full papel shadow-fila">
-      <div inert={eligiendo} className="flex h-full flex-col p-2.5 sm:p-3">
+    // El frente y las opciones comparten la celda: la tarjeta crece si hay muchas opciones.
+    <article
+      ref={tarjeta}
+      className="relative grid h-full scroll-mt-20 scroll-mb-24 grid-cols-1 papel shadow-fila lg:scroll-mt-24 lg:scroll-mb-6"
+    >
+      <div
+        inert={eligiendo}
+        className={cn("col-start-1 row-start-1 flex flex-col p-2.5 sm:p-3", eligiendo && "invisible")}
+      >
         <div className="relative">
           <Miniatura
             foto={opcion.imagen}
-            nombre={p.nombre}
+            marca={p.marca}
+            nombre={nombre}
             arriba={arriba}
             sizes="(min-width: 1024px) 250px, (min-width: 640px) 30vw, 45vw"
+            className={cn(sinStock && "opacity-60")}
           />
-          {opcion.porcentajeOferta !== null && opcion.stock > 0 && (
-            <Descuento porcentaje={opcion.porcentajeOferta} className="absolute top-0 left-0" />
+          {descuento && <Descuento {...descuento} className="absolute top-0 left-0" />}
+          {sinStock && (
+            <span className="absolute top-0 left-0 bg-panel px-2 py-1 font-titulo leading-none font-bold text-texto">
+              Sin stock
+            </span>
           )}
         </div>
 
         <div className="mt-3 flex flex-1 flex-col px-0.5 sm:px-1">
-          <p className="text-sm leading-tight text-panel">{marca}</p>
-          <h3 className="mt-1 font-titulo text-lg leading-tight font-bold tracking-tight sm:text-xl">
-            {/* El link se estira sobre toda la tarjeta. */}
+          <h3 className="font-titulo font-bold tracking-tight">
+            {/* El link se estira sobre toda la tarjeta. El anillo cae afuera, sobre el fondo. */}
             <Link
+              ref={titulo}
               href={href}
-              className="outline-none after:absolute after:inset-0 focus-visible:after:ring-3 focus-visible:after:ring-accion"
+              className="group outline-none after:absolute after:inset-0 focus-visible:after:ring-3 focus-visible:after:ring-texto-suave"
             >
-              {p.nombre}
+              <span className="block text-base leading-tight">{p.marca}</span>{" "}
+              <span className="mt-1 line-clamp-3 text-lg leading-tight group-hover:underline sm:text-xl">
+                {nombre}
+              </span>
             </Link>
           </h3>
-          {p.resumen && <p className="mt-1 text-sm text-panel">{p.resumen}</p>}
+          {detalle && <p className="mt-1 text-sm text-panel">{detalle}</p>}
 
           <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3 font-titulo leading-tight">
             {/* Con varios precios, el tachado sería el de una sola opción y confunde. */}
@@ -82,81 +156,77 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
               </>
             )}
             {p.variaPrecio && <span className="font-texto text-sm text-panel">Desde</span>}
-            <b className="text-2xl tracking-tight">
+            <b className={sinStock ? "text-lg text-panel" : "text-2xl tracking-tight"}>
               {formatearPesos(opcion.precioOferta ?? opcion.precio)}
             </b>
           </p>
         </div>
 
-        <BotonAgregar
-          ref={boton}
-          producto={[marca, p.nombre, conOpciones ? null : p.comun].filter(Boolean).join(" ")}
-          texto={agregadas.length > 0 ? "Agregar otro" : "Agregar"}
-          sinStock={disponibles.length === 0}
-          agregado={disponibles.length > 0 && agregadas.length === disponibles.length}
-          onAgregar={() => (conOpciones ? setEligiendo(true) : onAgregar(opcion.id))}
-          className="relative mt-3 h-11 px-2 text-sm sm:text-base"
-        />
+        {p.eleccion ? (
+          <button
+            ref={boton}
+            type="button"
+            aria-expanded={eligiendo}
+            aria-label={
+              unidades > 0
+                ? `${unidades} en el carrito: cambiar ${p.marca} ${nombre}`
+                : `Elegir ${p.eleccion} de ${p.marca} ${nombre}`
+            }
+            onClick={abrir}
+            className={cn(BASE, unidades > 0 ? COLORES.claro.link : COLORES.claro.boton, BOTON)}
+          >
+            {unidades > 0 ? `${unidades} en el carrito` : `Elegir ${p.eleccion}`}
+          </button>
+        ) : (
+          <AgregarOContar
+            producto={completo}
+            cantidad={cantidad}
+            puedeSumar={cantidad < contada.stock}
+            onAgregar={() => onAgregar(contada.id)}
+            onCambiar={(nueva) => onCambiar(contada.id, nueva)}
+            respaldo={titulo}
+            className="relative mt-3 justify-between"
+          >
+            {(ref, agregar) =>
+              sinStock && linkAviso ? (
+                <a
+                  ref={ref}
+                  href={linkAviso}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Avisame por WhatsApp cuando vuelva ${p.marca} ${nombre}`}
+                  className={cn(BASE, AVISO, BOTON)}
+                >
+                  <IconoWhatsApp /> Avisame
+                </a>
+              ) : (
+                <BotonAgregar
+                  ref={ref}
+                  producto={completo}
+                  sinStock={sinStock}
+                  agregado={false}
+                  onAgregar={agregar}
+                  className={BOTON}
+                />
+              )
+            }
+          </AgregarOContar>
+        )}
       </div>
 
       {eligiendo && (
-        <div
-          role="group"
-          aria-label={`Opciones de ${marca} ${p.nombre}`}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") cerrar();
+        <OpcionesTarjeta
+          producto={p}
+          cantidades={cantidades}
+          onAgregar={onAgregar}
+          onCambiar={onCambiar}
+          onCerrar={(evento) => {
+            frenarDobleToque(evento);
+            cerrar();
           }}
-          className="absolute inset-0 flex flex-col papel p-2.5 sm:p-3"
-        >
-          <div className="flex items-start justify-between gap-2 pl-0.5 sm:pl-1">
-            <p className="pt-2 font-titulo text-lg leading-tight font-bold tracking-tight">
-              Elegí una opción
-            </p>
-            <button
-              type="button"
-              autoFocus
-              aria-label="Cerrar opciones"
-              onClick={cerrar}
-              className={`-mt-0.5 -mr-1 flex size-11 shrink-0 items-center justify-center hover:bg-texto ${FOCO}`}
-            >
-              <X aria-hidden className="size-5" />
-            </button>
-          </div>
-          <ul className="-mx-1 mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1">
-            {p.opciones.map((o) => {
-              const agregada = enCarrito.includes(o.id);
-              return (
-                <li key={o.id}>
-                  <button
-                    type="button"
-                    disabled={agregada || o.stock === 0}
-                    aria-label={`Agregar ${marca} ${p.nombre} ${o.etiqueta} al carrito`}
-                    onClick={() => {
-                      onAgregar(o.id);
-                      cerrar();
-                    }}
-                    className={`flex min-h-11 w-full flex-wrap items-center justify-between gap-x-2 border border-panel/35 px-3 py-1.5 text-left text-sm leading-tight font-medium not-disabled:hover:border-accion not-disabled:hover:bg-texto disabled:cursor-not-allowed disabled:border-dashed disabled:text-panel sm:text-base ${FOCO}`}
-                  >
-                    {o.etiqueta}
-                    {o.stock === 0 ? (
-                      <span className="text-sm font-normal">Sin stock</span>
-                    ) : agregada ? (
-                      <span className="flex items-center gap-1 text-sm font-normal">
-                        <Check aria-hidden className="size-4" /> Agregado
-                      </span>
-                    ) : (
-                      p.variaPrecio && (
-                        <span className="font-titulo font-bold">
-                          {formatearPesos(o.precioOferta ?? o.precio)}
-                        </span>
-                      )
-                    )}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+          refCerrar={cerrarOpciones}
+          className="relative col-start-1 row-start-1"
+        />
       )}
     </article>
   );

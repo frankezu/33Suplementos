@@ -1,5 +1,14 @@
 import { describe, expect, test } from "vitest";
-import { agruparPorProducto, esSinFondo, opcionInicial, textoStock } from "./productos";
+import {
+  agruparPorProducto,
+  conStockPrimero,
+  descuentoDe,
+  disponibles,
+  esSinFondo,
+  nombreConSubmarca,
+  opcionInicial,
+  textoStock,
+} from "./productos";
 import type { Variante } from "./variante";
 
 const v = (datos: Partial<Variante>): Variante => ({
@@ -9,6 +18,7 @@ const v = (datos: Partial<Variante>): Variante => ({
   submarca: null,
   nombre: "Whey Protein",
   categoria: "Proteína",
+  ordenCategoria: null,
   sabor: "Chocolate",
   tamano: "1 kg",
   precio: 1000,
@@ -92,11 +102,20 @@ describe("resumen", () => {
     expect(resumen({ sabor: "Açaí" }, { sabor: "Citrus" })).toBe("2 sabores · 1 kg");
   });
   test("cambia el tamaño", () => {
-    expect(resumen({ sabor: null }, { sabor: null, tamano: "3 kg" })).toBe("2 tamaños");
-    expect(resumen({}, { tamano: "3 kg" })).toBe("Chocolate · 2 tamaños");
+    expect(resumen({ sabor: null }, { sabor: null, tamano: "3 kg" })).toBe("1 kg o 3 kg");
+    expect(resumen({}, { tamano: "2 kg" }, { tamano: "3 kg" })).toBe("Chocolate · 3 tamaños");
   });
   test("cambian los dos", () => {
-    expect(resumen({}, { sabor: "Vainilla", tamano: "3 kg" })).toBe("2 opciones");
+    expect(resumen({}, { sabor: "Vainilla" }, { tamano: "3 kg" })).toBe(
+      "2 sabores · 1 kg o 3 kg",
+    );
+  });
+  test("si a una le falta el sabor, cuenta opciones", () => {
+    expect(resumen({ sabor: null }, { tamano: "3 kg" })).toBe("2 opciones");
+  });
+  test("lo que no tiene stock no cuenta", () => {
+    expect(resumen({}, { sabor: "Vainilla", stock: 0 })).toBe("Chocolate · 1 kg");
+    expect(resumen({ stock: 0 }, { sabor: "Vainilla", stock: 0 })).toBe("2 sabores · 1 kg");
   });
   test("sin datos → null", () => expect(resumen({ sabor: null, tamano: null })).toBeNull());
 });
@@ -109,6 +128,66 @@ test("varía el precio solo si las opciones no cuestan lo mismo", () => {
   expect(varia(100)).toBe(false);
   expect(varia(100, 100)).toBe(false);
   expect(varia(100, 200)).toBe(true);
+});
+
+test("el precio de lo que no tiene stock no cuenta", () => {
+  const [p] = agruparPorProducto([
+    v({ id: 1, precio: 100, precioVigente: 100 }),
+    v({ id: 2, sabor: "Vainilla", precio: 200, precioVigente: 200, stock: 0 }),
+  ]);
+  expect(p.variaPrecio).toBe(false);
+});
+
+describe("eleccion", () => {
+  const eleccion = (...lista: Partial<Variante>[]) =>
+    agruparPorProducto(lista.map((datos, i) => v({ id: i + 1, ...datos })))[0].eleccion;
+
+  test("cambia el sabor", () => expect(eleccion({}, { sabor: "Vainilla" })).toBe("sabor"));
+  test("cambia el tamaño", () => expect(eleccion({}, { tamano: "3 kg" })).toBe("tamaño"));
+  test("cambian los dos", () => {
+    expect(eleccion({}, { sabor: "Vainilla", tamano: "3 kg" })).toBe("opción");
+  });
+  test("una sola con stock o ninguna → null", () => {
+    expect(eleccion({}, { sabor: "Vainilla", stock: 0 })).toBeNull();
+    expect(eleccion({ stock: 0 }, { sabor: "Vainilla", stock: 0 })).toBeNull();
+  });
+});
+
+test("disponibles deja solo las opciones con stock", () => {
+  const [p] = agruparPorProducto([v({ id: 1, stock: 0 }), v({ id: 2, sabor: "Vainilla" })]);
+  expect(disponibles(p).map((o) => o.id)).toEqual([2]);
+});
+
+describe("descuentoDe", () => {
+  /** Cada opción: porcentaje de oferta (0, sin oferta) y stock. */
+  const descuento = (...lista: [porcentaje: number, stock?: number][]) =>
+    descuentoDe(
+      agruparPorProducto(
+        lista.map(([porcentaje, stock = 5], i) => {
+          const precioOferta = porcentaje ? 1000 - porcentaje * 10 : null;
+          return v({
+            id: i + 1,
+            sabor: `S${i}`,
+            precioOferta,
+            precioVigente: precioOferta ?? 1000,
+            stock,
+          });
+        }),
+      )[0],
+    );
+
+  test("en una de dos → hasta", () => {
+    expect(descuento([10], [0])).toEqual({ porcentaje: 10, hasta: true });
+  });
+  test("igual en las dos → sin hasta", () => {
+    expect(descuento([10], [10])).toEqual({ porcentaje: 10, hasta: false });
+  });
+  test("distintos → el mayor, con hasta", () => {
+    expect(descuento([10], [20])).toEqual({ porcentaje: 20, hasta: true });
+  });
+  test("la única oferta no tiene stock → null", () => {
+    expect(descuento([10, 0], [0])).toBeNull();
+  });
 });
 
 test.each([
@@ -133,7 +212,7 @@ describe("opcionInicial", () => {
     expect(inicial([[700, 2], [250, 0], [300, 5], [400, 5]])).toBe(3);
   });
   test("mismo precio → la primera", () => expect(inicial([[300, 1], [300, 1]])).toBe(1));
-  test("sin stock en ninguna → la primera", () => expect(inicial([[700, 0], [300, 0]])).toBe(1));
+  test("sin stock en ninguna → la más barata", () => expect(inicial([[700, 0], [300, 0]])).toBe(2));
 });
 
 test.each([
@@ -144,4 +223,20 @@ test.each([
   [null, false],
 ])("%j → sin fondo: %j", (url, esperado) => {
   expect(esSinFondo(url)).toBe(esperado);
+});
+
+test("conStockPrimero manda al final lo agotado, sin cambiar el orden del resto", () => {
+  const productos = agruparPorProducto([
+    v({ id: 1, productoId: 7, stock: 0 }),
+    v({ id: 2, productoId: 8 }),
+    v({ id: 3, productoId: 9 }),
+  ]);
+  expect(conStockPrimero(productos).map((p) => p.id)).toEqual([8, 9, 7]);
+});
+
+test("nombreConSubmarca junta submarca y nombre", () => {
+  expect(nombreConSubmarca({ submarca: "Platinum", nombre: "Whey Protein" })).toBe(
+    "Platinum Whey Protein",
+  );
+  expect(nombreConSubmarca({ submarca: null, nombre: "Creatina" })).toBe("Creatina");
 });

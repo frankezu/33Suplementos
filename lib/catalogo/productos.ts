@@ -19,6 +19,8 @@ export type Producto = Pick<Variante, "marca" | "submarca" | "nombre" | "categor
   comun: string | null;
   /** Una línea para la lista: "Chocolate · 1 kg", "4 sabores · 285 g". Null si no hay datos. */
   resumen: string | null;
+  /** Lo que hay que elegir antes de agregar. Null si hay una sola opción con stock, o ninguna. */
+  eleccion: "sabor" | "tamaño" | "opción" | null;
   /** Las opciones no cuestan todas lo mismo: el precio se muestra con "Desde". */
   variaPrecio: boolean;
   opciones: Opcion[];
@@ -27,21 +29,37 @@ export type Producto = Pick<Variante, "marca" | "submarca" | "nombre" | "categor
 const unir = (partes: (string | null)[], separador: string) =>
   partes.filter(Boolean).join(separador);
 
-function resumir(variantes: Variante[], mismoSabor: boolean, mismoTamano: boolean): string | null {
-  const [{ sabor, tamano }] = variantes;
-  const n = variantes.length;
-  if (!mismoSabor && !mismoTamano) return `${n} opciones`;
-  const partes = [
-    mismoSabor ? sabor : `${n} sabores`,
-    mismoTamano ? tamano : `${n} tamaños`,
-  ];
-  return unir(partes, " · ") || null;
+const distintos = (variantes: Variante[], campo: "sabor" | "tamano") => [
+  ...new Set(variantes.map((v) => v[campo])),
+];
+
+function resumir(variantes: Variante[]): string | null {
+  const sabores = distintos(variantes, "sabor");
+  const tamanos = distintos(variantes, "tamano");
+  // Si a alguna le falta justo lo que cambia, no se puede nombrar.
+  if ([sabores, tamanos].some((lista) => lista.length > 1 && lista.includes(null))) {
+    return `${variantes.length} opciones`;
+  }
+  const sabor = sabores.length > 1 ? `${sabores.length} sabores` : sabores[0];
+  const tamano = tamanos.length > 2 ? `${tamanos.length} tamaños` : unir(tamanos, " o ");
+  return unir([sabor, tamano], " · ") || null;
+}
+
+function queSeElige(variantes: Variante[]): Producto["eleccion"] {
+  if (variantes.length < 2) return null;
+  const cambiaSabor = distintos(variantes, "sabor").length > 1;
+  const cambiaTamano = distintos(variantes, "tamano").length > 1;
+  if (cambiaSabor === cambiaTamano) return "opción";
+  return cambiaSabor ? "sabor" : "tamaño";
 }
 
 function aProducto(variantes: Variante[]): Producto {
   const [primera] = variantes;
   const mismoSabor = variantes.every((v) => v.sabor === primera.sabor);
   const mismoTamano = variantes.every((v) => v.tamano === primera.tamano);
+  const conStock = variantes.filter((v) => v.stock > 0);
+  // Lo que se anuncia en la lista es lo que se puede comprar; sin nada de stock, todo.
+  const anunciadas = conStock.length > 0 ? conStock : variantes;
 
   return {
     id: primera.productoId,
@@ -52,8 +70,9 @@ function aProducto(variantes: Variante[]): Producto {
     descripcion: primera.descripcion,
     comun:
       unir([mismoSabor ? primera.sabor : null, mismoTamano ? primera.tamano : null], " · ") || null,
-    resumen: resumir(variantes, mismoSabor, mismoTamano),
-    variaPrecio: variantes.some((v) => v.precioVigente !== primera.precioVigente),
+    resumen: resumir(anunciadas),
+    eleccion: queSeElige(conStock),
+    variaPrecio: anunciadas.some((v) => v.precioVigente !== anunciadas[0].precioVigente),
     opciones: variantes.map((v, i) => ({
       id: v.id,
       tamano: v.tamano,
@@ -79,11 +98,38 @@ export function agruparPorProducto(variantes: Variante[]): Producto[] {
   return [...grupos.values()].map(aProducto);
 }
 
-/** La que aparece elegida al entrar: la más barata que se puede comprar. */
+/** Como se nombra un producto debajo de su marca: la submarca distingue a los que se llaman igual. */
+export function nombreConSubmarca({ submarca, nombre }: Pick<Producto, "submarca" | "nombre">) {
+  return unir([submarca, nombre], " ");
+}
+
+/** Lo agotado va al final; el resto queda como estaba. */
+export function conStockPrimero(productos: Producto[]): Producto[] {
+  const hay = (p: Producto) => disponibles(p).length > 0;
+  return [...productos.filter(hay), ...productos.filter((p) => !hay(p))];
+}
+
+/** Las opciones que se pueden comprar. */
+export function disponibles({ opciones }: Pick<Producto, "opciones">): Opcion[] {
+  return opciones.filter((o) => o.stock > 0);
+}
+
+/** El mayor descuento entre lo que hay. "Hasta" si no todas las opciones lo tienen. */
+export function descuentoDe(
+  producto: Pick<Producto, "opciones">,
+): { porcentaje: number; hasta: boolean } | null {
+  const porcentajes = disponibles(producto).map((o) => o.porcentajeOferta ?? 0);
+  const porcentaje = Math.max(0, ...porcentajes);
+  if (porcentaje === 0) return null;
+  return { porcentaje, hasta: porcentajes.some((p) => p !== porcentaje) };
+}
+
+/** La que aparece elegida al entrar: la más barata que se puede comprar; sin stock, de todas. */
 export function opcionInicial({ opciones }: Producto): Opcion {
   const precio = (o: Opcion) => o.precioOferta ?? o.precio;
-  const [masBarata] = opciones.filter((o) => o.stock > 0).sort((a, b) => precio(a) - precio(b));
-  return masBarata ?? opciones[0];
+  const hay = disponibles({ opciones });
+  const [masBarata] = [...(hay.length ? hay : opciones)].sort((a, b) => precio(a) - precio(b));
+  return masBarata;
 }
 
 export function textoStock(stock: number): string {

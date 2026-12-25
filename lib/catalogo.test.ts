@@ -95,6 +95,25 @@ describe("getCatalogo", () => {
     expect((await getCatalogo()).map((v) => v.id)).toEqual([3, 1, 2]);
   });
 
+  test("las categorías van por su orden y, sin orden, al final", async () => {
+    const categoria = (nombre: string, orden?: number) => ({ categorias: { nombre, orden } });
+    respuesta.data = [
+      fila(1, {}, categoria("Creatina", 2)),
+      fila(2, {}, categoria("Vitaminas")),
+      fila(3, {}, categoria("Proteína", 1)),
+      fila(4, {}, categoria("Aminoácidos")),
+    ];
+    expect((await getCatalogo()).map((v) => v.id)).toEqual([3, 1, 4, 2]);
+  });
+
+  test("dentro de cada sabor, primero lo más barato", async () => {
+    respuesta.data = [
+      fila(1, { tamano: "1 kg", precio: 70000 }),
+      fila(2, { tamano: "Doypack 300 g", precio: 25000 }),
+    ];
+    expect((await getCatalogo()).map((v) => v.id)).toEqual([2, 1]);
+  });
+
   test("getCatalogo lanza si supabase devuelve error", async () => {
     respuesta.data = null;
     respuesta.error = { message: "caído" };

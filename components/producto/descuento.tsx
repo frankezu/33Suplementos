@@ -1,7 +1,14 @@
 import { cn } from "@/lib/utils";
 
+type DescuentoProps = {
+  porcentaje: number;
+  /** No todas las opciones lo tienen: es el mayor. */
+  hasta?: boolean;
+  className?: string;
+};
+
 /** Etiqueta roja con el porcentaje de la oferta. */
-export function Descuento({ porcentaje, className }: { porcentaje: number; className?: string }) {
+export function Descuento({ porcentaje, hasta, className }: DescuentoProps) {
   return (
     <span
       className={cn(
@@ -9,8 +16,13 @@ export function Descuento({ porcentaje, className }: { porcentaje: number; class
         className,
       )}
     >
-      <span aria-hidden>-{porcentaje} %</span>
-      <span className="sr-only">{porcentaje} % de descuento</span>
+      <span aria-hidden>
+        {hasta && "Hasta "}-{porcentaje} %
+      </span>
+      <span className="sr-only">
+        {hasta && "Hasta "}
+        {porcentaje} % de descuento
+      </span>
     </span>
   );
 }

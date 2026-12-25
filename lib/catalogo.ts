@@ -14,13 +14,27 @@ function aVariantes(filas: { id?: unknown }[]): Variante[] {
   });
 }
 
-function comparar(a: Variante, b: Variante): number {
-  const campos = ["categoria", "marca", "submarca", "nombre", "sabor", "tamano"] as const;
+// Con `Infinity`, restar dos sin orden daría NaN.
+const SIN_ORDEN = Number.MAX_SAFE_INTEGER;
+
+type Campo = "categoria" | "marca" | "submarca" | "nombre" | "sabor" | "tamano";
+
+function porTexto(a: Variante, b: Variante, campos: Campo[]): number {
   for (const campo of campos) {
     const orden = (a[campo] ?? "").localeCompare(b[campo] ?? "", "es", { numeric: true });
     if (orden !== 0) return orden;
   }
-  return a.id - b.id;
+  return 0;
+}
+
+function comparar(a: Variante, b: Variante): number {
+  return (
+    (a.ordenCategoria ?? SIN_ORDEN) - (b.ordenCategoria ?? SIN_ORDEN) ||
+    porTexto(a, b, ["categoria", "marca", "submarca", "nombre", "sabor"]) ||
+    a.precioVigente - b.precioVigente ||
+    porTexto(a, b, ["tamano"]) ||
+    a.id - b.id
+  );
 }
 
 /** Variantes que se muestran en la tienda, ordenadas. */

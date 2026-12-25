@@ -1,6 +1,7 @@
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { Miniatura } from "@/components/producto/miniatura";
 import { formatearPesos } from "@/lib/formato";
+import { Contador } from "./contador";
 
 type LineaCarritoProps = {
   titulo: string;
@@ -16,7 +17,6 @@ type LineaCarritoProps = {
 };
 
 const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-accion";
-const CANTIDAD = `flex size-11 items-center justify-center border border-panel/35 hover:bg-texto disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:size-4 ${FOCO}`;
 
 export function LineaCarrito(p: LineaCarritoProps) {
   return (
@@ -35,28 +35,12 @@ export function LineaCarrito(p: LineaCarritoProps) {
         </div>
         {p.aviso && <p className="text-sm font-medium text-aviso">{p.aviso}</p>}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              className={CANTIDAD}
-              aria-label={`Restar uno de ${p.titulo}`}
-              onClick={() => p.onCambiar(p.cantidad - 1)}
-            >
-              <Minus aria-hidden />
-            </button>
-            <span className="w-9 text-center font-bold" aria-label={`Cantidad: ${p.cantidad}`}>
-              {p.cantidad}
-            </span>
-            <button
-              type="button"
-              className={CANTIDAD}
-              aria-label={`Sumar uno de ${p.titulo}`}
-              disabled={!p.puedeSumar}
-              onClick={() => p.onCambiar(p.cantidad + 1)}
-            >
-              <Plus aria-hidden />
-            </button>
-          </div>
+          <Contador
+            producto={p.titulo}
+            cantidad={p.cantidad}
+            puedeSumar={p.puedeSumar}
+            onCambiar={p.onCambiar}
+          />
           <button
             type="button"
             className={`-mr-2 flex h-11 items-center gap-1.5 px-2 text-sm text-panel hover:text-fondo [&_svg]:size-4 ${FOCO}`}

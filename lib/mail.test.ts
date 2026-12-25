@@ -17,6 +17,7 @@ const variante: Variante = {
   submarca: "Platinum",
   nombre: "Whey Protein",
   categoria: "Proteína",
+  ordenCategoria: null,
   sabor: "Chocolate",
   tamano: "1 kg",
   precio: 50000,

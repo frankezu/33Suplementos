@@ -7,6 +7,8 @@ export type Variante = {
   submarca: string | null;
   nombre: string;
   categoria: string;
+  /** 1 va primero. Null: al final. */
+  ordenCategoria: number | null;
   sabor: string | null;
   tamano: string | null;
   precio: number;

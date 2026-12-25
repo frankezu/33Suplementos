@@ -9,19 +9,18 @@ type BotonAgregarProps = {
   sinStock: boolean;
   /** Ya está en el carrito. */
   agregado: boolean;
-  onAgregar: () => void;
+  onAgregar: (evento: React.MouseEvent) => void;
   /** Color de lo que tiene detrás. */
   sobre?: "claro" | "oscuro";
-  /** Por defecto, "Agregar". */
-  texto?: string;
   ref?: Ref<HTMLButtonElement>;
   className?: string;
 };
 
-const BASE =
-  "flex h-12 items-center justify-center gap-2 rounded-lg px-5 font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-offset-2 [&_svg]:size-5";
+/** También las usa el botón que abre las opciones en la tarjeta. */
+export const BASE =
+  "flex h-12 items-center justify-center gap-2 rounded-lg px-5 font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-offset-2 [&_svg]:size-5 [&_svg]:shrink-0";
 
-const COLORES = {
+export const COLORES = {
   claro: {
     boton: "bg-accion text-texto hover:bg-accion-fuerte focus-visible:ring-accion",
     link: "border-2 border-accion text-accion-fuerte hover:bg-nicho focus-visible:ring-accion",
@@ -44,7 +43,6 @@ export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
     link.focus({ preventScroll: true });
   }
 
-  const texto = p.texto ?? "Agregar";
   const colores = COLORES[p.sobre ?? "claro"];
   if (p.sinStock) {
     return (
@@ -68,14 +66,14 @@ export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
     <button
       ref={ref}
       type="button"
-      onClick={() => {
+      onClick={(e) => {
         pulsado.current = true;
-        p.onAgregar();
+        p.onAgregar(e);
       }}
-      aria-label={`${texto} ${p.producto} al carrito`}
+      aria-label={`Agregar ${p.producto} al carrito`}
       className={cn(BASE, colores.boton, p.className)}
     >
-      <ShoppingCart aria-hidden /> {texto}
+      <ShoppingCart aria-hidden /> Agregar
     </button>
   );
 }

@@ -7,6 +7,8 @@ type MiniaturaProps = {
   foto: string | null;
   /** Para escribirlo en el pote. Sin nombre, queda en blanco. */
   nombre?: string;
+  /** Va en el pote, arriba del nombre. */
+  marca?: string;
   /** Ancho en pantalla, si es más grande que en el carrito. */
   sizes?: string;
   /** Se ve apenas se abre la página: se carga sin esperar. */
@@ -15,7 +17,8 @@ type MiniaturaProps = {
 };
 
 /** Cuadrado con la foto o el pote, en la lista de productos y en el carrito. */
-export function Miniatura({ foto, nombre, sizes = "96px", arriba, className }: MiniaturaProps) {
+export function Miniatura(props: MiniaturaProps) {
+  const { foto, nombre, marca, sizes = "96px", arriba, className } = props;
   return (
     <span className={cn("relative flex aspect-square justify-center bg-texto-suave/25", className)}>
       {foto ? (
@@ -23,8 +26,9 @@ export function Miniatura({ foto, nombre, sizes = "96px", arriba, className }: M
       ) : (
         <Envase
           nombre={nombre}
+          marca={marca}
           arriba={arriba}
-          className="my-auto h-[74%] drop-shadow-envase"
+          className="my-auto h-[84%] drop-shadow-envase"
         />
       )}
     </span>

@@ -54,6 +54,12 @@ describe("filaAConfig", () => {
     });
   });
 
+  test("número de WhatsApp sin código de país → completo", () => {
+    expect(filaAConfig({ ...fila, whatsapp_tienda: "1112345678" }).whatsappTienda).toBe(
+      "5491112345678",
+    );
+  });
+
   test("base sin las columnas agregadas después → el resto de la config se lee igual", () => {
     const filaVieja = {
       ...fila,

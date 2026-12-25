@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { agregar, cambiarCantidad, cantidadTotal, leerCarrito, quitar } from "./carrito";
+import {
+  agregar,
+  cambiarCantidad,
+  cantidadTotal,
+  leerCarrito,
+  quitar,
+  textoCantidad,
+} from "./carrito";
 
 const carrito = [
   { id: 1, cantidad: 2 },
@@ -56,6 +63,14 @@ test("quitar saca el ítem", () => {
 test("cantidadTotal suma las unidades", () => {
   expect(cantidadTotal(carrito)).toBe(3);
   expect(cantidadTotal([])).toBe(0);
+});
+
+test.each([
+  [0, "0 productos"],
+  [1, "1 producto"],
+  [2, "2 productos"],
+])("textoCantidad(%i) → %s", (cantidad, texto) => {
+  expect(textoCantidad(cantidad)).toBe(texto);
 });
 
 describe("leerCarrito", () => {

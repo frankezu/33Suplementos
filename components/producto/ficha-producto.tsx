@@ -5,7 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
-import { esSinFondo, opcionInicial, textoStock, type Producto } from "@/lib/catalogo/productos";
+import {
+  esSinFondo,
+  nombreConSubmarca,
+  opcionInicial,
+  textoStock,
+  type Producto,
+} from "@/lib/catalogo/productos";
 import { textoScoops } from "@/lib/catalogo/scoops";
 import { formatearPesos } from "@/lib/formato";
 import { BotonAgregar } from "./boton-agregar";
@@ -60,7 +66,8 @@ export function FichaProducto(props: FichaProductoProps) {
           <div className={`relative ${fotoConFondo ? "aspect-square" : "h-80 sm:h-[30rem]"}`}>
             {!elegida.imagen ? (
               <Envase
-                nombre={p.nombre}
+                marca={p.marca}
+                nombre={nombreConSubmarca(p)}
                 arriba
                 className="mx-auto h-full max-w-full drop-shadow-envase"
               />

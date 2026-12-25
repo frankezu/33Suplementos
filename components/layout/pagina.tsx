@@ -2,7 +2,7 @@ type PaginaProps = {
   /** La segunda parte va en letra fina, como en la portada. */
   titulo: { fuerte: string; fino?: string };
   /** Una frase abajo del título. */
-  bajada?: string;
+  bajada?: React.ReactNode;
   children: React.ReactNode;
 };
 

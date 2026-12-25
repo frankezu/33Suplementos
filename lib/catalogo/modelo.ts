@@ -35,7 +35,12 @@ const filaSchema = z.object({
     activo: z.boolean(),
     gramos_scoop: gramosOpcionales,
     marcas: z.object({ nombre: z.string() }),
-    categorias: z.object({ nombre: z.string(), gramos_scoop: gramosOpcionales }),
+    categorias: z.object({
+      nombre: z.string(),
+      gramos_scoop: gramosOpcionales,
+      // Sin la columna, las categorías van por orden alfabético.
+      orden: z.int().nullable().catch(null),
+    }),
   }),
 });
 
@@ -55,6 +60,7 @@ export function filaAVariante(fila: unknown): Variante | null {
     submarca: producto.submarca,
     nombre: producto.nombre,
     categoria: producto.categorias.nombre,
+    ordenCategoria: producto.categorias.orden,
     sabor: variante.sabor,
     tamano: variante.tamano,
     precio: variante.precio,

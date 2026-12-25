@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+/**
+ * Un número de 10 dígitos es un celular argentino sin el código de país: se le agrega el 549.
+ * Sin eso, WhatsApp no abre el chat. Cualquier otro queda como vino.
+ */
+export function completarNumero(numero: string): string {
+  const digitos = numero.replace(/\D/g, "");
+  return digitos.length === 10 ? `549${digitos}` : numero;
+}
+
 /** Link para llamar. El número va con código de país. Null si no hay número cargado. */
 export function linkTelefono(numero: string): string | null {
   const digitos = numero.replace(/\D/g, "");

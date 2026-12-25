@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { completarNumero } from "@/lib/contacto";
 
 export type ConfigTienda = {
   descuentoTransferencia: number;
@@ -43,7 +44,7 @@ export function filaAConfig(fila: unknown): ConfigTienda {
     titular: datos?.titular ?? "",
     direccionRetiro: datos?.direccion_retiro ?? "",
     lugarRetiro: datos?.lugar_retiro ?? "",
-    whatsappTienda: datos?.whatsapp_tienda ?? "",
+    whatsappTienda: completarNumero(datos?.whatsapp_tienda ?? ""),
     instagram: datos?.instagram ?? "",
     linkMapa: datos?.link_mapa ?? "",
     correoContacto: datos?.correo_contacto ?? "",

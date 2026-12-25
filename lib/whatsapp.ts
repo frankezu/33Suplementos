@@ -11,9 +11,19 @@ export function textoConsulta(): string {
   return "Hola, tengo una consulta sobre 33 Suplementos.";
 }
 
+/** Desde la lista de productos, para quien no sabe cuál llevar. */
+export function textoAyudaElegir(): string {
+  return "Hola, ¿me ayudan a elegir un suplemento?";
+}
+
 /** Desde la página de un producto. */
 export function textoConsultaProducto(producto: string): string {
   return `Hola, tengo una consulta sobre ${producto}.`;
+}
+
+/** Para un producto agotado. */
+export function textoAviso(producto: string): string {
+  return `Hola, ¿me avisan cuando vuelva ${producto}?`;
 }
 
 export function textoEntrega(pedidoId: number, total: number): string {

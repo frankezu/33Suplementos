@@ -1,7 +1,7 @@
 import { Footer } from "@/components/layout/footer";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
-import { linkCorreo, linkTelefono, textoTelefono } from "@/lib/contacto";
+import { completarNumero, linkCorreo, linkTelefono, textoTelefono } from "@/lib/contacto";
 import { linkInstagram } from "@/lib/instagram";
 import { linkMaps } from "@/lib/maps";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
@@ -22,7 +22,9 @@ async function oNull<T>(promesa: Promise<T>): Promise<T | null> {
 
 export default async function TiendaLayout({ children }: { children: React.ReactNode }) {
   const [config, variantes] = await Promise.all([oNull(getConfig()), oNull(getCatalogo())]);
-  const linkConsulta = config && linkWhatsApp(config.whatsappTienda, textoConsulta());
+  // Sin config, el de respaldo: que se pueda escribir aunque falle la base.
+  const whatsapp = config?.whatsappTienda ?? completarNumero(process.env.WHATSAPP_RESPALDO ?? "");
+  const linkConsulta = linkWhatsApp(whatsapp, textoConsulta());
   const categorias = agruparPorCategoria(variantes ?? []).map(({ nombre, ancla }) => ({
     nombre,
     href: `/productos#${ancla}`,
@@ -30,16 +32,30 @@ export default async function TiendaLayout({ children }: { children: React.React
 
   return (
     <>
+      {/* Para teclado y lector de pantalla: aparece solo al recibir el foco. */}
+      <a
+        href="#contenido"
+        className="sr-only rounded-lg bg-texto font-bold text-fondo outline-none focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-40 focus:flex focus:h-11 focus:items-center focus:px-4 focus-visible:ring-3 focus-visible:ring-texto-suave"
+      >
+        Saltar al contenido
+      </a>
       <Encabezado categorias={categorias} />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4">{children}</main>
+      {/* El margen de desplazamiento evita que el encabezado fijo tape el título. */}
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-6xl flex-1 scroll-mt-16 flex-col px-4 outline-none lg:scroll-mt-20"
+      >
+        {children}
+      </main>
       <Footer
         direccionRetiro={config?.direccionRetiro ?? ""}
         lugarRetiro={config?.lugarRetiro ?? ""}
         linkMapa={linkMaps(config?.direccionRetiro ?? "", config?.linkMapa)}
         linkWhatsApp={linkConsulta}
         linkInstagram={linkInstagram(config?.instagram ?? "")}
-        telefono={textoTelefono(config?.whatsappTienda ?? "")}
-        linkTelefono={linkTelefono(config?.whatsappTienda ?? "")}
+        telefono={textoTelefono(whatsapp)}
+        linkTelefono={linkTelefono(whatsapp)}
         correo={config?.correoContacto ?? ""}
         linkCorreo={linkCorreo(config?.correoContacto ?? "")}
         anio={new Date().getFullYear()}

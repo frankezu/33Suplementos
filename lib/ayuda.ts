@@ -39,6 +39,13 @@ export const PASOS: Momento[] = [
   },
 ];
 
+/** La frase abajo del título de la lista de productos. Se escribe como las respuestas. */
+export function bajadaProductos(config: Pick<ConfigTienda, "descuentoTransferencia">): string {
+  const pct = config.descuentoTransferencia;
+  const descuento = pct > 0 ? ` con **${pct} % de descuento**` : "";
+  return `Retirás mañana en [Allen](lugar). Pagás por transferencia${descuento}.`;
+}
+
 /** Las respuestas usan los datos de `config`, así no quedan viejas cuando cambian. */
 export function preguntasFrecuentes(
   config: Pick<ConfigTienda, "descuentoTransferencia" | "lugarRetiro" | "direccionRetiro">,

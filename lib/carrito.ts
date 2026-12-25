@@ -24,6 +24,11 @@ export function cantidadTotal(c: ItemCarrito[]): number {
   return c.reduce((suma, item) => suma + item.cantidad, 0);
 }
 
+/** "1 producto", "2 productos". */
+export function textoCantidad(cantidad: number): string {
+  return cantidad === 1 ? "1 producto" : `${cantidad} productos`;
+}
+
 function esItem(valor: unknown): valor is ItemCarrito {
   if (typeof valor !== "object" || valor === null) return false;
   const { id, cantidad } = valor as Record<string, unknown>;

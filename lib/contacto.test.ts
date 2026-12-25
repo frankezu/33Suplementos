@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { linkCorreo, linkTelefono, textoTelefono } from "./contacto";
+import { completarNumero, linkCorreo, linkTelefono, textoTelefono } from "./contacto";
 
 describe("linkTelefono", () => {
   test.each(["+54 9 11 1234-5678", "5491112345678"])("%j se puede marcar con código de país", (numero) => {
@@ -25,6 +25,18 @@ describe("textoTelefono", () => {
   test("número que no es argentino → como está escrito, con el + adelante", () => {
     expect(textoTelefono(" 56 9 1234 5678 ")).toBe("+56 9 1234 5678");
     expect(textoTelefono("+56 9 1234 5678")).toBe("+56 9 1234 5678");
+  });
+});
+
+describe("completarNumero", () => {
+  test.each([
+    ["1112345678", "5491112345678"],
+    ["11 1234-5678", "5491112345678"],
+    ["5491112345678", "5491112345678"],
+    ["+54 9 11 1234-5678", "+54 9 11 1234-5678"],
+    ["", ""],
+  ])("completarNumero(%j) → %j", (numero, esperado) => {
+    expect(completarNumero(numero)).toBe(esperado);
   });
 });
 

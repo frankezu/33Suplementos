@@ -15,6 +15,7 @@ const variante = (id: number, nombre: string, stock: number): Variante => ({
   submarca: null,
   nombre,
   categoria: "Creatina",
+  ordenCategoria: null,
   sabor: null,
   tamano: null,
   precio: 1000,

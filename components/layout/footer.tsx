@@ -21,11 +21,13 @@ type FooterProps = {
   anio: number;
 };
 
+const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-texto-suave";
+
 function LinkPagina({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
-      className="flex min-h-7 w-fit items-center underline-offset-4 hover:underline"
+      className={`flex min-h-11 w-fit items-center underline-offset-4 hover:underline lg:min-h-7 ${FOCO}`}
     >
       {children}
     </Link>
@@ -38,7 +40,7 @@ function LinkExterno({ href, children }: { href: string; children: React.ReactNo
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex h-11 items-center gap-2 underline underline-offset-4 [&_svg]:size-5"
+      className={`inline-flex h-11 items-center gap-2 underline underline-offset-4 [&_svg]:size-5 ${FOCO}`}
     >
       {children}
     </a>
@@ -50,7 +52,7 @@ function DatoContacto({ href, children }: { href: string; children: React.ReactN
   return (
     <a
       href={href}
-      className="flex min-h-11 items-center gap-2 break-all underline-offset-4 hover:underline [&_svg]:size-5 [&_svg]:shrink-0"
+      className={`flex min-h-11 items-center gap-2 break-all underline-offset-4 hover:underline [&_svg]:size-5 [&_svg]:shrink-0 ${FOCO}`}
     >
       {children}
     </a>
@@ -63,7 +65,7 @@ function BotonContacto({ href, children }: { href: string; children: React.React
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex h-11 items-center gap-2 rounded-lg border px-4 font-medium hover:bg-panel [&_svg]:size-5"
+      className={`flex h-11 items-center gap-2 border px-4 font-medium hover:bg-panel [&_svg]:size-5 ${FOCO}`}
     >
       {children}
     </a>
@@ -89,7 +91,10 @@ export function Footer(p: FooterProps) {
       {/* El espacio de abajo deja lugar al botón flotante y a la insignia de Netlify. */}
       <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-8 pb-36 text-sm sm:grid-cols-3 xl:pb-24">
         <div>
-          <LinkInicio className="-mt-3 flex min-h-11 w-fit items-center" classNameNombre="text-xl" />
+          <LinkInicio
+            className={`-mt-3 flex min-h-11 w-fit items-center ${FOCO}`}
+            classNameNombre="text-xl"
+          />
           <p className="-mt-1 mb-3 text-texto-suave">© {anio} Todos los derechos reservados.</p>
           <LinkPagina href="/guia/creatina">Guía de suplementos</LinkPagina>
           <LinkPagina href="/preguntas-frecuentes">Preguntas frecuentes</LinkPagina>

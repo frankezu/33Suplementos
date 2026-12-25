@@ -1,8 +1,9 @@
 "use client";
 
-import { CircleUserRound, Menu, ShoppingCart, X } from "lucide-react";
+import { Menu, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { textoCantidad } from "@/lib/carrito";
 import { LinkInicio } from "./link-inicio";
 
 export type LinkCategoria = { nombre: string; href: string };
@@ -10,14 +11,16 @@ export type LinkCategoria = { nombre: string; href: string };
 type HeaderProps = {
   cantidadCarrito: number;
   categorias: LinkCategoria[];
+  /** En la lista completa: "Productos" queda marcado. */
+  enProductos: boolean;
 };
 
 const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-texto-suave";
 
-export function Header({ cantidadCarrito, categorias }: HeaderProps) {
+export function Header({ cantidadCarrito, categorias, enProductos }: HeaderProps) {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
-  const productos = cantidadCarrito === 1 ? "1 producto" : `${cantidadCarrito} productos`;
+  const actual = enProductos ? "page" : undefined;
 
   return (
     <header
@@ -50,7 +53,8 @@ export function Header({ cantidadCarrito, categorias }: HeaderProps) {
         <nav aria-label="Principal" className="hidden items-center lg:flex">
           <Link
             href="/productos"
-            className={`flex h-11 items-center text-lg font-bold underline-offset-8 hover:underline ${FOCO}`}
+            aria-current={actual}
+            className={`flex h-11 items-center text-lg font-bold underline-offset-8 hover:underline aria-[current=page]:underline ${FOCO}`}
           >
             Productos
           </Link>
@@ -69,25 +73,19 @@ export function Header({ cantidadCarrito, categorias }: HeaderProps) {
           )}
         </nav>
 
-        <div className="-mr-1.5 flex justify-self-end lg:-mr-2.5">
-          {/* Muestra visual: las cuentas todavía no existen, así que no se puede tocar. */}
-          <span aria-hidden className="flex h-11 w-9 items-center justify-center lg:w-11">
-            <CircleUserRound />
-          </span>
-          <Link
-            href="/carrito"
-            onClick={cerrar}
-            aria-label={`Carrito, ${productos}`}
-            className={`relative flex h-11 w-9 items-center justify-center lg:w-11 ${FOCO}`}
-          >
-            <ShoppingCart aria-hidden />
-            {cantidadCarrito > 0 && (
-              <span className="absolute top-0 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-texto px-1 text-xs font-bold text-fondo">
-                {cantidadCarrito}
-              </span>
-            )}
-          </Link>
-        </div>
+        <Link
+          href="/carrito"
+          onClick={cerrar}
+          aria-label={`Carrito, ${textoCantidad(cantidadCarrito)}`}
+          className={`relative -mr-2.5 flex size-11 items-center justify-center justify-self-end ${FOCO}`}
+        >
+          <ShoppingCart aria-hidden />
+          {cantidadCarrito > 0 && (
+            <span className="absolute top-0 right-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-texto px-1 text-xs font-bold text-fondo">
+              {cantidadCarrito}
+            </span>
+          )}
+        </Link>
       </div>
 
       {abierto && (
@@ -106,7 +104,8 @@ export function Header({ cantidadCarrito, categorias }: HeaderProps) {
           <Link
             href="/productos"
             onClick={cerrar}
-            className={`flex h-14 items-center font-titulo text-2xl font-bold ${FOCO}`}
+            aria-current={actual}
+            className={`flex h-14 items-center font-titulo text-2xl font-bold underline-offset-8 aria-[current=page]:underline ${FOCO}`}
           >
             Productos
           </Link>
