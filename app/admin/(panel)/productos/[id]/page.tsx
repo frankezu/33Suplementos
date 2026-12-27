@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import {
   guardarProductoAdmin,
   subirFotoProducto,
@@ -11,15 +12,25 @@ import { FOCO } from "@/components/layout/foco";
 import { leerNumero } from "@/lib/admin/estados";
 import { leerProducto, opcionesDelFormulario } from "@/lib/admin/productos";
 import { exigirAdmin } from "@/lib/admin/sesion";
+import { nombreConSubmarca } from "@/lib/catalogo/productos";
 
 type Props = { params: Promise<{ id: string }> };
 
-export const metadata: Metadata = { title: "Editar producto" };
+/** El título de la pestaña y la página piden lo mismo: se lee una sola vez. */
+const leer = cache(async (texto: string) => {
+  const id = leerNumero(texto);
+  return id ? leerProducto(id) : null;
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await exigirAdmin();
+  const producto = await leer((await params).id);
+  return { title: producto ? nombreConSubmarca(producto) : "Editar producto" };
+}
 
 export default async function EditarProducto({ params }: Props) {
   await exigirAdmin();
-  const id = leerNumero((await params).id);
-  const producto = id ? await leerProducto(id) : null;
+  const producto = await leer((await params).id);
   if (!producto) notFound();
   const opciones = await opcionesDelFormulario();
 
@@ -32,7 +43,9 @@ export default async function EditarProducto({ params }: Props) {
         ← Productos
         <Espera />
       </Link>
-      <h1 className="font-titulo text-2xl font-bold tracking-tight">Editar producto</h1>
+      <h1 className="font-titulo text-2xl font-bold tracking-tight wrap-break-word">
+        {nombreConSubmarca(producto)}
+      </h1>
       <FormularioProducto
         key={producto.id}
         producto={producto}

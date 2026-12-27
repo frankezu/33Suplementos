@@ -42,6 +42,17 @@ type OpcionProps = {
   onSacar?: () => void;
 };
 
+/** Dos campos, uno al lado del otro; si no entran, uno por renglón. */
+function Par({ children }: { children: React.ReactNode }) {
+  return (
+    // Cada campo reparte sus partes en su columna: así la etiqueta, el recuadro, la ayuda y el
+    // error quedan a la misma altura en los dos, aunque a uno le falte algo u ocupe más.
+    <div className="flex flex-col gap-4 min-[360px]:grid min-[360px]:grid-flow-row-dense min-[360px]:grid-cols-2 min-[360px]:gap-x-3 min-[360px]:gap-y-2 min-[360px]:*:contents min-[360px]:*:first:*:col-start-1 min-[360px]:*:last:*:col-start-2 min-[360px]:[&_label]:self-end">
+      {children}
+    </div>
+  );
+}
+
 export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: OpcionProps) {
   const { clave } = opcion;
   const nombre = [opcion.sabor.trim(), opcion.tamano.trim()].filter(Boolean).join(" · ");
@@ -67,28 +78,41 @@ export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: Op
     <section aria-label={titulo} className={TARJETA}>
       <h2 className={cn(TITULO_BLOQUE, "wrap-break-word")}>{titulo}</h2>
       {foto}
-      {campo("sabor", "Sabor")}
-      {campo("tamano", "Tamaño", { ayuda: "Por ejemplo, 1 kg." })}
-      {campo("precio", "Precio", { inputMode: "numeric" })}
-      {campo("precioOferta", "Oferta", { inputMode: "numeric", ayuda: "Puede quedar vacía." })}
-      {campo("gramos", "Contenido neto en gramos", { inputMode: "numeric", ayuda: "1 kg = 1000." })}
-      {opcion.id === null ? (
-        campo("stock", "Stock", { inputMode: "numeric" })
-      ) : (
-        <p className="flex flex-wrap items-center gap-x-3">
-          <span className={opcion.stockGuardado === 0 ? "font-bold text-cancelado-claro" : undefined}>
-            Stock: {opcion.stockGuardado}
-          </span>
-          {/* En otra pestaña: en esta se perdería lo que está sin guardar. */}
-          <a
-            href="/admin/productos"
-            target="_blank"
-            className={`flex h-11 items-center underline underline-offset-4 ${FOCO}`}
-          >
-            Cambiarlo en la lista<span className="sr-only"> (se abre en otra pestaña)</span>
-          </a>
-        </p>
-      )}
+      <Par>
+        {campo("sabor", "Sabor")}
+        {campo("tamano", "Tamaño", { ayuda: "Por ejemplo, 1 kg." })}
+      </Par>
+      <Par>
+        {campo("precio", "Precio", { inputMode: "numeric" })}
+        {campo("precioOferta", "Oferta (opcional)", { inputMode: "numeric" })}
+      </Par>
+      <Par>
+        {campo("gramos", "Contenido neto (g)", { inputMode: "numeric", ayuda: "1 kg = 1000." })}
+        {opcion.id === null ? (
+          campo("stock", "Stock", { inputMode: "numeric" })
+        ) : (
+          <div className="flex flex-col gap-2">
+            <p className="text-sm leading-none font-medium">Stock</p>
+            <p
+              className={cn(
+                "flex h-12 items-center text-lg font-bold",
+                opcion.stockGuardado === 0 && "text-cancelado-claro",
+              )}
+            >
+              {opcion.stockGuardado}
+            </p>
+            {/* En otra pestaña: en esta se perdería lo que está sin guardar. El margen lo alinea con la
+                ayuda de al lado. */}
+            <a
+              href="/admin/productos"
+              target="_blank"
+              className={`-my-3 flex min-h-11 w-fit items-center text-sm underline underline-offset-4 ${FOCO}`}
+            >
+              Cambiarlo en la lista<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          </div>
+        )}
+      </Par>
       <Casilla marcada={opcion.activo} onCambiar={(activo) => onCambiar({ activo })} />
       {onSacar && (
         <button

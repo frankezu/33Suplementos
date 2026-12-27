@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, X } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { LINK_EN_AVISO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
@@ -13,21 +13,27 @@ type StockProps = {
   id: number;
   /** Producto y opción, para lectores de pantalla. */
   nombre: string;
+  /** El precio de hoy, ya escrito. */
+  precio: string;
+  /** El de antes, si hay una oferta. */
+  antes?: string;
   stock: number;
   cambiar: CambiarStock;
+  /** El nombre de la opción, arriba del precio. */
+  children: React.ReactNode;
 };
 
 // Con `touch-manipulation`, dos toques seguidos no hacen zoom.
 const BOTON =
   "flex size-11 shrink-0 items-center justify-center rounded-lg border border-campo bg-estante touch-manipulation outline-none hover:bg-panel focus-visible:ring-3 focus-visible:ring-accion aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:size-4";
 
-/** − número +. Cada cambio se guarda en el momento. */
-export function Stock({ id, nombre, stock, cambiar }: StockProps) {
+/** El renglón de una opción: nombre, precio y − número +. Cada cambio se guarda en el momento. */
+export function Stock({ id, nombre, precio, antes, stock, cambiar, children }: StockProps) {
   const [guardado] = useState(() => crearGuardadoStock(id, stock, cambiar));
   const estado = useSyncExternalStore(guardado.suscribir, guardado.leer, guardado.leer);
   // Lo que se está escribiendo; se guarda recién al salir del campo o con Enter.
   const [escrito, setEscrito] = useState<string | null>(null);
-  const { valor, aviso } = estado;
+  const { valor, aviso, demorado } = estado;
 
   useEffect(() => guardado.llego(stock), [guardado, stock]);
 
@@ -45,10 +51,36 @@ export function Stock({ id, nombre, stock, cambiar }: StockProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-1.5">
-        <span className="text-texto-suave" aria-hidden>
-          Stock
-        </span>
+      <div className="flex items-center gap-1">
+        <div className="mr-1 min-w-0 flex-1 leading-5.5">
+          {children}
+          {/* Mide siempre lo mismo: "Sin stock" y "Guardando…" ocupan el lugar del precio de antes.
+              En un teléfono angosto no entran al lado: alcanza con el 0 en rojo, y "Guardando…"
+              va en lugar del precio. */}
+          <p className="flex flex-col whitespace-nowrap min-[380px]:h-5.5 min-[380px]:flex-row min-[380px]:items-baseline min-[380px]:gap-1.5">
+            <span className={cn("font-bold", demorado && "max-[380px]:sr-only")}>{precio}</span>
+            {demorado ? (
+              <span className="truncate text-xs/5.5 text-texto-suave">Guardando…</span>
+            ) : (
+              valor === 0 && (
+                <span className="text-sm/5.5 font-bold text-cancelado-claro max-[380px]:sr-only">
+                  Sin stock
+                </span>
+              )
+            )}
+            {antes && (
+              <s
+                className={cn(
+                  "text-sm/5.5 text-texto-suave",
+                  (demorado || valor === 0) && "min-[380px]:sr-only",
+                )}
+              >
+                <span className="sr-only">Antes </span>
+                {antes}
+              </s>
+            )}
+          </p>
+        </div>
         {/* aria-disabled y no disabled: al llegar al tope, conserva el foco. */}
         <button
           type="button"
@@ -74,7 +106,7 @@ export function Stock({ id, nombre, stock, cambiar }: StockProps) {
             if (e.key === "Enter") guardarEscrito();
           }}
           className={cn(
-            "h-11 w-14 rounded-lg border border-campo bg-fondo/40 text-center text-lg font-bold outline-none focus-visible:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave/50",
+            "h-11 w-14 shrink-0 rounded-lg border border-campo bg-fondo/40 text-center text-lg font-bold outline-none focus-visible:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave/50",
             valor === 0 && escrito === null && "border-cancelado-claro text-cancelado-claro",
           )}
         />
@@ -87,17 +119,6 @@ export function Stock({ id, nombre, stock, cambiar }: StockProps) {
         >
           <Plus aria-hidden />
         </button>
-        {/* Es lo último de la fila: aparece y se va sin mover nada. */}
-        {estado.demorado ? (
-          <span className="text-sm text-texto-suave">Guardando…</span>
-        ) : (
-          valor === 0 && (
-            <span className="flex items-center gap-1 text-sm font-bold text-cancelado-claro">
-              <X aria-hidden className="size-4 shrink-0" strokeWidth={3} />
-              Sin stock
-            </span>
-          )
-        )}
       </div>
       {/* Está siempre en la página, para que el lector de pantalla anuncie el cambio. */}
       <p role="status" className={aviso ? "bg-pendiente-hondo p-3" : "sr-only"}>

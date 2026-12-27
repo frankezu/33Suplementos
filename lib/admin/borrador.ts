@@ -33,13 +33,28 @@ function leerTodos(): Record<string, unknown> {
 }
 
 /**
+ * No cuentan el orden de los campos, que en un borrador leído es otro, ni la clave de cada opción,
+ * que es solo de la pantalla: una vacía es igual a otra vacía.
+ */
+const comparable = (valores: Valores) =>
+  JSON.stringify(valores, (campo, valor) => {
+    if (campo === "clave") return undefined;
+    return valor && typeof valor === "object" && !Array.isArray(valor)
+      ? Object.fromEntries(Object.entries(valor).sort())
+      : valor;
+  });
+
+/** Si lo escrito es distinto de lo que está guardado. */
+export function hayCambios(producto: ProductoConVersion | null, valores: Valores): boolean {
+  return comparable(valores) !== comparable(aValores(producto));
+}
+
+/**
  * Con la versión del producto sobre la que se está escribiendo. Null: se está creando. Si se
  * deshizo lo escrito, no queda nada que recuperar.
  */
 export function guardarBorrador(producto: ProductoConVersion | null, valores: Valores): void {
-  if (JSON.stringify(valores) === JSON.stringify(aValores(producto))) {
-    return borrarBorrador(producto?.id ?? null);
-  }
+  if (!hayCambios(producto, valores)) return borrarBorrador(producto?.id ?? null);
   const borrador = { version: producto?.version ?? null, valores };
   almacen.guardar(JSON.stringify({ ...leerTodos(), [claveDe(producto?.id ?? null)]: borrador }));
 }

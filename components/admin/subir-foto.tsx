@@ -28,6 +28,8 @@ type SubirFotoProps = {
   /** De qué es la foto, para lectores de pantalla. */
   de: string;
   ayuda?: string;
+  /** La de una opción se ve más chica que la del producto. */
+  chica?: boolean;
   /** El error del formulario. */
   error?: string;
   /** Por qué no se subió la última foto elegida. Sigue hasta que se elija o se saque una. */
@@ -49,6 +51,7 @@ export function SubirFoto({
   marca,
   de,
   ayuda,
+  chica,
   error,
   fallo,
   sinGuardar,
@@ -104,16 +107,18 @@ export function SubirFoto({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-4">
+      {/* En una opción, la foto es más baja que los dos botones: se les reserva el lugar para que
+          "Eliminar foto" aparezca sin mover nada. Desde `sm` entran en un renglón. */}
+      <div className={cn("flex items-center gap-2", chica && "min-h-22 sm:min-h-16")}>
         {/* Una foto de otro sitio rompería la página con `next/image`: va el pote. */}
         <Miniatura
           foto={FOTO_DE_SUPABASE.test(vista) ? vista : null}
           nombre={nombre}
           marca={marca}
           // El fondo claro de las fotos, como en la tienda: la foto se mezcla con él.
-          className="w-24 shrink-0 bg-nicho"
+          className={cn("shrink-0 bg-nicho", chica ? "w-16" : "w-24")}
         />
-        <div className="relative flex min-w-0 flex-1 flex-col gap-2">
+        <div className="relative flex min-w-0 flex-1 flex-wrap gap-x-2">
           {/* aria-disabled y no disabled: mientras sube, conserva el foco. */}
           <input
             ref={elegir}
@@ -127,7 +132,9 @@ export function SubirFoto({
             aria-disabled={subiendo || undefined}
             aria-invalid={error ? true : undefined}
             aria-describedby={descripcion || undefined}
-            className="peer sr-only"
+            // El campo es un punto, arriba del botón: abajo se suma el alto del botón, y arriba se
+            // descuenta lo que sobra de la reserva.
+            className="peer sr-only -scroll-mt-4 scroll-mb-12"
           />
           <label
             htmlFor={id}

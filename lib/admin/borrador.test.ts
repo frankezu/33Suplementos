@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { borrarBorrador, guardarBorrador, leerBorrador } from "./borrador";
+import { borrarBorrador, guardarBorrador, hayCambios, leerBorrador } from "./borrador";
 import { aValores, opcionNueva } from "./formulario";
 import type { ProductoConVersion } from "./productos";
 
@@ -85,6 +85,34 @@ test("si se deshace lo escrito, no queda borrador", () => {
   guardarBorrador(null, { ...aValores(null), nombre: "Nuevo" });
   guardarBorrador(null, aValores(null));
   expect(leerBorrador(null)).toBeNull();
+});
+
+test("hay cambios solo si lo escrito es distinto de lo guardado", () => {
+  expect(hayCambios(PRODUCTO, aValores(PRODUCTO))).toBe(false);
+  expect(hayCambios(PRODUCTO, escrito)).toBe(true);
+  expect(hayCambios(null, aValores(null))).toBe(false);
+  expect(hayCambios(null, { ...aValores(null), nombre: "Nuevo" })).toBe(true);
+});
+
+test("en uno recuperado, deshacer lo escrito también lo deja sin cambios", () => {
+  guardarBorrador(PRODUCTO, { ...aValores(PRODUCTO), descripcion: "A medio escribir" });
+  const deshecho = { ...leerBorrador(PRODUCTO)!, descripcion: PRODUCTO.descripcion };
+  expect(hayCambios(PRODUCTO, deshecho)).toBe(false);
+  guardarBorrador(PRODUCTO, deshecho);
+  expect(leerBorrador(PRODUCTO)).toBeNull();
+});
+
+test("en uno nuevo, cambiar la única opción por otra vacía no cuenta", () => {
+  const cambiada = { ...aValores(null), opciones: [opcionNueva("n1")] };
+  expect(hayCambios(null, cambiada)).toBe(false);
+  guardarBorrador(null, cambiada);
+  expect(leerBorrador(null)).toBeNull();
+});
+
+test("cambiar una opción guardada por otra igual sí cuenta", () => {
+  const { opciones, ...resto } = aValores(PRODUCTO);
+  const otra = { ...opciones[0], clave: "n1", id: null, stockGuardado: null };
+  expect(hayCambios(PRODUCTO, { ...resto, opciones: [otra] })).toBe(true);
 });
 
 test("si el producto cambió, se tira y no vuelve", () => {

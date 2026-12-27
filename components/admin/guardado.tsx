@@ -7,8 +7,16 @@ import { useEffect, useRef } from "react";
 import { BOTON_GUARDAR, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 
-/** El primer campo con error, el aviso de cómo salió o el botón de guardar. */
-type Destino = "error" | "resultado" | "guardar";
+/**
+ * El primer campo con error, el aviso de cómo salió o el botón de guardar. `barra`: el mismo botón
+ * en la barra fija. Si ya está a la vista, la página no se desplaza.
+ */
+type Destino = "error" | "resultado" | "guardar" | "barra";
+
+function entera(elemento: HTMLElement) {
+  const { top, bottom } = elemento.getBoundingClientRect();
+  return top >= 0 && bottom <= window.innerHeight;
+}
 
 export function useEnfocar(guardando: boolean, inicial: Destino | null = null) {
   const formulario = useRef<HTMLFormElement>(null);
@@ -25,10 +33,11 @@ export function useEnfocar(guardando: boolean, inicial: Destino | null = null) {
       destino === "error"
         ? formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
         : null;
-    const elemento =
-      campo ?? (destino === "guardar" ? botonGuardar.current : resultado.current);
+    const alBoton = destino === "guardar" || destino === "barra";
+    const elemento = campo ?? (alBoton ? botonGuardar.current : resultado.current);
     elemento?.focus({ preventScroll: true });
-    elemento?.scrollIntoView({ block: "center" });
+    if (destino !== "barra") elemento?.scrollIntoView({ block: "center" });
+    else if (elemento && !entera(elemento)) elemento.scrollIntoView({ block: "nearest" });
   });
 
   /** Se enfoca en el próximo dibujo en el que ya no se esté guardando. */

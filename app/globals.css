@@ -231,6 +231,18 @@ html:has(.panel-admin) {
   html:has(.panel-admin) {
     scrollbar-gutter: stable;
   }
+  /* El campo que toma el foco queda entre el encabezado (100 px) y la barra de guardar (69 px), que
+     son fijos. Se suman 16 px porque el navegador trae a la vista el renglón que se escribe, no el
+     recuadro. Con más, escribir en un campo que ya se ve entero correría la página. */
+  html:has(.barra-guardar) {
+    scroll-padding-block: 7.25rem 5.3125rem;
+  }
+  /* Con poca altura la barra no queda fija. */
+  @media (max-height: 30rem) {
+    html:has(.barra-guardar) {
+      scroll-padding-bottom: 1rem;
+    }
+  }
   /* Los links a una parte de la misma página se deslizan, salvo que se pida menos movimiento. */
   @media (prefers-reduced-motion: no-preference) {
     html {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Aviso } from "@/components/admin/aviso";
+import { BarraGuardar } from "@/components/admin/barra-guardar";
 import {
   BOTON_CANCELAR,
   BOTON_GUARDAR,
@@ -19,7 +20,7 @@ import { SubirFoto, type SubirFotoAccion } from "@/components/admin/subir-foto";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Campo, CLASES_CAMPO_SUELTO, describirCampo, MarcoCampo } from "@/components/ui/campo";
 import type { Resultado } from "@/lib/admin/accion";
-import { borrarBorrador, guardarBorrador, leerBorrador } from "@/lib/admin/borrador";
+import { borrarBorrador, guardarBorrador, hayCambios, leerBorrador } from "@/lib/admin/borrador";
 import {
   aValores,
   avisoDeFotos,
@@ -82,6 +83,8 @@ export function FormularioProducto({
   /** Las fotos que no se subieron, por la ruta de su campo. */
   const [fallos, setFallos] = useState<Errores>(creado?.fallos ?? {});
   const [guardando, iniciar] = useTransition();
+  /** Falta la respuesta: `guardando` sigue un poco más, hasta que la página se pone al día. */
+  const [esperando, setEsperando] = useState(false);
   /** Cuántas fotos se están subiendo: con alguna, guardar dejaría la anterior. */
   const [subidas, setSubidas] = useState(0);
   /** Se escribió algo que todavía no se guardó. */
@@ -93,7 +96,7 @@ export function FormularioProducto({
   const [siguiente, setSiguiente] = useState(1);
   const { formulario, resultado, botonGuardar, enfocar } = useEnfocar(
     guardando,
-    guardado ? "resultado" : null,
+    creado && (avisoDeFotos(creado.fallos) ? "resultado" : "barra"),
   );
 
   useEffect(() => {
@@ -168,19 +171,20 @@ export function FormularioProducto({
   }
 
   function rechazar(mensaje: string, campos?: Errores) {
+    setGuardado(false);
     setError(mensaje);
     setErrores(porClave(campos ?? {}, valores.opciones));
     enfocar(campos ? "error" : "resultado");
   }
 
   function enviar() {
-    setError(null);
-    setErrores({});
     setPreguntas([]);
-    setGuardado(false);
+    // Lo que se decía sigue a la vista hasta la respuesta: si se fuera ahora, la página se correría.
+    setEsperando(true);
     iniciar(async () => {
       const version = base?.version ?? null;
       const respuesta = await llamar(() => guardar({ ...valores, version }));
+      setEsperando(false);
       // Repetido puede ser el mismo, si la respuesta anterior se cortó. Si se sigue escribiendo, el
       // borrador se guarda otra vez.
       if (respuesta.ok || [GUARDADO_SIN_LEER, PRODUCTO_REPETIDO].includes(respuesta.error)) {
@@ -193,10 +197,13 @@ export function FormularioProducto({
       setBase(datos);
       setValores(nuevos);
       setFallos(siguen);
+      setError(null);
+      setErrores({});
       setTocado(false);
       setRecuperado(false);
       setGuardado(true);
-      enfocar("resultado");
+      // Salió bien: lo dice la barra, y no hace falta ir hasta el aviso.
+      enfocar(avisoDeFotos(siguen) ? "resultado" : "barra");
       if (base) return;
       recienCreado = { id: datos.id, fallos: siguen };
       router.replace(`/admin/productos/${datos.id}`, { scroll: false });
@@ -207,10 +214,7 @@ export function FormularioProducto({
     evento.preventDefault();
     if (guardando || subidas > 0 || sinLeer) return;
     const validado = productoSchema.safeParse(valores);
-    if (!validado.success) {
-      setGuardado(false);
-      return rechazar(REVISA_LOS_DATOS, camposConError(validado.error));
-    }
+    if (!validado.success) return rechazar(REVISA_LOS_DATOS, camposConError(validado.error));
     const raros = preguntasDePrecio(base?.opciones ?? [], validado.data.opciones);
     if (raros.length === 0) return enviar();
     setError(null);
@@ -223,6 +227,43 @@ export function FormularioProducto({
   const sueltos = sinCampo(errores, valores.opciones);
   const errorCategoria = errores.categoriaId;
   const aviso = avisoVisible(error, errores);
+  // Con la pregunta abierta hay un solo botón que guarda.
+  const hayBarra = preguntas.length === 0 && !sinLeer;
+
+  const hayAvisos = !!aviso || guardado;
+  const avisos = (seVen: boolean) => (
+    <>
+      <Aviso>{seVen && aviso}</Aviso>
+      {seVen && sueltos.map((mensaje) => <Aviso key={mensaje}>{mensaje}</Aviso>)}
+      <Aviso tipo={avisoDeFotos(fallos) ? "ojo" : "bien"}>
+        {seVen &&
+          guardado &&
+          [
+            seVe ? "Guardado. Ya se ve en la tienda." : "Guardado. Está oculto.",
+            avisoDeFotos(fallos),
+          ]
+            .filter(Boolean)
+            .join(" ")}
+      </Aviso>
+      {seVen && guardado && seVe && (
+        <a
+          href={`/productos/${base.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={BOTON_SECUNDARIO}
+        >
+          <ExternalLink aria-hidden className="text-texto-suave" />
+          Ver en la tienda
+        </a>
+      )}
+      {seVen && error === SIN_SESION && <EntrarEnOtraPestana />}
+      {seVen && sinLeer && (
+        <Link href="/admin/productos" className={BOTON_SECUNDARIO}>
+          Volver a la lista
+        </Link>
+      )}
+    </>
+  );
 
   return (
     // method="post": si se envía antes de que cargue la página, nada queda en la dirección.
@@ -232,6 +273,8 @@ export function FormularioProducto({
       onSubmit={revisar}
       noValidate
       tabIndex={-1}
+      // El marco del panel saca su margen de abajo, para que la barra llegue hasta el final.
+      data-termina-en-barra={hayBarra || undefined}
       className="outline-none"
     >
       <fieldset key={descartes} disabled={guardando} className="flex min-w-0 flex-col gap-4">
@@ -286,8 +329,8 @@ export function FormularioProducto({
           </datalist>
           <Campo
             id="submarca"
-            etiqueta="Línea"
-            ayuda="Por ejemplo, Platinum. Puede quedar vacía."
+            etiqueta="Línea (opcional)"
+            ayuda="Por ejemplo, Platinum."
             autoComplete="off"
             value={valores.submarca}
             onChange={(e) => cambiarProducto({ submarca: e.target.value })}
@@ -325,7 +368,14 @@ export function FormularioProducto({
               autoComplete="off"
               value={valores.descripcion}
               onChange={(e) => cambiarProducto({ descripcion: e.target.value })}
-              className={cn(CLASES_CAMPO_SUELTO, "h-auto py-3")}
+              // El navegador trae a la vista solo el renglón que se escribe: con varios, el final del
+              // recuadro podía quedar detrás de la barra. El margen descuenta lo que sobra de la reserva.
+              // Solo al llegar con Tab: al volver a la ventana también hay foco, y la página saltaría.
+              onKeyUp={(e) => {
+                if (e.key !== "Tab" || e.altKey || e.ctrlKey) return;
+                e.currentTarget.scrollIntoView({ block: "nearest" });
+              }}
+              className={cn(CLASES_CAMPO_SUELTO, "h-auto -scroll-my-3 py-3")}
               {...describirCampo({ id: "descripcion", error: errores.descripcion })}
             />
           </MarcoCampo>
@@ -365,6 +415,7 @@ export function FormularioProducto({
                   `la opción ${i + 1}`
                 }
                 ayuda="Solo si es distinta de la del producto."
+                chica
                 error={errores[`opciones.${opcion.clave}.imagen`]}
                 fallo={fallos[`opciones.${opcion.clave}.imagen`]}
                 sinGuardar={
@@ -417,49 +468,27 @@ export function FormularioProducto({
           </button>
         )}
 
-        {/* Sin nada que decir no ocupa lugar, pero los avisos siguen en la página. */}
+        {/* Mientras se espera, una copia más tenue de lo que se decía, que no se puede tocar. */}
+        {esperando && hayAvisos && (
+          <div inert className="flex flex-col gap-2 opacity-50">
+            {avisos(true)}
+          </div>
+        )}
+        {/* Sin nada que decir no ocupa lugar, pero los avisos siguen en la página. Al esperar quedan
+            vacíos: así el lector de pantalla anuncia la respuesta aunque diga lo mismo que antes. */}
         <div
           ref={resultado}
           tabIndex={-1}
-          className={aviso || guardado ? "flex flex-col gap-2 outline-none" : "contents"}
+          className={hayAvisos && !esperando ? "flex flex-col gap-2 outline-none" : "contents"}
         >
-          <Aviso>{aviso}</Aviso>
-          {sueltos.map((mensaje) => (
-            <Aviso key={mensaje}>{mensaje}</Aviso>
-          ))}
-          <Aviso tipo={avisoDeFotos(fallos) ? "ojo" : "bien"}>
-            {guardado &&
-              [
-                seVe ? "Guardado. Ya se ve en la tienda." : "Guardado. Está oculto.",
-                avisoDeFotos(fallos),
-              ]
-                .filter(Boolean)
-                .join(" ")}
-          </Aviso>
-          {guardado && seVe && (
-            <a
-              href={`/productos/${base.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={BOTON_SECUNDARIO}
-            >
-              <ExternalLink aria-hidden className="text-texto-suave" />
-              Ver en la tienda
-            </a>
-          )}
-          {error === SIN_SESION && <EntrarEnOtraPestana />}
-          {sinLeer && (
-            <Link href="/admin/productos" className={BOTON_SECUNDARIO}>
-              Volver a la lista
-            </Link>
-          )}
+          {avisos(!esperando)}
         </div>
 
-        {preguntas.length > 0 ? (
+        {preguntas.length > 0 && (
           <Pregunta
             onConfirmar={enviar}
             onCorregir={() => {
-              enfocar("guardar");
+              enfocar("barra");
               setPreguntas([]);
             }}
           >
@@ -474,8 +503,9 @@ export function FormularioProducto({
               </>
             )}
           </Pregunta>
-        ) : (
-          !sinLeer && (
+        )}
+        {hayBarra && (
+          <BarraGuardar sinGuardar={hayCambios(base, valores)} guardado={guardado && !esperando}>
             <button
               ref={botonGuardar}
               type="submit"
@@ -485,9 +515,9 @@ export function FormularioProducto({
               className={BOTON_GUARDAR}
             >
               <Check aria-hidden strokeWidth={2.5} />
-              {subidas > 0 ? "Subiendo la foto…" : guardando ? "Guardando…" : "Guardar"}
+              {subidas > 0 ? "Subiendo la foto…" : esperando ? "Guardando…" : "Guardar"}
             </button>
-          )
+          </BarraGuardar>
         )}
       </fieldset>
     </form>
