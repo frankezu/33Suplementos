@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   linkWhatsApp,
+  textoAlCliente,
   textoAviso,
   textoAyudaElegir,
   textoComprobante,
@@ -50,3 +51,12 @@ test("textoEntrega usa #id y formato es-AR", () => {
     "Hola, quiero coordinar la entrega del pedido #12 por $63.000.",
   );
 });
+
+test.each(["Juan", "Juan Pérez", "  Juan   Pérez "])(
+  "textoAlCliente saluda con la primera palabra de «%s»",
+  (nombre) => {
+    expect(textoAlCliente(nombre, 12)).toBe(
+      "Hola Juan, te escribimos de 33 Suplementos por tu pedido #12.",
+    );
+  },
+);

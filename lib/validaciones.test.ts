@@ -22,10 +22,14 @@ describe("checkoutSchema: cliente", () => {
     expect(conCliente({ dni: "12.345.678" }).data?.cliente.dni).toBe("12345678");
   });
 
-  test("normaliza whatsapp '+54 9 11 1234-5678' → 5491112345678", () => {
-    expect(conCliente({ whatsapp: "+54 9 11 1234-5678" }).data?.cliente.whatsapp).toBe(
-      "5491112345678",
-    );
+  test.each([
+    ["+54 9 11 1234-5678", "5491112345678"],
+    ["+541112345678", "541112345678"],
+    ["11 1234-5678", "1112345678"],
+    ["(298) 412.3456", "2984123456"],
+    ["+56 9 1234 5678", "56912345678"],
+  ])("normaliza whatsapp %j → %s", (escrito, guardado) => {
+    expect(conCliente({ whatsapp: escrito }).data?.cliente.whatsapp).toBe(guardado);
   });
 
   test("mail a minúsculas y sin espacios alrededor", () => {
@@ -48,6 +52,14 @@ describe("checkoutSchema: cliente", () => {
     ["dni", "123456789"],
     ["dni", "12345678 abc"],
     ["whatsapp", "llamame al 1112345678"],
+    ["whatsapp", ""],
+    // Con 0 o 15, sin código de área o de otro país sin "+", WhatsApp no abre el chat.
+    ["whatsapp", "011 1234-5678"],
+    ["whatsapp", "15 1234-5678"],
+    ["whatsapp", "11 15 1234-5678"],
+    ["whatsapp", "+54 9 11 15 1234-5678"],
+    ["whatsapp", "1234-5678"],
+    ["whatsapp", "56 9 1234 5678"],
   ])("rechaza %s %j", (campo, valor) => {
     const resultado = conCliente({ [campo]: valor });
     expect(resultado.error?.issues.map((i) => i.path.join("."))).toEqual([`cliente.${campo}`]);

@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import { CLASES_BOTON } from "@/components/layout/boton-link";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Campo } from "@/components/ui/campo";
 import type { ErroresCliente } from "@/lib/errores-cliente";
 import type { Cliente } from "@/lib/validaciones";
 
@@ -34,7 +33,7 @@ const CAMPOS = [
   {
     name: "whatsapp",
     label: "WhatsApp",
-    placeholder: "+54 9 11 1234-5678",
+    placeholder: "11 1234-5678",
     type: "tel",
     autoComplete: "tel",
   },
@@ -74,27 +73,18 @@ export function CheckoutForm({ enviando, bloqueado, error, onEnviar }: CheckoutF
       <h2 className="font-titulo text-2xl leading-none font-bold tracking-tight">Tus datos</h2>
       {CAMPOS.map(({ label, ...campo }) => {
         const mensaje = errores[campo.name];
-        const idError = `${campo.name}-error`;
         return (
-          <div key={campo.name} className="flex flex-col gap-2">
-            <Label htmlFor={campo.name}>{label}</Label>
-            <Input
-              id={campo.name}
-              required
-              aria-invalid={mensaje ? true : undefined}
-              aria-describedby={mensaje ? idError : undefined}
-              onChange={() => {
-                if (mensaje) setErrores((previos) => ({ ...previos, [campo.name]: undefined }));
-              }}
-              className="h-12 border-texto-suave/45 bg-fondo/40 px-3.5 placeholder:text-texto-suave/70 focus-visible:border-texto-suave focus-visible:ring-texto-suave/50 md:text-base dark:bg-fondo/40"
-              {...campo}
-            />
-            {mensaje && (
-              <p id={idError} className="text-sm text-destructive">
-                {mensaje}
-              </p>
-            )}
-          </div>
+          <Campo
+            key={campo.name}
+            id={campo.name}
+            etiqueta={label}
+            error={mensaje}
+            required
+            onChange={() => {
+              if (mensaje) setErrores((previos) => ({ ...previos, [campo.name]: undefined }));
+            }}
+            {...campo}
+          />
         );
       })}
       <p role="alert" className="text-sm text-destructive empty:hidden">

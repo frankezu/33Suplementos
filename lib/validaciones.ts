@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { abreChat } from "@/lib/contacto";
 
 /** Saca espacios, puntos, guiones, paréntesis y "+". Si queda algo que no es dígito, se rechaza. */
 function soloDigitos(min: number, max: number) {
@@ -16,7 +17,8 @@ const itemSchema = z.object({
 const clienteSchema = z.object({
   nombre: z.string().trim().min(2).max(80),
   mail: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-  whatsapp: soloDigitos(8, 15),
+  // Primero como se escribió: el "+" dice si es de otro país.
+  whatsapp: z.string().refine(abreChat).pipe(soloDigitos(8, 15)),
   dni: soloDigitos(7, 8),
 });
 

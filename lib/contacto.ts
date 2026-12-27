@@ -9,6 +9,17 @@ export function completarNumero(numero: string): string {
   return digitos.length === 10 ? `549${digitos}` : numero;
 }
 
+/**
+ * Si el número, tal como se escribió, abre un chat. Con el 0 o el 15 adelante, o sin código de
+ * área, WhatsApp no lo encuentra: se rechaza, sin adivinar cómo corregirlo. De otro país, con "+".
+ */
+export function abreChat(escrito: string): boolean {
+  const numeros = escrito.replace(/\D/g, "");
+  if (numeros.startsWith("54")) return /^549?(?!15)[1-9]\d{9}$/.test(numeros);
+  if (escrito.trim().startsWith("+")) return /^[1-9]\d{7,14}$/.test(numeros);
+  return /^(?!15)[1-9]\d{9}$/.test(numeros);
+}
+
 /** Link para llamar. El número va con código de país. Null si no hay número cargado. */
 export function linkTelefono(numero: string): string | null {
   const digitos = numero.replace(/\D/g, "");

@@ -12,8 +12,8 @@ test("arriba de todo no hay ninguna", () => {
 });
 
 test("es la última que llegó al encabezado", () => {
-  expect(categoriaALaVista(secciones(180, 900))).toBe("proteina");
+  expect(categoriaALaVista(secciones(148, 900))).toBe("proteina");
   expect(categoriaALaVista(secciones(-700, 300))).toBe("proteina");
-  expect(categoriaALaVista(secciones(-700, 180))).toBe("creatina");
+  expect(categoriaALaVista(secciones(-700, 148))).toBe("creatina");
   expect(categoriaALaVista(secciones(-2000, -900))).toBe("creatina");
 });

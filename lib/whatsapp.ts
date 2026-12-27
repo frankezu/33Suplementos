@@ -33,3 +33,9 @@ export function textoEntrega(pedidoId: number, total: number): string {
 export function textoComprobante(pedidoId: number, total: number): string {
   return `Hola, te envío el comprobante del pedido #${pedidoId} por ${formatearPesos(total)}.`;
 }
+
+/** Lo que escribe la tienda a quien compró, desde el panel. */
+export function textoAlCliente(nombre: string, pedidoId: number): string {
+  const [primero] = nombre.trim().split(/\s+/);
+  return `Hola ${primero}, te escribimos de 33 Suplementos por tu pedido #${pedidoId}.`;
+}

@@ -39,7 +39,7 @@ export const PASOS: Momento[] = [
   },
 ];
 
-/** La frase abajo del título de la lista de productos. El descuento va en la franja de arriba. */
+/** La frase abajo del título de la lista de productos. */
 export const BAJADA_PRODUCTOS = "Retirás mañana en [Allen](lugar).";
 
 /** Las respuestas usan los datos de `config`, así no quedan viejas cuando cambian. */

@@ -107,7 +107,7 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
     // El frente y las opciones comparten la celda: la tarjeta crece si hay muchas opciones.
     <article
       ref={tarjeta}
-      className="relative grid h-full scroll-mt-40 scroll-mb-24 grid-cols-1 papel shadow-fila lg:scroll-mb-6"
+      className="relative grid h-full scroll-mt-32 scroll-mb-24 grid-cols-1 papel shadow-fila lg:scroll-mb-6"
     >
       <div
         inert={eligiendo}

@@ -176,6 +176,10 @@ describe("enviarMail", () => {
     const error = await enviarMail(mail).catch((e: Error) => e);
     expect(String(error)).toContain("validation_error");
     expect(String(error)).not.toContain("cliente@example.com");
+    expect(error).toMatchObject({
+      code: "validation_error",
+      message: "No se pudo enviar el mail (validation_error)",
+    });
   });
 
   test.each(["RESEND_API_KEY", "MAIL_FROM"])("sin %s → error que la nombra", async (nombre) => {

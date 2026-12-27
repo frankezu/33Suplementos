@@ -1,0 +1,99 @@
+import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
+import { FOCO } from "@/components/layout/foco";
+import { Campo } from "@/components/ui/campo";
+import type { CampoOpcion, OpcionEnForm } from "@/lib/admin/formulario";
+
+export function Casilla({
+  marcada,
+  onCambiar,
+}: {
+  marcada: boolean;
+  onCambiar: (marcada: boolean) => void;
+}) {
+  return (
+    <label className="flex min-h-11 items-center gap-3 self-start">
+      <input
+        type="checkbox"
+        checked={marcada}
+        onChange={(e) => onCambiar(e.target.checked)}
+        className="size-6 accent-accion scheme-dark outline-none focus-visible:ring-3 focus-visible:ring-texto-suave"
+      />
+      Se ve en la tienda
+    </label>
+  );
+}
+
+type OpcionProps = {
+  opcion: OpcionEnForm;
+  numero: number;
+  errores: Partial<Record<CampoOpcion, string>>;
+  /** El campo de la foto de la opción. */
+  foto: React.ReactNode;
+  onCambiar: (cambios: Partial<OpcionEnForm>) => void;
+  /** Solo las que todavía no se guardaron. */
+  onSacar?: () => void;
+};
+
+export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: OpcionProps) {
+  const { clave } = opcion;
+  const nombre = [opcion.sabor.trim(), opcion.tamano.trim()].filter(Boolean).join(" · ");
+  const titulo = `Opción ${numero}${nombre && `: ${nombre}`}`;
+
+  const campo = (
+    nombreCampo: Exclude<CampoOpcion, "imagen">,
+    etiqueta: string,
+    props: { inputMode?: "numeric"; ayuda?: string } = {},
+  ) => (
+    <Campo
+      id={`${clave}-${nombreCampo}`}
+      etiqueta={etiqueta}
+      autoComplete="off"
+      value={opcion[nombreCampo]}
+      onChange={(e) => onCambiar({ [nombreCampo]: e.target.value })}
+      error={errores[nombreCampo]}
+      {...props}
+    />
+  );
+
+  return (
+    <section aria-label={titulo} className="flex flex-col gap-4 bg-estante p-4 shadow-panel">
+      <h2 className="font-titulo text-xl font-bold wrap-break-word">{titulo}</h2>
+      {foto}
+      {campo("sabor", "Sabor")}
+      {campo("tamano", "Tamaño", { ayuda: "Por ejemplo, 1 kg." })}
+      {campo("precio", "Precio", { inputMode: "numeric" })}
+      {campo("precioOferta", "Oferta", { inputMode: "numeric", ayuda: "Puede quedar vacía." })}
+      {campo("gramos", "Contenido neto en gramos", { inputMode: "numeric", ayuda: "1 kg = 1000." })}
+      {opcion.id === null ? (
+        campo("stock", "Stock", { inputMode: "numeric" })
+      ) : (
+        <p className="flex flex-wrap items-center gap-x-3">
+          <span>Stock: {opcion.stockGuardado}</span>
+          {/* En otra pestaña: en esta se perdería lo que está sin guardar. */}
+          <a
+            href="/admin/productos"
+            target="_blank"
+            className={`flex h-11 items-center underline underline-offset-4 ${FOCO}`}
+          >
+            Cambiarlo en la lista<span className="sr-only"> (se abre en otra pestaña)</span>
+          </a>
+        </p>
+      )}
+      <Casilla marcada={opcion.activo} onCambiar={(activo) => onCambiar({ activo })} />
+      {onSacar && (
+        <button
+          type="button"
+          onClick={(evento) => {
+            // Al sacarla, lo de abajo sube hasta el dedo.
+            frenarDobleToque(evento);
+            onSacar();
+          }}
+          className={BOTON_SECUNDARIO}
+        >
+          Sacar esta opción
+        </button>
+      )}
+    </section>
+  );
+}

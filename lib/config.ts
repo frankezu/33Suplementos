@@ -14,7 +14,8 @@ export type ConfigTienda = {
   correoContacto: string;
 };
 
-const filaSchema = z.object({
+/** La fila de `config`. El panel la lee de forma estricta. */
+export const filaSchema = z.object({
   descuento_transferencia: z.int().min(0).max(100),
   alias: z.string(),
   cvu: z.string(),

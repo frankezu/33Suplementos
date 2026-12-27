@@ -35,7 +35,7 @@ export default async function PaginaProductos() {
             <section
               key={ancla}
               id={ancla}
-              className="flex scroll-mt-40 flex-col gap-5 lg:scroll-mt-45 lg:gap-6"
+              className="flex scroll-mt-32 flex-col gap-5 lg:scroll-mt-37 lg:gap-6"
             >
               <TituloSeccion fuerte={nombre} link={linkGuia(ancla) ?? undefined} chico />
               <ListaProductos

@@ -1,5 +1,6 @@
 import "server-only";
 import { filaAVariante } from "@/lib/catalogo/modelo";
+import { porTexto, SIN_ORDEN } from "@/lib/catalogo/orden";
 import type { Variante } from "@/lib/catalogo/variante";
 import { filaAConfig, type ConfigTienda } from "@/lib/config";
 import { getSupabase } from "@/lib/supabase";
@@ -12,19 +13,6 @@ function aVariantes(filas: { id?: unknown }[]): Variante[] {
     if (!variante) console.warn("[catalogo] fila inválida", fila.id);
     return variante ?? [];
   });
-}
-
-// Con `Infinity`, restar dos sin orden daría NaN.
-const SIN_ORDEN = Number.MAX_SAFE_INTEGER;
-
-type Campo = "categoria" | "marca" | "submarca" | "nombre" | "sabor" | "tamano";
-
-function porTexto(a: Variante, b: Variante, campos: Campo[]): number {
-  for (const campo of campos) {
-    const orden = (a[campo] ?? "").localeCompare(b[campo] ?? "", "es", { numeric: true });
-    if (orden !== 0) return orden;
-  }
-  return 0;
 }
 
 function comparar(a: Variante, b: Variante): number {

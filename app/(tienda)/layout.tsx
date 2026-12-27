@@ -39,12 +39,12 @@ export default async function TiendaLayout({ children }: { children: React.React
       >
         Saltar al contenido
       </a>
-      <Encabezado categorias={categorias} descuento={config?.descuentoTransferencia ?? 0} />
+      <Encabezado categorias={categorias} />
       {/* El margen de desplazamiento evita que el encabezado, fijo arriba, tape el título. */}
       <main
         id="contenido"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-6xl flex-1 scroll-mt-36 flex-col px-4 outline-none"
+        className="mx-auto flex w-full max-w-6xl flex-1 scroll-mt-28 flex-col px-4 outline-none"
       >
         {children}
       </main>

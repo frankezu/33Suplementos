@@ -25,6 +25,11 @@ export type Variante = {
   gramosScoop: number | null;
 };
 
+/** La oferta vale solo si es menor que el precio; si no, null. */
+export function ofertaVigente(precio: number, oferta: number | null): number | null {
+  return oferta !== null && oferta < precio ? oferta : null;
+}
+
 type Nombre = Pick<Variante, "marca" | "submarca" | "nombre" | "sabor" | "tamano">;
 
 /** Nombre completo para mostrar, sin los datos vacíos. */

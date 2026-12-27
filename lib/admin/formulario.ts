@@ -1,0 +1,183 @@
+// Sin `server-only`: lo usa el formulario de producto, en el navegador.
+import { escribirNumero } from "@/lib/admin/numeros";
+import type { ProductoAdmin } from "@/lib/admin/productos";
+import type { ConfigTienda } from "@/lib/config";
+import { REVISA_LOS_DATOS } from "@/lib/admin/validaciones";
+import { textoTelefono } from "@/lib/contacto";
+
+export type OpcionEnForm = {
+  /** No cambia mientras la opción está en pantalla, aunque se reordenen o se saque otra. */
+  clave: string;
+  /** Null: todavía no se guardó. */
+  id: number | null;
+  sabor: string;
+  tamano: string;
+  gramos: string;
+  precio: string;
+  precioOferta: string;
+  /** Lo que se escribe en una opción nueva. */
+  stock: string;
+  /** El de una opción guardada: se cambia en la lista. */
+  stockGuardado: number | null;
+  imagen: string | null;
+  activo: boolean;
+};
+
+export const CAMPOS_OPCION = [
+  "sabor",
+  "tamano",
+  "gramos",
+  "precio",
+  "precioOferta",
+  "stock",
+  "imagen",
+] as const;
+
+export type CampoOpcion = (typeof CAMPOS_OPCION)[number];
+
+const CAMPOS_PRODUCTO = [
+  "marca",
+  "submarca",
+  "nombre",
+  "categoriaId",
+  "descripcion",
+  "gramosScoop",
+  "imagen",
+];
+
+/** Un mensaje por campo; las opciones van por su clave: `opciones.o12.precio`. */
+export type Errores = Record<string, string>;
+
+/** Los errores sin el del campo que se está corrigiendo. */
+export function sinError(errores: Errores, campo: string): Errores {
+  return Object.fromEntries(Object.entries(errores).filter(([ruta]) => ruta !== campo));
+}
+
+/** El aviso general. "Revisá los datos marcados" sobra cuando ya no queda nada marcado. */
+export function avisoVisible(error: string | null, errores: Errores): string | null {
+  return error === REVISA_LOS_DATOS && Object.keys(errores).length === 0 ? null : error;
+}
+
+/** Copia el tamaño, los gramos y el precio de la anterior. */
+export const opcionNueva = (clave: string, anterior?: OpcionEnForm): OpcionEnForm => ({
+  clave,
+  id: null,
+  sabor: "",
+  tamano: anterior?.tamano ?? "",
+  gramos: anterior?.gramos ?? "",
+  precio: anterior?.precio ?? "",
+  precioOferta: "",
+  stock: "",
+  stockGuardado: null,
+  imagen: null,
+  activo: true,
+});
+
+/** El número de la próxima opción nueva (`n4`), más alto que el de todas las que ya hay. */
+export function siguienteNueva(opciones: OpcionEnForm[]): number {
+  const numeros = opciones.map(({ clave }) => Number(clave.match(/^n(\d+)$/)?.[1] ?? 0));
+  return Math.max(0, ...numeros) + 1;
+}
+
+/** Lo que muestra el formulario: los números van como texto. Null: producto nuevo. */
+export function aValores(producto: ProductoAdmin | null) {
+  const numero = (valor: number | null) => (valor === null ? "" : escribirNumero(valor));
+  return {
+    id: producto?.id ?? null,
+    marca: producto?.marca ?? "",
+    submarca: producto?.submarca ?? "",
+    nombre: producto?.nombre ?? "",
+    categoriaId: producto ? String(producto.categoriaId) : "",
+    descripcion: producto?.descripcion ?? "",
+    imagen: producto?.imagen ?? null,
+    gramosScoop: producto?.gramosScoop?.toString().replace(".", ",") ?? "",
+    activo: producto?.activo ?? true,
+    opciones: producto
+      ? producto.opciones.map((opcion): OpcionEnForm => ({
+          clave: `o${opcion.id}`,
+          id: opcion.id,
+          sabor: opcion.sabor ?? "",
+          tamano: opcion.tamano ?? "",
+          gramos: numero(opcion.gramos),
+          precio: numero(opcion.precio),
+          precioOferta: numero(opcion.precioOferta),
+          stock: "",
+          stockGuardado: opcion.stock,
+          imagen: opcion.imagen,
+          activo: opcion.activo,
+        }))
+      : [opcionNueva("n0")],
+  };
+}
+
+export type Valores = ReturnType<typeof aValores>;
+
+/** `opciones.0.precio` → `opciones.o12.precio`: el lugar puede cambiar, la clave no. */
+export function porClave(campos: Errores, opciones: OpcionEnForm[]): Errores {
+  return Object.fromEntries(
+    Object.entries(campos).map(([ruta, mensaje]) => [
+      ruta.replace(/^opciones\.(\d+)/, (todo, i) => {
+        const opcion = opciones[Number(i)];
+        return opcion ? `opciones.${opcion.clave}` : todo;
+      }),
+      mensaje,
+    ]),
+  );
+}
+
+/** Los errores que no tienen un campo en la pantalla: van arriba del botón. */
+export function sinCampo(errores: Errores, opciones: OpcionEnForm[]): string[] {
+  const conCampo = new Set(CAMPOS_PRODUCTO);
+  for (const { clave, id } of opciones) {
+    for (const campo of CAMPOS_OPCION) {
+      if (campo !== "stock" || id === null) conCampo.add(`opciones.${clave}.${campo}`);
+    }
+  }
+  return Object.entries(errores).flatMap(([ruta, mensaje]) => {
+    if (conCampo.has(ruta)) return [];
+    const i = opciones.findIndex(({ clave }) => ruta.startsWith(`opciones.${clave}.`));
+    return [i < 0 ? mensaje : `Opción ${i + 1}: ${mensaje}`];
+  });
+}
+
+/**
+ * Los errores de las fotos que no se subieron, con la clave que tiene cada opción después de
+ * guardar. Las nuevas recién ahí tienen id: se encuentran por sabor y tamaño, que no se repiten.
+ */
+export function fallosTrasGuardar(
+  fallos: Errores,
+  antes: OpcionEnForm[],
+  despues: OpcionEnForm[],
+): Errores {
+  return Object.fromEntries(
+    Object.entries(fallos).flatMap(([ruta, mensaje]) => {
+      if (ruta === "imagen") return [[ruta, mensaje]];
+      const opcion = antes.find(({ clave }) => ruta === `opciones.${clave}.imagen`);
+      const guardada =
+        opcion &&
+        despues.find((o) =>
+          opcion.id === null
+            ? o.sabor === opcion.sabor.trim() && o.tamano === opcion.tamano.trim()
+            : o.id === opcion.id,
+        );
+      // Sin opción: se sacó mientras subía su foto.
+      return guardada ? [[`opciones.${guardada.clave}.imagen`, mensaje]] : [];
+    }),
+  );
+}
+
+/** Para sumar al aviso de guardado: el error de cada foto está arriba, lejos del botón. */
+export function avisoDeFotos(fallos: Errores): string | null {
+  const cuantas = Object.keys(fallos).length;
+  if (cuantas === 0) return null;
+  return cuantas === 1 ? "La foto no se cambió." : `${cuantas} fotos no se cambiaron.`;
+}
+
+/** Lo que muestra el formulario de la tienda. El WhatsApp, escrito como lo muestra la tienda. */
+export function valoresDeTienda(tienda: ConfigTienda) {
+  return {
+    ...tienda,
+    descuentoTransferencia: String(tienda.descuentoTransferencia),
+    whatsappTienda: textoTelefono(tienda.whatsappTienda),
+  };
+}

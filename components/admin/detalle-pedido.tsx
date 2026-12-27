@@ -1,0 +1,165 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Aviso } from "@/components/admin/aviso";
+import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { EntrarEnOtraPestana } from "@/components/admin/guardado";
+import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/pasos-pedido";
+import { FOCO } from "@/components/layout/foco";
+import { CLASES_CAMPO_SUELTO } from "@/components/ui/campo";
+import { Label } from "@/components/ui/label";
+import type { Resultado } from "@/lib/admin/accion";
+import {
+  avisoDeCambio,
+  avisoFaltantes,
+  faltantes,
+  PASOS_PEDIDO,
+  type PedidoAdmin,
+} from "@/lib/admin/estados";
+import { SIN_SESION } from "@/lib/admin/sin-sesion";
+import { completarNumero, textoTelefono } from "@/lib/contacto";
+import { formatearPesos } from "@/lib/formato";
+import { cn } from "@/lib/utils";
+import { linkWhatsApp, textoAlCliente } from "@/lib/whatsapp";
+
+type DetallePedidoProps = {
+  pedido: PedidoAdmin;
+  cambiar: CambiarEstado;
+  guardarNotas: (entrada: { id: number; notas: string }) => Promise<Resultado>;
+};
+
+const TARJETA = "flex flex-col gap-3 bg-estante p-4 shadow-panel";
+
+function Dato({ nombre, children }: { nombre: string; children: React.ReactNode }) {
+  return (
+    <div className="flex justify-between gap-3">
+      <dt className="text-texto-suave">{nombre}</dt>
+      <dd className="min-w-0 text-right wrap-break-word">{children}</dd>
+    </div>
+  );
+}
+
+export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoProps) {
+  const { id, estado } = pedido;
+  const { guardando, error, guardar } = useGuardar();
+  // El error y el resultado se muestran al lado del botón que se tocó.
+  const [tocado, setTocado] = useState<"estado" | "notas">("estado");
+  const [cambio, setCambio] = useState<string | null>(null);
+  const resultado = useRef<HTMLDivElement>(null);
+  // Vive acá: cambiar el estado vuelve a traer el pedido y lo escrito sin guardar tiene que seguir.
+  const [notas, setNotas] = useState(pedido.notas);
+  const [recibidas, setRecibidas] = useState(pedido.notas);
+  const [guardadas, setGuardadas] = useState<string | null>(null);
+
+  // Llegaron otras notas (se cambiaron en otro teléfono): se toman si acá nadie tocó las de antes.
+  // Si no, "Guardar notas" pisaría las ajenas sin avisar. La base las guarda sin espacios de más.
+  if (pedido.notas !== recibidas) {
+    setRecibidas(pedido.notas);
+    if (notas.trim() === recibidas.trim()) setNotas(pedido.notas);
+  }
+
+  // El botón que se tocó ya no está: el foco va al resultado y no queda en la nada.
+  useEffect(() => {
+    if (cambio) resultado.current?.focus();
+  }, [cambio]);
+
+  const numero = completarNumero(pedido.whatsapp);
+  const whatsapp = linkWhatsApp(numero, textoAlCliente(pedido.nombre, id));
+
+  function guardarLasNotas(evento: React.FormEvent) {
+    evento.preventDefault();
+    setTocado("notas");
+    setGuardadas(null);
+    guardar(
+      () => guardarNotas({ id, notas }),
+      () => setGuardadas(notas),
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Aviso tipo="info">{avisoFaltantes(faltantes(pedido))}</Aviso>
+
+      <div className="flex flex-col gap-3">
+        <PasosPedido
+          pedidoId={id}
+          pasos={PASOS_PEDIDO[estado]}
+          guardando={guardando}
+          onPaso={(hasta) => {
+            setTocado("estado");
+            setCambio(null);
+            guardar(
+              () => cambiar({ id, desde: estado, hasta }),
+              () => setCambio(avisoDeCambio(id, hasta)),
+            );
+          }}
+        />
+        {/* Sin resultado no ocupa lugar, pero el aviso sigue en la página. */}
+        <div ref={resultado} tabIndex={-1} className={cambio ? FOCO : "contents"}>
+          <Aviso tipo="info">{cambio}</Aviso>
+        </div>
+        <Aviso>{tocado === "estado" && error}</Aviso>
+        {tocado === "estado" && error === SIN_SESION && <EntrarEnOtraPestana />}
+      </div>
+
+      <section aria-label="Cliente" className={TARJETA}>
+        <p className="text-lg font-bold wrap-break-word">{pedido.nombre}</p>
+        <dl className="flex flex-col gap-1">
+          <Dato nombre="DNI">{pedido.dni}</Dato>
+          <Dato nombre="WhatsApp">{textoTelefono(numero)}</Dato>
+        </dl>
+        {whatsapp && (
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={BOTON_SECUNDARIO}>
+            WhatsApp
+          </a>
+        )}
+      </section>
+
+      <section aria-label="Compra" className={TARJETA}>
+        <ul className="flex flex-col gap-2">
+          {pedido.items.map((item) => (
+            <li key={item.varianteId} className="flex justify-between gap-3">
+              <span className="min-w-0">
+                {item.cantidad} × {item.titulo}
+              </span>
+              <span>{formatearPesos(item.subtotal)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="mt-2 flex flex-col gap-1">
+          <Dato nombre="Subtotal">{formatearPesos(pedido.subtotal)}</Dato>
+          <Dato nombre="Descuento">
+            {pedido.descuento > 0 && "−"}
+            {formatearPesos(pedido.descuento)}
+          </Dato>
+          <div className="flex justify-between gap-3 text-lg font-bold">
+            <dt>Total</dt>
+            <dd>{formatearPesos(pedido.total)}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <form method="post" onSubmit={guardarLasNotas} className={TARJETA}>
+        <Label htmlFor="notas">Notas</Label>
+        <textarea
+          id="notas"
+          rows={4}
+          maxLength={1000}
+          value={notas}
+          onChange={(e) => {
+            setNotas(e.target.value);
+            setGuardadas(null);
+          }}
+          className={cn(CLASES_CAMPO_SUELTO, "h-auto py-3")}
+        />
+        <Aviso tipo="info">{/* Si se siguió escribiendo mientras se guardaba, lo último no se guardó. */}
+          {guardadas === notas && "Notas guardadas."}</Aviso>
+        <Aviso>{tocado === "notas" && error}</Aviso>
+        {tocado === "notas" && error === SIN_SESION && <EntrarEnOtraPestana />}
+        <button type="submit" disabled={guardando} className={BOTON_SECUNDARIO}>
+          Guardar notas
+        </button>
+      </form>
+    </div>
+  );
+}

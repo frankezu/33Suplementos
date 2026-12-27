@@ -10,8 +10,10 @@ describe("erroresCliente", () => {
     expect(errores.dni).toContain("7 u 8 números");
   });
 
-  test("el ejemplo de WhatsApp usa el formato argentino", () => {
-    expect(erroresCliente(["cliente.whatsapp"]).whatsapp).toContain("+54 9 11 1234-5678");
+  test("el mensaje de WhatsApp dice cómo escribirlo", () => {
+    const { whatsapp } = erroresCliente(["cliente.whatsapp"]);
+    expect(whatsapp).toContain("sin 0 ni 15");
+    expect(whatsapp).toContain("11 1234-5678");
   });
 
   test("ignora los errores del carrito y los campos desconocidos", () => {

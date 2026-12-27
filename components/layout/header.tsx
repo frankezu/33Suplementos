@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { textoCantidad } from "@/lib/carrito";
 import { cn } from "@/lib/utils";
+import { FOCO } from "./foco";
 import { LinkInicio } from "./link-inicio";
 
 export type LinkCategoria = { nombre: string; ancla: string };
@@ -12,8 +13,6 @@ export type LinkCategoria = { nombre: string; ancla: string };
 type HeaderProps = {
   cantidadCarrito: number;
   categorias: LinkCategoria[];
-  /** Porcentaje por transferencia. Con 0, la franja no aparece. */
-  descuento: number;
   /** En la lista completa: las categorías son partes de la misma página. */
   enProductos: boolean;
   /** Ancla de la categoría que se está mirando en la lista. */
@@ -21,8 +20,6 @@ type HeaderProps = {
   /** En el carrito y en gracias: solo el nombre y el carrito, para no distraer. */
   simple: boolean;
 };
-
-const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-texto-suave";
 
 const LINKS = [
   { texto: "Guía de suplementos", href: "/guia/creatina" },
@@ -48,13 +45,12 @@ function LinkCarrito({ cantidad }: { cantidad: number }) {
 }
 
 /**
- * Descuento, nombre con carrito y categorías, todo fijo: si algo se fuera al bajar, el resto
+ * Nombre con carrito y categorías, todo fijo: si algo se fuera al bajar, el resto
  * pegaría un salto. Con el teléfono acostado taparía mucho y quedan solo las categorías.
  * En el celular, los links de ayuda van en un menú: no entran al lado del nombre.
  */
 export function Header(p: HeaderProps) {
-  const { cantidadCarrito, descuento, simple } = p;
-  const conFranja = descuento > 0 && !simple;
+  const { cantidadCarrito, simple } = p;
   const [abierto, setAbierto] = useState(false);
   const botonMenu = useRef<HTMLButtonElement>(null);
 
@@ -71,21 +67,9 @@ export function Header(p: HeaderProps) {
       }}
       className={cn(
         "bg-panel",
-        !simple && "sticky top-0 z-30",
-        !simple &&
-          (conFranja
-            ? "[@media(max-height:30rem)]:-top-22"
-            : "[@media(max-height:30rem)]:-top-14"),
+        !simple && "sticky top-0 z-30 [@media(max-height:30rem)]:-top-14",
       )}
     >
-      {conFranja && (
-        <p className="flex min-h-8 items-center justify-center bg-fondo px-4 text-center text-[0.8125rem] text-texto-suave sm:text-sm">
-          <span>
-            <strong className="text-texto">{descuento} % de descuento</strong> pagando por
-            transferencia
-          </span>
-        </p>
-      )}
       <div className="mx-auto flex h-14 max-w-6xl items-center px-4 lg:h-17">
         <LinkInicio
           className={`mr-auto flex h-11 items-center ${FOCO}`}

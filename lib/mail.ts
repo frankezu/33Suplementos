@@ -28,7 +28,7 @@ const ENTIDADES: Record<string, string> = {
   "'": "&#39;",
 };
 
-function escapar(texto: string): string {
+export function escapar(texto: string): string {
   return texto.replace(/[&<>"']/g, (caracter) => ENTIDADES[caracter]);
 }
 
@@ -68,7 +68,7 @@ export function mailAviso(d: DatosMail): Mail {
       ]),
       detalle(d),
       `<p>Variantes de este pedido: ${variantes}</p>`,
-      "<p>Falta verificar la transferencia y bajar el stock a mano.</p>",
+      "<p>Falta verificar la transferencia.</p>",
     ].join("\n"),
   };
 }
@@ -111,5 +111,8 @@ export async function enviarMail(p: { para: string; asunto: string; html: string
     html: p.html,
   });
   // Solo el tipo de error: el mensaje de Resend puede traer la dirección del cliente.
-  if (error) throw new Error(`No se pudo enviar el mail (${error.name})`);
+  if (error) {
+    const mensaje = `No se pudo enviar el mail (${error.name})`;
+    throw Object.assign(new Error(mensaje), { code: error.name });
+  }
 }

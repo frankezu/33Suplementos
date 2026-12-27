@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Variante } from "./variante";
+import { ofertaVigente, type Variante } from "./variante";
 
 // El editor de Supabase puede guardar "" en lugar de NULL: los dos son "sin dato".
 const textoOpcional = z
@@ -8,7 +8,7 @@ const textoOpcional = z
   .transform((texto) => texto?.trim() || null);
 
 // Mismo origen que `images.remotePatterns` en next.config.ts: con otro, next/image tira error.
-const FOTO_DE_SUPABASE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//;
+export const FOTO_DE_SUPABASE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//;
 
 /** Una foto de otro sitio cuenta como "sin foto". */
 const foto = textoOpcional.transform((url) => (url && FOTO_DE_SUPABASE.test(url) ? url : null));
@@ -50,8 +50,7 @@ export function filaAVariante(fila: unknown): Variante | null {
   if (!resultado.success) return null;
 
   const { productos: producto, ...variante } = resultado.data;
-  const oferta = variante.precio_oferta;
-  const precioOferta = oferta !== null && oferta < variante.precio ? oferta : null;
+  const precioOferta = ofertaVigente(variante.precio, variante.precio_oferta);
 
   return {
     id: variante.id,

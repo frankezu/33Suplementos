@@ -26,9 +26,7 @@ function medirActiva(categorias: LinkCategoria[]): string | null {
   );
 }
 
-type EncabezadoProps = { categorias: LinkCategoria[]; descuento: number };
-
-export function Encabezado({ categorias, descuento }: EncabezadoProps) {
+export function Encabezado({ categorias }: { categorias: LinkCategoria[] }) {
   const { items } = useCarrito();
   const ruta = usePathname();
   const activa = useSyncExternalStore(
@@ -40,7 +38,6 @@ export function Encabezado({ categorias, descuento }: EncabezadoProps) {
     <Header
       cantidadCarrito={cantidadTotal(items)}
       categorias={categorias}
-      descuento={descuento}
       enProductos={ruta === "/productos"}
       activa={activa}
       simple={ruta === "/carrito" || ruta === "/gracias"}

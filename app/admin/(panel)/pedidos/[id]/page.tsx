@@ -1,0 +1,46 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cambiarEstadoPedido, guardarNotasPedido } from "@/app/admin/(panel)/pedidos/acciones";
+import { DetallePedido } from "@/components/admin/detalle-pedido";
+import { FOCO } from "@/components/layout/foco";
+import { leerNumero } from "@/lib/admin/estados";
+import { leerPedido } from "@/lib/admin/pedidos";
+import { exigirAdmin } from "@/lib/admin/sesion";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const id = leerNumero((await params).id);
+  return { title: id ? `Pedido #${id}` : "Pedido" };
+}
+
+export default async function Pedido({ params }: Props) {
+  await exigirAdmin();
+  const id = leerNumero((await params).id);
+  const pedido = id ? await leerPedido(id) : null;
+  if (!pedido) notFound();
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Link
+        href="/admin"
+        className={`flex h-11 items-center self-start text-texto-suave hover:text-texto ${FOCO}`}
+      >
+        ← Pedidos
+      </Link>
+      <div className="flex flex-col gap-1">
+        <h1 className="font-titulo text-3xl font-bold tracking-tight">Pedido #{pedido.id}</h1>
+        <p className="text-texto-suave">
+          {pedido.fecha} · {pedido.estado}
+        </p>
+      </div>
+      <DetallePedido
+        key={pedido.id}
+        pedido={pedido}
+        cambiar={cambiarEstadoPedido}
+        guardarNotas={guardarNotasPedido}
+      />
+    </div>
+  );
+}

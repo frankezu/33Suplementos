@@ -6,7 +6,8 @@ export type ErroresCliente = Partial<Record<keyof Cliente, string>>;
 const MENSAJES: Record<keyof Cliente, string> = {
   nombre: "Escribí tu nombre y apellido (entre 2 y 80 letras).",
   mail: "Escribí un mail válido. Ejemplo: nombre@ejemplo.com",
-  whatsapp: "Escribí el número con código de área, de 8 a 15 números. Ejemplo: +54 9 11 1234-5678",
+  whatsapp:
+    "Escribí el número con código de área, sin 0 ni 15. Ejemplo: 11 1234-5678. Si es de otro país, empezá con +.",
   dni: "El DNI tiene que tener 7 u 8 números. Ejemplo: 12.345.678",
 };
 
