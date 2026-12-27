@@ -4,9 +4,9 @@ import { formatearPesos } from "@/lib/formato";
 export type DatosComprobante = Omit<PedidoConfirmado, "whatsappTienda">;
 
 // Un PDF no puede usar los colores de `globals.css`: son los mismos de la paleta, en RGB de 0 a 1.
-const NOCHE = "0.039 0.059 0.122";
-const LAVANDA = "0.647 0.706 0.988";
-const HIELO = "0.973 0.98 0.988";
+const TINTA = "0.059 0.043 0.118";
+const LAVANDA = "0.812 0.788 0.961";
+const HIELO = "0.973 0.969 0.996";
 const GRIS = "0.35 0.38 0.47";
 
 // Medidas en puntos (72 por pulgada), desde abajo a la izquierda de una hoja A4.
@@ -71,13 +71,13 @@ function crearHoja() {
   let y = 0;
 
   function escribir(texto: string, x: number, altura: number, estilo: Estilo) {
-    const { tamano = 11, negrita = false, color = NOCHE } = estilo;
+    const { tamano = 11, negrita = false, color = TINTA } = estilo;
     paginas[paginas.length - 1] +=
       `BT /${negrita ? "F2" : "F1"} ${tamano} Tf ${color} rg ${x.toFixed(2)} ${altura} Td (${escapar(texto)}) Tj ET\n`;
   }
 
   function nuevaPagina() {
-    paginas.push(`${NOCHE} rg 0 ${ALTO - FRANJA} ${ANCHO} ${FRANJA} re f\n`);
+    paginas.push(`${TINTA} rg 0 ${ALTO - FRANJA} ${ANCHO} ${FRANJA} re f\n`);
     const base = ALTO - FRANJA / 2 - 8;
     escribir("33", MARGEN, base, { tamano: 24, negrita: true, color: HIELO });
     escribir("Suplementos", MARGEN + anchoNumero("33 ", 24), base, { tamano: 24, color: LAVANDA });
