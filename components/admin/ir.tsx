@@ -26,6 +26,12 @@ export function useIr(actual: string) {
   return { destino, yendo, ir };
 }
 
+/**
+ * Se tocó, en el encabezado, la pestaña en la que ya se está. Si la dirección no cambia, es la única
+ * forma de que lo que está abierto en la página se entere y se cierre.
+ */
+export const PESTANA_REPETIDA = "panel:pestana-repetida";
+
 /** Mientras está en la página, el contenido del panel se ve más tenue (ver el marco del panel). */
 export function MarcaDeEspera() {
   return <span data-espera hidden />;

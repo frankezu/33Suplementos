@@ -1,18 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState } from "react";
-import { Aviso, type TipoAviso } from "@/components/admin/aviso";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Aviso } from "@/components/admin/aviso";
 import { LINK_EN_AVISO } from "@/components/admin/clases";
 import { Espera } from "@/components/admin/ir";
 import type { CambiarEstado } from "@/components/admin/pasos-pedido";
 import { TarjetaPedido } from "@/components/admin/tarjeta-pedido";
-import { avisoDeCambio, avisoFaltantes, type PedidoDeLista } from "@/lib/admin/estados";
+import {
+  avisoDeCambio,
+  direccionDePedido,
+  type AvisoDeCambio,
+  type PedidoDeLista,
+} from "@/lib/admin/estados";
 
 type ListaPedidosProps = {
   pedidos: PedidoDeLista[];
   /** Qué decir si no hay ninguno. */
-  vacio: string;
+  vacio?: string;
+  /** Muestra en qué estado está cada uno. */
+  conEstado?: boolean;
   cambiar: CambiarEstado;
 };
 
@@ -22,16 +29,26 @@ const LISTA_QUIETA_MS = 700;
  * Al cambiar de estado, la tarjeta se va de la pestaña: el resultado se guarda acá, a la vista
  * aunque se haya bajado en la lista.
  */
-export function ListaPedidos({ pedidos, vacio, cambiar }: ListaPedidosProps) {
-  const [ultimo, setUltimo] = useState<{ id: number; texto: string; tipo: TipoAviso } | null>(null);
+export function ListaPedidos({ pedidos, vacio, conEstado, cambiar }: ListaPedidosProps) {
+  const [ultimo, setUltimo] = useState<(AvisoDeCambio & { link: string }) | null>(null);
 
-  // Un pedido que entra corre las tarjetas justo cuando se vuelve a la lista: el toque que iba a
-  // uno caería sobre otro. Por un momento no se atiende ninguno.
-  const ids = pedidos.map((pedido) => pedido.id).join();
-  const vista = useRef({ ids, corrida: 0 });
+  // El botón que se tocó ya no está: el foco va al aviso, salvo que ya se haya llevado a otro lado.
+  const aviso = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ultimo && document.activeElement === document.body) {
+      aviso.current?.focus({ preventScroll: true });
+    }
+  }, [ultimo]);
+
+  // Un pedido que entra o el aviso que aparece corren las tarjetas, y uno que cambió de estado tiene
+  // otro botón en el mismo lugar: el toque caería donde no iba. Por un momento no se atiende ninguno.
+  const enLista = pedidos.map(({ id, estado }) => `${id} ${estado}`).join();
+  const vista = useRef({ enLista, ultimo, corrida: 0 });
   useLayoutEffect(() => {
-    if (vista.current.ids !== ids) vista.current = { ids, corrida: Date.now() };
-  }, [ids]);
+    if (vista.current.enLista !== enLista || vista.current.ultimo !== ultimo) {
+      vista.current = { enLista, ultimo, corrida: Date.now() };
+    }
+  }, [enLista, ultimo]);
 
   // Al irse una tarjeta o aparecer el aviso, las que quedan se deslizan hasta su lugar nuevo.
   const lista = useRef<HTMLDivElement>(null);
@@ -51,7 +68,7 @@ export function ListaPedidos({ pedidos, vacio, cambiar }: ListaPedidosProps) {
         easing: "ease-out",
       });
     }
-  }, [ids, ultimo]);
+  }, [enLista, ultimo]);
 
   function frenarSiSeCorrio(evento: React.MouseEvent) {
     if (Date.now() - vista.current.corrida >= LISTA_QUIETA_MS) return;
@@ -62,12 +79,20 @@ export function ListaPedidos({ pedidos, vacio, cambiar }: ListaPedidosProps) {
   return (
     <div ref={lista} onClickCapture={frenarSiSeCorrio} className="flex flex-col gap-4">
       {/* Está siempre en la página, para que el lector de pantalla anuncie el cambio. */}
-      <div className={ultimo ? "sticky top-25 z-20 border border-tarjeta" : "sr-only"}>
+      <div
+        ref={aviso}
+        tabIndex={-1}
+        className={
+          ultimo
+            ? "sticky top-25 z-20 border border-tarjeta outline-none focus-visible:ring-3 focus-visible:ring-texto-suave"
+            : "sr-only"
+        }
+      >
         <Aviso tipo={ultimo?.tipo ?? "bien"}>
           {ultimo && (
             <>
               {ultimo.texto}
-              <Link href={`/admin/pedidos/${ultimo.id}`} className={LINK_EN_AVISO}>
+              <Link href={ultimo.link} className={LINK_EN_AVISO}>
                 Ver pedido
                 <Espera />
               </Link>
@@ -80,14 +105,12 @@ export function ListaPedidos({ pedidos, vacio, cambiar }: ListaPedidosProps) {
         <div key={pedido.id} data-pedido={pedido.id}>
           <TarjetaPedido
             pedido={pedido}
+            conEstado={conEstado}
             cambiar={cambiar}
-            onCambio={(hasta, { faltantes, mail }) =>
+            onCambio={(hasta, cambio) =>
               setUltimo({
-                id: pedido.id,
-                tipo: mail === "falló" || faltantes.length > 0 ? "ojo" : "bien",
-                texto: [avisoDeCambio(pedido.id, hasta, mail), avisoFaltantes(faltantes)]
-                  .filter(Boolean)
-                  .join(" "),
+                ...avisoDeCambio(pedido.id, hasta, cambio),
+                link: direccionDePedido(pedido.id, pedido.estado),
               })
             }
           />

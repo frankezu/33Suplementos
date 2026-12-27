@@ -2,8 +2,11 @@ import { describe, expect, test } from "vitest";
 import {
   avisoDeCambio,
   avisoFaltantes,
+  direccionDeEstado,
+  direccionDePedido,
   ESTADOS,
   faltantes,
+  leerEstado,
   leerNumero,
   PASOS_PEDIDO,
   type PedidoAdmin,
@@ -12,6 +15,8 @@ import {
 const item = (titulo: string, cantidad: number, descontado: number) => ({
   varianteId: 1,
   titulo,
+  producto: titulo,
+  detalle: "Star Nutrition · 1 kg",
   cantidad,
   subtotal: 1000,
   descontado,
@@ -78,12 +83,50 @@ describe("avisoFaltantes", () => {
   });
 });
 
-test.each([
-  [null, "Pedido #12: pagado."],
-  ["enviado", "Pedido #12: pagado. Le avisamos al cliente por mail."],
-  ["falló", "Pedido #12: pagado. No se pudo enviar el mail: avisale al cliente por WhatsApp."],
-] as const)("avisoDeCambio con mail %s", (mail, texto) => {
-  expect(avisoDeCambio(12, "pagado", mail)).toBe(texto);
+describe("avisoDeCambio", () => {
+  test.each([
+    [null, "bien", "Pedido #12: pagado."],
+    ["enviado", "bien", "Pedido #12: pagado. Le avisamos al cliente por mail."],
+    [
+      "falló",
+      "ojo",
+      "Pedido #12: pagado. No se pudo enviar el mail: avisale al cliente por WhatsApp.",
+    ],
+  ] as const)("con mail %s", (mail, tipo, texto) => {
+    expect(avisoDeCambio(12, "pagado", { faltantes: [], mail })).toEqual({ tipo, texto });
+  });
+
+  test("si no alcanzaba el stock, también lo dice", () => {
+    const cambio = { faltantes: [{ titulo: "Whey", faltan: 1 }], mail: null };
+    expect(avisoDeCambio(12, "retirado", cambio)).toEqual({
+      tipo: "ojo",
+      texto:
+        "Pedido #12: retirado. No alcanzaba el stock: faltó 1 de Whey. Revisá cuántos quedan.",
+    });
+  });
+});
+
+describe("volver a la pestaña de donde se vino", () => {
+  test.each(ESTADOS)("«%s» va y vuelve en la dirección", (estado) => {
+    const { searchParams } = new URL(direccionDeEstado(estado), "https://example.com");
+    expect(leerEstado(searchParams.get("estado") ?? "pendiente de pago")).toBe(estado);
+    const pedido = new URL(direccionDePedido(12, estado), "https://example.com");
+    expect(pedido.pathname).toBe("/admin/pedidos/12");
+    expect(leerEstado(pedido.searchParams.get("desde"))).toBe(estado);
+  });
+
+  test("la dirección de una pestaña y de sus anteriores", () => {
+    expect(direccionDeEstado("pendiente de pago")).toBe("/admin");
+    expect(direccionDeEstado("pendiente de pago", 12)).toBe("/admin?antes=12");
+    expect(direccionDeEstado("pagado", 12)).toBe("/admin?estado=pagado&antes=12");
+  });
+
+  test.each(["", "regalado", "Pagado", null, undefined, ["pagado"]])(
+    "leerEstado ignora %j",
+    (texto) => {
+      expect(leerEstado(texto)).toBeUndefined();
+    },
+  );
 });
 
 describe("leerNumero", () => {

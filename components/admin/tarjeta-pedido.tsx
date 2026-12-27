@@ -1,13 +1,18 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { Aviso } from "@/components/admin/aviso";
 import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
-import { BOTON_SECUNDARIO, TARJETA } from "@/components/admin/clases";
+import { TARJETA } from "@/components/admin/clases";
+import { EtiquetaEstado } from "@/components/admin/estado";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { Espera } from "@/components/admin/ir";
+import { ItemPedido } from "@/components/admin/item-pedido";
 import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/pasos-pedido";
+import { FOCO } from "@/components/layout/foco";
 import {
+  direccionDePedido,
   PASOS_PEDIDO,
   type Cambio,
   type EstadoPedido,
@@ -21,56 +26,71 @@ import { linkWhatsApp, textoAlCliente } from "@/lib/whatsapp";
 
 type TarjetaPedidoProps = {
   pedido: PedidoDeLista;
+  /** Para una lista con pedidos de varios estados. */
+  conEstado?: boolean;
   cambiar: CambiarEstado;
   onCambio: (hasta: EstadoPedido, cambio: Cambio) => void;
 };
 
 /** Un pedido en la lista: lo justo para cobrarlo o entregarlo sin abrirlo. */
-export function TarjetaPedido({ pedido, cambiar, onCambio }: TarjetaPedidoProps) {
+export function TarjetaPedido({ pedido, conEstado, cambiar, onCambio }: TarjetaPedidoProps) {
   const { id, estado } = pedido;
   const { guardando, error, guardar } = useGuardar();
   const whatsapp = linkWhatsApp(
     completarNumero(pedido.whatsapp),
     textoAlCliente(pedido.nombre, id),
   );
+  const pasos = PASOS_PEDIDO[estado].filter((paso) => paso.tipo === "principal");
 
   return (
-    <article className={TARJETA}>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-sm text-texto-suave">
-          Pedido #{id} · {pedido.fecha}
+    <article className={cn(TARJETA, "group")}>
+      <div className="flex flex-col">
+        <h2 className="text-lg font-bold">
+          <Link
+            href={direccionDePedido(id, estado)}
+            className={cn(FOCO, "-mt-2 flex min-h-11 items-center gap-3 hover:text-accion")}
+          >
+            <span className="min-w-0 flex-1 wrap-break-word">{pedido.nombre}</span>
+            <span>{formatearPesos(pedido.total)}</span>
+            <ChevronRight aria-hidden className="-mx-1.5 size-5 shrink-0 text-texto-suave" />
+            <Espera />
+          </Link>
         </h2>
-        <p className="flex items-baseline justify-between gap-3 text-lg font-bold">
-          <span className="min-w-0 wrap-break-word">{pedido.nombre}</span>
-          <span>{formatearPesos(pedido.total)}</span>
+        <p className="text-sm text-texto-suave">
+          Pedido #{id} · {pedido.fecha}
         </p>
+        {conEstado && (
+          <p className="mt-1 text-sm">
+            <EtiquetaEstado estado={estado} />
+          </p>
+        )}
       </div>
-      <ul className="flex flex-col gap-1">
+      <ul className="flex flex-col gap-2">
         {pedido.items.map((item) => (
           <li key={item.varianteId}>
-            {item.cantidad} × {item.titulo}
+            <ItemPedido item={item} />
           </li>
         ))}
       </ul>
-      <PasosPedido
-        pasos={PASOS_PEDIDO[estado].filter((paso) => paso.tipo === "principal")}
-        guardando={guardando}
-        onPaso={(hasta) =>
-          guardar(
-            () => cambiar({ id, desde: estado, hasta }),
-            (cambio) => onCambio(hasta, cambio),
-          )
-        }
-      />
+      <div className="flex items-center justify-between gap-2">
+        {/* Al confirmar, "No" ocupa su lugar. */}
+        <div className="group-has-data-confirmando:hidden">
+          {whatsapp && <BotonWhatsApp href={whatsapp} acompanado={pasos.length > 0} />}
+        </div>
+        <PasosPedido
+          pasos={pasos}
+          guardando={guardando}
+          aLaDerecha
+          onPaso={(hasta) =>
+            guardar(
+              () => cambiar({ id, desde: estado, hasta }),
+              (cambio) => onCambio(hasta, cambio),
+            )
+          }
+        />
+      </div>
       <Aviso>{error}</Aviso>
       {error === SIN_SESION && <EntrarEnOtraPestana />}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {whatsapp && <BotonWhatsApp href={whatsapp} />}
-        <Link href={`/admin/pedidos/${id}`} className={cn(BOTON_SECUNDARIO, "ml-auto w-auto")}>
-          Ver pedido
-          <Espera />
-        </Link>
-      </div>
     </article>
   );
 }

@@ -3,7 +3,7 @@
 import { Undo2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { BotonConfirmar } from "@/components/admin/boton-confirmar";
-import { BOTON_CANCELAR, BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { ANCHO_TEXTO, BOTON_CANCELAR, BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { ASPECTO_ESTADO } from "@/components/admin/estado";
 import { llamar } from "@/components/admin/llamar";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
@@ -42,18 +42,16 @@ type PasosPedidoProps = {
   pasos: Paso[];
   guardando: boolean;
   onPaso: (hasta: EstadoPedido) => void;
+  /** Los botones van contra el borde derecho. */
+  aLaDerecha?: boolean;
 };
 
-/**
- * Lleno, con el color del estado al que lleva. En la computadora, el que confirma mide lo mismo que
- * el que reemplaza: el segundo toque cae entero sobre él.
- */
-const lleno = (hasta: EstadoPedido) =>
-  cn(BOTON_PANEL, "sm:min-w-52", ASPECTO_ESTADO[hasta].lleno);
+/** Lleno, con el color del estado al que lleva. */
+const lleno = (hasta: EstadoPedido) => cn(BOTON_PANEL, ANCHO_TEXTO, ASPECTO_ESTADO[hasta].lleno);
 
 function clases({ tipo, hasta }: Paso) {
   if (tipo === "principal") return lleno(hasta);
-  return tipo === "cancelar" ? BOTON_CANCELAR : BOTON_SECUNDARIO;
+  return cn(tipo === "cancelar" ? BOTON_CANCELAR : BOTON_SECUNDARIO, ANCHO_TEXTO);
 }
 
 function Contenido({ paso: { tipo, hasta, texto } }: { paso: Paso }) {
@@ -70,7 +68,7 @@ function Contenido({ paso: { tipo, hasta, texto } }: { paso: Paso }) {
   );
 }
 
-export function PasosPedido({ pasos, guardando, onPaso }: PasosPedidoProps) {
+export function PasosPedido({ pasos, guardando, onPaso, aLaDerecha }: PasosPedidoProps) {
   return pasos.map((paso) => {
     const { hasta, texto, confirmar } = paso;
     return confirmar ? (
@@ -82,6 +80,7 @@ export function PasosPedido({ pasos, guardando, onPaso }: PasosPedidoProps) {
         classNameConfirmar={lleno(hasta)}
         onConfirmar={() => onPaso(hasta)}
         disabled={guardando}
+        aLaDerecha={aLaDerecha}
       >
         <Contenido paso={paso} />
       </BotonConfirmar>

@@ -59,6 +59,24 @@ test("si sale bien, pasa los datos y el mail, y actualiza la tienda", async () =
   expect(revalidatePath).toHaveBeenCalledExactlyOnceWith("/", "layout");
 });
 
+test("con soloLee devuelve los datos sin actualizar la tienda", async () => {
+  expect(await conAdmin(esquema, valido, async () => 7, { soloLee: true })).toEqual({
+    ok: true,
+    datos: 7,
+  });
+  expect(revalidatePath).not.toHaveBeenCalled();
+});
+
+test("con soloLee, el error dice que no se pudo buscar", async () => {
+  const falla = async () => {
+    throw { code: "57014" };
+  };
+  expect(await conAdmin(esquema, valido, falla, { soloLee: true })).toEqual({
+    ok: false,
+    error: "No se pudo buscar. Probá de nuevo.",
+  });
+});
+
 test("ErrorParaMostrar muestra su mensaje", async () => {
   const resultado = await conAdmin(esquema, valido, async () => {
     throw new ErrorParaMostrar("Este pedido ya cambió.");

@@ -1,19 +1,35 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const { avisarPago, cambiarEstado, guardarNotas, leerPedido, revalidatePath } = vi.hoisted(() => ({
+const {
+  avisarPago,
+  buscarPedidos,
+  cambiarEstado,
+  guardarNotas,
+  leerAdmin,
+  leerPedido,
+  revalidatePath,
+} = vi.hoisted(() => ({
   avisarPago: vi.fn(),
+  buscarPedidos: vi.fn(),
   cambiarEstado: vi.fn(),
   guardarNotas: vi.fn(),
+  leerAdmin: vi.fn(),
   leerPedido: vi.fn(),
   revalidatePath: vi.fn(),
 }));
-vi.mock("@/lib/admin/pedidos", () => ({ cambiarEstado, guardarNotas, leerPedido }));
+vi.mock("@/lib/admin/pedidos", () => ({
+  buscarPedidos,
+  cambiarEstado,
+  guardarNotas,
+  leerPedido,
+}));
 vi.mock("@/lib/admin/aviso-de-pago", () => ({ avisarPago }));
-vi.mock("@/lib/admin/sesion", () => ({ leerAdmin: async () => "dueno@example.com" }));
+vi.mock("@/lib/admin/sesion", () => ({ leerAdmin }));
 vi.mock("next/cache", () => ({ revalidatePath }));
 
 import { ESTADOS, PASOS_PEDIDO } from "@/lib/admin/estados";
-import { cambiarEstadoPedido, guardarNotasPedido } from "./acciones";
+import { SIN_SESION } from "@/lib/admin/sin-sesion";
+import { buscarPedidosAdmin, cambiarEstadoPedido, guardarNotasPedido } from "./acciones";
 
 const paso = { id: 12, desde: "pendiente de pago", hasta: "pagado" };
 
@@ -21,6 +37,7 @@ let log: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  leerAdmin.mockResolvedValue("dueno@example.com");
   cambiarEstado.mockResolvedValue(true);
   leerPedido.mockResolvedValue({ stockDescontado: true, items: [] });
   avisarPago.mockResolvedValue(undefined);
@@ -111,6 +128,29 @@ describe("cambiarEstadoPedido", () => {
     expect(avisarPago).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledExactlyOnceWith("[panel]", "57014");
     expect(revalidatePath).toHaveBeenCalled();
+  });
+});
+
+describe("buscarPedidosAdmin", () => {
+  test.each([
+    ["#42", { id: 42 }],
+    [" gomez ", { nombre: "gomez" }],
+  ])("busca «%s» sin actualizar la tienda", async (texto, busqueda) => {
+    buscarPedidos.mockResolvedValue([{ id: 42 }]);
+    expect(await buscarPedidosAdmin(texto)).toEqual({ ok: true, datos: [{ id: 42 }] });
+    expect(buscarPedidos).toHaveBeenCalledExactlyOnceWith(busqueda);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  test("sin sesión no busca", async () => {
+    leerAdmin.mockResolvedValue(null);
+    expect(await buscarPedidosAdmin("gomez")).toEqual({ ok: false, error: SIN_SESION });
+    expect(buscarPedidos).not.toHaveBeenCalled();
+  });
+
+  test.each(["a", "%%", "a".repeat(101), 42, null])("no busca %j", async (texto) => {
+    expect(await buscarPedidosAdmin(texto)).toMatchObject({ ok: false });
+    expect(buscarPedidos).not.toHaveBeenCalled();
   });
 });
 

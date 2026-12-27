@@ -8,6 +8,9 @@ const BOTON =
 /** En el teléfono, todo el ancho; en la computadora, lo que pida el texto. */
 const ANCHO = "w-full sm:w-auto sm:min-w-44 sm:self-start";
 
+/** Para un botón que mide lo que su texto también en el teléfono. */
+export const ANCHO_TEXTO = "w-auto self-start sm:min-w-0";
+
 /** El botón principal del panel. */
 export const BOTON_PANEL = cn(BOTON, ANCHO, "bg-accion px-6 font-bold text-tiza hover:bg-accion-fuerte");
 

@@ -3,8 +3,9 @@
 import { z } from "zod";
 import { conAdmin, ErrorParaMostrar, registrarError } from "@/lib/admin/accion";
 import { avisarPago } from "@/lib/admin/aviso-de-pago";
-import { ESTADOS, faltantes, PASOS_PEDIDO, type Cambio } from "@/lib/admin/estados";
-import { cambiarEstado, guardarNotas, leerPedido } from "@/lib/admin/pedidos";
+import { leerBusqueda } from "@/lib/admin/busqueda";
+import { ESTADOS, faltantes, PASOS_PEDIDO, YA_CAMBIO, type Cambio } from "@/lib/admin/estados";
+import { buscarPedidos, cambiarEstado, guardarNotas, leerPedido } from "@/lib/admin/pedidos";
 
 const id = z.number().int().positive();
 
@@ -13,6 +14,16 @@ const cambioSchema = z
   .refine(({ desde, hasta }) => PASOS_PEDIDO[desde].some((paso) => paso.hasta === hasta));
 
 const notasSchema = z.object({ id, notas: z.string().trim().max(1000, "Hasta 1000 letras.") });
+
+const busquedaSchema = z
+  .string()
+  .max(100)
+  .transform((texto, contexto) => {
+    const busqueda = leerBusqueda(texto);
+    if (busqueda) return busqueda;
+    contexto.addIssue({ code: "custom" });
+    return z.NEVER;
+  });
 
 /** El cambio ya está hecho: si algo de esto falla, no se dice que no se pudo guardar. */
 async function despuesDelCambio(pedidoId: number, avisar: boolean): Promise<Cambio> {
@@ -34,13 +45,17 @@ async function despuesDelCambio(pedidoId: number, avisar: boolean): Promise<Camb
 export async function cambiarEstadoPedido(entrada: unknown) {
   return conAdmin(cambioSchema, entrada, async (cambio) => {
     if (!(await cambiarEstado(cambio))) {
-      throw new ErrorParaMostrar(
-        "Este pedido ya cambió. Actualizá la página para ver cómo quedó.",
-      );
+      throw new ErrorParaMostrar(YA_CAMBIO);
     }
     // Volver a "pagado" desde "retirado" es corregir un toque: el cliente ya lo sabe.
     const seConfirmoElPago = cambio.desde === "pendiente de pago" && cambio.hasta === "pagado";
     return despuesDelCambio(cambio.id, seConfirmoElPago);
+  });
+}
+
+export async function buscarPedidosAdmin(texto: unknown) {
+  return conAdmin(busquedaSchema, texto, (busqueda) => buscarPedidos(busqueda), {
+    soloLee: true,
   });
 }
 

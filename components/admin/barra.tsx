@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MarcaDeEspera, useIr } from "@/components/admin/ir";
+import { MarcaDeEspera, PESTANA_REPETIDA, useIr } from "@/components/admin/ir";
 import { FOCO } from "@/components/layout/foco";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,8 @@ const ACCION = cn(
 );
 
 export function Barra({ pestanas, salir }: BarraProps) {
-  const { destino: ruta, yendo, ir } = useIr(usePathname());
+  const actual = usePathname();
+  const { destino: ruta, yendo, ir } = useIr(actual);
 
   return (
     <header className="sticky top-0 z-30 bg-barra">
@@ -51,7 +52,10 @@ export function Barra({ pestanas, salir }: BarraProps) {
               <li key={href}>
                 <Link
                   href={href}
-                  onNavigate={ir(href)}
+                  onNavigate={(evento) => {
+                    ir(href)(evento);
+                    if (href === actual) window.dispatchEvent(new Event(PESTANA_REPETIDA));
+                  }}
                   aria-current={marcada ? "page" : undefined}
                   className={cn(
                     "flex h-11 items-center border-y-3 border-transparent font-medium outline-none",

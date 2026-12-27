@@ -60,6 +60,9 @@ export type PedidoAdmin = {
   items: {
     varianteId: number;
     titulo: string;
+    /** El título en dos partes: "Platinum Whey Protein" y "Star Nutrition · Chocolate · 1 kg". */
+    producto: string;
+    detalle: string;
     cantidad: number;
     subtotal: number;
     descontado: number;
@@ -94,17 +97,44 @@ export type MailAlCliente = "enviado" | "falló" | null;
 /** Lo que devuelve un cambio de estado. */
 export type Cambio = { faltantes: Faltante[]; mail: MailAlCliente };
 
+/** `ojo`: salió, pero hay algo para mirar. */
+export type AvisoDeCambio = { tipo: "bien" | "ojo"; texto: string };
+
 export function avisoDeCambio(
   pedidoId: number,
   estado: EstadoPedido,
-  mail: MailAlCliente,
-): string {
-  const cambio = `Pedido #${pedidoId}: ${estado}.`;
-  if (mail === "enviado") return `${cambio} Le avisamos al cliente por mail.`;
-  if (mail === "falló") {
-    return `${cambio} No se pudo enviar el mail: avisale al cliente por WhatsApp.`;
-  }
-  return cambio;
+  { faltantes, mail }: Cambio,
+): AvisoDeCambio {
+  const partes = [
+    `Pedido #${pedidoId}: ${estado}.`,
+    mail === "enviado" && "Le avisamos al cliente por mail.",
+    mail === "falló" && "No se pudo enviar el mail: avisale al cliente por WhatsApp.",
+    avisoFaltantes(faltantes),
+  ];
+  return {
+    tipo: mail === "falló" || faltantes.length > 0 ? "ojo" : "bien",
+    texto: partes.filter(Boolean).join(" "),
+  };
+}
+
+/** El error si el pedido ya no estaba como lo vio quien tocó el botón. */
+export const YA_CAMBIO = "Este pedido ya cambió. Actualizá la página para ver cómo quedó.";
+
+/** La pestaña de un estado. `antes`: el número del último pedido que ya se vio. */
+export function direccionDeEstado(estado: EstadoPedido, antes?: number): string {
+  const consulta = new URLSearchParams();
+  if (estado !== "pendiente de pago") consulta.set("estado", estado);
+  if (antes) consulta.set("antes", String(antes));
+  return consulta.size ? `/admin?${consulta}` : "/admin";
+}
+
+/** `desde`: la pestaña a la que se vuelve, aunque el pedido cambie de estado. */
+export function direccionDePedido(id: number, desde: EstadoPedido): string {
+  return `/admin/pedidos/${id}?${new URLSearchParams({ desde })}`;
+}
+
+export function leerEstado(texto: unknown): EstadoPedido | undefined {
+  return ESTADOS.find((estado) => estado === texto);
 }
 
 /** Un número de la dirección (`/pedidos/12`, `?antes=12`). Si no es un entero positivo, nada. */

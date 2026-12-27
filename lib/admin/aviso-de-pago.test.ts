@@ -28,7 +28,17 @@ const pedido: PedidoAdmin = {
   estado: "pagado",
   notas: "Nota interna",
   stockDescontado: true,
-  items: [{ varianteId: 7, titulo: "Whey", cantidad: 2, subtotal: 50000, descontado: 2 }],
+  items: [
+    {
+      varianteId: 7,
+      titulo: "Whey",
+      producto: "Whey",
+      detalle: "",
+      cantidad: 2,
+      subtotal: 50000,
+      descontado: 2,
+    },
+  ],
 };
 
 beforeEach(() => {

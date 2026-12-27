@@ -1,5 +1,11 @@
 import "server-only";
 import { z } from "zod";
+import {
+  coincide,
+  MAX_RESULTADOS,
+  patronDeNombre,
+  type Busqueda,
+} from "@/lib/admin/busqueda";
 import { errorDeBase } from "@/lib/admin/error-de-base";
 import {
   ESTADOS,
@@ -8,10 +14,12 @@ import {
   type PedidoDeLista,
 } from "@/lib/admin/estados";
 import { titulo } from "@/lib/catalogo/variante";
-import { formatearFecha } from "@/lib/formato";
+import { formatearFechaCercana } from "@/lib/formato";
 import { getSupabase } from "@/lib/supabase";
 
 const POR_PAGINA = 30;
+/** Los nombres parecidos que se revisan en una búsqueda: lo que trae Supabase por consulta. */
+const MAX_PARECIDOS = 1000;
 
 const COLUMNAS =
   "id, creado_en, nombre, whatsapp, subtotal, descuento, total, estado, notas, stock_descontado, " +
@@ -48,7 +56,7 @@ const filaConDniSchema = filaSchema.extend({ dni: z.string() });
 function aPedido(fila: z.infer<typeof filaSchema>): PedidoDeLista {
   return {
     id: fila.id,
-    fecha: formatearFecha(fila.creado_en),
+    fecha: formatearFechaCercana(fila.creado_en, new Date()),
     nombre: fila.nombre,
     whatsapp: fila.whatsapp,
     subtotal: fila.subtotal,
@@ -60,12 +68,22 @@ function aPedido(fila: z.infer<typeof filaSchema>): PedidoDeLista {
     items: fila.pedido_items.map((item) => ({
       varianteId: item.variante_id,
       titulo: titulo(item),
+      producto: [item.submarca, item.nombre].filter(Boolean).join(" "),
+      detalle: [item.marca, item.sabor, item.tamano].filter(Boolean).join(" · "),
       cantidad: item.cantidad,
       subtotal: item.subtotal,
       descontado: item.descontado,
     })),
   };
 }
+
+/** Del más nuevo al más viejo, sin el DNI. */
+const pedidosDeLista = () =>
+  getSupabase()
+    .from("pedidos")
+    .select(COLUMNAS)
+    .order("id", { ascending: false })
+    .order("id", { referencedTable: "pedido_items" });
 
 /** Del más nuevo al más viejo. `antesDe`: el número del último que ya se vio. */
 export async function listarPedidos({
@@ -75,12 +93,8 @@ export async function listarPedidos({
   estado: EstadoPedido;
   antesDe?: number;
 }): Promise<{ pedidos: PedidoDeLista[]; hayMas: boolean }> {
-  let consulta = getSupabase()
-    .from("pedidos")
-    .select(COLUMNAS)
+  let consulta = pedidosDeLista()
     .eq("estado", estado)
-    .order("id", { ascending: false })
-    .order("id", { referencedTable: "pedido_items" })
     // Uno de más, para saber si quedan anteriores.
     .limit(POR_PAGINA + 1);
   if (antesDe) consulta = consulta.lt("id", antesDe);
@@ -90,11 +104,41 @@ export async function listarPedidos({
   return { pedidos: filas.slice(0, POR_PAGINA).map(aPedido), hayMas: filas.length > POR_PAGINA };
 }
 
-export async function contarPendientes(): Promise<number> {
+/** Los que coinciden, en cualquier estado y del más nuevo al más viejo. */
+export async function buscarPedidos(busqueda: Busqueda): Promise<PedidoDeLista[]> {
+  if ("id" in busqueda) return leerEncontrados(pedidosDeLista().eq("id", busqueda.id));
+  const ids = await buscarPorNombre(busqueda.nombre);
+  return ids.length > 0 ? leerEncontrados(pedidosDeLista().in("id", ids)) : [];
+}
+
+async function leerEncontrados(consulta: ReturnType<typeof pedidosDeLista>) {
+  const { data, error } = await consulta;
+  if (error) throw errorDeBase("buscar los pedidos", error);
+  return z.array(filaSchema).parse(data).map(aPedido);
+}
+
+/** Aparte y solo con los nombres: con uno corto, casi todos los pedidos se parecen. */
+async function buscarPorNombre(nombre: string): Promise<number[]> {
+  const { data, error } = await getSupabase()
+    .from("pedidos")
+    .select("id, nombre")
+    .ilike("nombre", patronDeNombre(nombre))
+    .order("id", { ascending: false })
+    .limit(MAX_PARECIDOS);
+  if (error) throw errorDeBase("buscar los pedidos", error);
+  return z
+    .array(filaSchema.pick({ id: true, nombre: true }))
+    .parse(data)
+    .filter((fila) => coincide(fila.nombre, nombre))
+    .slice(0, MAX_RESULTADOS)
+    .map(({ id }) => id);
+}
+
+export async function contarPedidos(estado: EstadoPedido): Promise<number> {
   const { count, error } = await getSupabase()
     .from("pedidos")
     .select("id", { count: "exact", head: true })
-    .eq("estado", "pendiente de pago");
+    .eq("estado", estado);
   if (error) throw errorDeBase("contar los pedidos", error);
   return count ?? 0;
 }

@@ -21,17 +21,17 @@ type PestanasEstadoProps = {
   children: React.ReactNode;
 };
 
-/** Las cuatro a la vista. Si la letra del teléfono es muy grande, bajan de renglón. */
+/** Las cuatro a la vista: en un renglón o, si no entran, en dos. */
 export function PestanasEstado({ pestanas, actual, children }: PestanasEstadoProps) {
   const { destino, yendo, ir } = useIr(actual);
 
   return (
     <>
       <nav aria-label="Estado de los pedidos">
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(4.2rem,1fr))] gap-1.5">
+        <ul className="grid grid-cols-2 justify-between gap-x-1.5 min-[380px]:flex min-[380px]:flex-wrap sm:justify-start sm:gap-x-7">
           {pestanas.map(({ estado, href, texto, cuantos }) => {
             const marcada = href === destino;
-            const { Icono, lleno, claro } = ASPECTO_ESTADO[estado];
+            const { claro, hondo } = ASPECTO_ESTADO[estado];
             return (
               <li key={estado}>
                 <Link
@@ -39,35 +39,26 @@ export function PestanasEstado({ pestanas, actual, children }: PestanasEstadoPro
                   onNavigate={ir(href, { scroll: false })}
                   aria-current={marcada ? "page" : undefined}
                   className={cn(
-                    "flex h-16 flex-col items-center justify-center gap-1 text-xs outline-none sm:text-sm",
+                    "flex min-h-11 w-fit items-center gap-1 border-y-2 border-transparent text-sm font-medium outline-none",
                     "focus-visible:ring-3 focus-visible:ring-texto-suave",
-                    marcada ? cn("font-bold", lleno) : "bg-estante font-medium hover:bg-panel",
+                    marcada ? "border-b-accion text-texto" : "text-texto-suave hover:text-texto",
                   )}
                 >
-                  <span className="flex items-center gap-1.5 text-base leading-none font-bold">
-                    <Icono
-                      aria-hidden
-                      className={cn("size-5", !marcada && claro)}
-                      strokeWidth={2.5}
-                    />
-                    {!!cuantos && <span className={marcada ? undefined : claro}>{cuantos}</span>}
-                  </span>{" "}
                   {texto}
+                  {!!cuantos && (
+                    <span className={cn("px-1 font-bold tabular-nums", hondo, claro)}>
+                      {cuantos}
+                    </span>
+                  )}
                 </Link>
               </li>
             );
           })}
         </ul>
       </nav>
-      {/* El alto mínimo deja lugar para bajar aunque la lista sea corta: si no, al pasar a una así las
-        pestañas se correrían bajo el dedo. */}
       <div
         aria-busy={yendo}
-        className={cn(
-          "flex min-h-[calc(100dvh-16rem)] flex-col gap-4",
-          TENUE,
-          yendo && "opacity-50 delay-150",
-        )}
+        className={cn("flex flex-col gap-4", TENUE, yendo && "opacity-50 delay-150")}
       >
         {children}
       </div>
