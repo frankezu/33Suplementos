@@ -4,7 +4,7 @@ import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Aviso, type TipoAviso } from "@/components/admin/aviso";
 import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
-import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_SECUNDARIO, TARJETA } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/pasos-pedido";
 import { FOCO } from "@/components/layout/foco";
@@ -29,8 +29,6 @@ type DetallePedidoProps = {
   cambiar: CambiarEstado;
   guardarNotas: (entrada: { id: number; notas: string }) => Promise<Resultado>;
 };
-
-const TARJETA = "flex flex-col gap-3 bg-estante p-4 shadow-panel";
 
 function Dato({ nombre, children }: { nombre: string; children: React.ReactNode }) {
   return (

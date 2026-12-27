@@ -8,7 +8,7 @@ const ASPECTO: Record<TipoAviso, { Icono?: LucideIcon; fondo: string; icono?: st
   error: { Icono: CircleAlert, fondo: "bg-cancelado-hondo", icono: "text-cancelado-claro" },
   bien: { Icono: CircleCheck, fondo: "bg-pagado-hondo", icono: "text-pagado" },
   ojo: { Icono: TriangleAlert, fondo: "bg-pendiente-hondo", icono: "text-pendiente" },
-  info: { fondo: "bg-panel" },
+  info: { fondo: "border border-tarjeta bg-panel" },
 };
 
 type AvisoProps = {

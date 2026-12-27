@@ -6,7 +6,7 @@ import { exigirAdmin } from "@/lib/admin/sesion";
 const PESTANAS: Pestana[] = [
   { texto: "Pedidos", href: "/admin", incluye: ["/admin/pedidos"] },
   { texto: "Productos", href: "/admin/productos", incluye: ["/admin/productos/"] },
-  { texto: "Tienda", href: "/admin/tienda" },
+  { texto: "Ajustes", href: "/admin/tienda" },
 ];
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +16,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
     // tenue si el servidor tarda, hasta que llega lo nuevo.
     <div className="group/panel flex flex-1 flex-col">
       <Barra pestanas={PESTANAS} salir={salirAdmin} />
-      <main className={`mx-auto w-full max-w-2xl flex-1 px-4 pt-6 pb-20 ${TENUE} group-has-data-espera/panel:opacity-50 group-has-data-espera/panel:delay-150`}>{children}</main>
+      <main className={`mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-20 ${TENUE} group-has-data-espera/panel:opacity-50 group-has-data-espera/panel:delay-150`}>{children}</main>
     </div>
   );
 }

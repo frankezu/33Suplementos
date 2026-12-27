@@ -22,7 +22,7 @@ export function Envase({ nombre, marca, arriba, className }: EnvaseProps) {
         unoptimized
         loading={arriba ? "eager" : "lazy"}
       />
-      <span className="absolute inset-x-[8%] top-[38%] flex h-[44%] flex-col items-center justify-center gap-[2cqw] text-center font-titulo leading-[1.15] wrap-anywhere text-fondo">
+      <span className="absolute inset-x-[8%] top-[38%] flex h-[44%] flex-col items-center justify-center gap-[2cqw] text-center font-titulo leading-[1.15] wrap-anywhere text-tinta">
         {marca && <span className="line-clamp-1 text-[9cqw] font-medium">{marca}</span>}
         <span className="line-clamp-3 text-[11cqw] font-bold">{nombre}</span>
       </span>

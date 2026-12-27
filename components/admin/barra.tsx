@@ -18,27 +18,33 @@ type BarraProps = {
   salir: () => Promise<void>;
 };
 
-const ACCION = `flex h-11 items-center px-2 text-texto-suave hover:text-texto ${FOCO}`;
+const ACCION = cn(
+  FOCO,
+  "flex h-11 items-center px-2 whitespace-nowrap text-barra-suave hover:text-barra-texto focus-visible:ring-barra-suave",
+);
 
 export function Barra({ pestanas, salir }: BarraProps) {
   const { destino: ruta, yendo, ir } = useIr(usePathname());
 
   return (
-    <header className="sticky top-0 z-30 bg-panel">
+    <header className="sticky top-0 z-30 bg-barra">
       {yendo && <MarcaDeEspera />}
-      <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
-        <p className="mr-auto font-titulo text-xl font-bold tracking-tight">Panel</p>
+      <div className="mx-auto flex h-14 max-w-3xl items-center gap-1 px-4">
+        {/* Más chico en un teléfono angosto: así entra en un renglón con los dos links. */}
+        <p className="mr-auto font-titulo text-lg font-bold tracking-tight whitespace-nowrap text-barra-texto min-[360px]:text-xl">
+          33 Suplementos
+        </p>
         <Link href="/" className={ACCION}>
           Ver tienda
         </Link>
         <form action={salir}>
-          <button type="submit" className={`-mr-2 ${ACCION}`}>
+          <button type="submit" className={cn(ACCION, "-mr-2")}>
             Salir
           </button>
         </form>
       </div>
-      <nav aria-label="Panel" className="bg-estante">
-        <ul className="mx-auto flex max-w-2xl gap-7 px-4">
+      <nav aria-label="Panel">
+        <ul className="mx-auto flex max-w-3xl gap-7 px-4">
           {pestanas.map(({ texto, href, incluye = [] }) => {
             const marcada = ruta === href || incluye.some((otra) => ruta.startsWith(otra));
             return (
@@ -49,8 +55,8 @@ export function Barra({ pestanas, salir }: BarraProps) {
                   aria-current={marcada ? "page" : undefined}
                   className={cn(
                     "flex h-11 items-center border-y-3 border-transparent font-medium outline-none",
-                    "focus-visible:ring-3 focus-visible:ring-texto-suave focus-visible:ring-inset",
-                    marcada ? "border-b-repisa-canto text-texto" : "text-texto-suave hover:text-texto",
+                    "focus-visible:ring-3 focus-visible:ring-barra-suave focus-visible:ring-inset",
+                    marcada ? "border-b-barra-marca text-barra-texto" : "text-barra-suave hover:text-barra-texto",
                   )}
                 >
                   {texto}

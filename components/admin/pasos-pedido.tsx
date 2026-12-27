@@ -44,9 +44,12 @@ type PasosPedidoProps = {
   onPaso: (hasta: EstadoPedido) => void;
 };
 
-/** Lleno, con el color del estado al que lleva. */
+/**
+ * Lleno, con el color del estado al que lleva. En la computadora, el que confirma mide lo mismo que
+ * el que reemplaza: el segundo toque cae entero sobre él.
+ */
 const lleno = (hasta: EstadoPedido) =>
-  cn(BOTON_PANEL, ASPECTO_ESTADO[hasta].lleno);
+  cn(BOTON_PANEL, "sm:min-w-52", ASPECTO_ESTADO[hasta].lleno);
 
 function clases({ tipo, hasta }: Paso) {
   if (tipo === "principal") return lleno(hasta);

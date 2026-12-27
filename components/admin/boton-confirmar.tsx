@@ -70,7 +70,7 @@ export function BotonConfirmar({
   }
 
   return (
-    <div role="group" aria-label={nombre} className="grid grid-cols-[2fr_1fr] gap-2">
+    <div role="group" aria-label={nombre} className="grid grid-cols-[2fr_1fr] gap-2 sm:flex sm:self-start">
       <button
         type="button"
         disabled={disabled}

@@ -1,12 +1,16 @@
 "use client";
 
-import { Check, LayoutGrid, Plus, Tag } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Aviso } from "@/components/admin/aviso";
-import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import {
+  BOTON_PANEL,
+  BOTON_SECUNDARIO,
+  TARJETA,
+  TITULO_BLOQUE,
+} from "@/components/admin/clases";
 import { EntrarEnOtraPestana, useEnfocar } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
-import { TituloBloque } from "@/components/admin/titulo-bloque";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Campo } from "@/components/ui/campo";
 import type { Resultado } from "@/lib/admin/accion";
@@ -14,6 +18,7 @@ import { avisoVisible, sinError } from "@/lib/admin/formulario";
 import { SIN_SESION } from "@/lib/admin/sin-sesion";
 import type { CategoriaAdmin } from "@/lib/admin/tienda";
 import { camposConError, categoriaSchema, REVISA_LOS_DATOS } from "@/lib/admin/validaciones";
+import { cn } from "@/lib/utils";
 
 type Guardar = (entrada: unknown) => Promise<Resultado>;
 
@@ -27,11 +32,7 @@ export function Categorias({
   return (
     <section aria-labelledby="categorias" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2
-          id="categorias"
-          className="flex items-center gap-2 font-titulo text-2xl font-bold"
-        >
-          <LayoutGrid aria-hidden className="size-6 text-texto-suave" />
+        <h2 id="categorias" className={TITULO_BLOQUE}>
           Categorías
         </h2>
         <p className="text-texto-suave">Una categoría aparece en la tienda cuando tiene productos.</p>
@@ -134,17 +135,8 @@ function FormularioCategoria({
 
   return (
     <form ref={formulario} method="post" onSubmit={revisar} noValidate aria-label={titulo}>
-      <fieldset
-        disabled={guardando}
-        className="flex min-w-0 flex-col gap-4 bg-estante p-4 shadow-panel"
-      >
-        <TituloBloque
-          como="h3"
-          Icono={categoria ? Tag : Plus}
-          color={categoria ? "bg-panel text-texto-suave" : "bg-accion text-texto"}
-        >
-          {titulo}
-        </TituloBloque>
+      <fieldset disabled={guardando} className={cn(TARJETA, "min-w-0")}>
+        <h3 className={cn(TITULO_BLOQUE, "wrap-break-word")}>{titulo}</h3>
         {!categoria && campo("nombre", "Nombre")}
         {campo("orden", "Orden", { inputMode: "numeric", ayuda: "1 va primero. Vacío, al final." })}
         {campo("gramosScoop", "Gramos por scoop", {

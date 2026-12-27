@@ -32,7 +32,7 @@ export default async function EditarProducto({ params }: Props) {
         ← Productos
         <Espera />
       </Link>
-      <h1 className="font-titulo text-3xl font-bold tracking-tight">Editar producto</h1>
+      <h1 className="font-titulo text-2xl font-bold tracking-tight">Editar producto</h1>
       <FormularioProducto
         key={producto.id}
         producto={producto}

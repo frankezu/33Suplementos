@@ -2,7 +2,12 @@ import { Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cambiarStockOpcion } from "@/app/admin/(panel)/productos/acciones";
-import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import {
+  BOTON_LIVIANO,
+  BOTON_PANEL,
+  TARJETA,
+  TITULO_BLOQUE,
+} from "@/components/admin/clases";
 import { Espera } from "@/components/admin/ir";
 import { Oculto } from "@/components/admin/oculto";
 import { Stock } from "@/components/admin/stock";
@@ -64,14 +69,14 @@ function Opcion({ producto, opcion }: { producto: string; opcion: OpcionAdmin })
 function Producto({ producto }: { producto: ProductoAdmin }) {
   const nombre = [producto.submarca, producto.nombre].filter(Boolean).join(" ");
   return (
-    <article className="flex flex-col gap-5 bg-estante p-4 shadow-panel">
+    <article className={cn(TARJETA, "gap-5")}>
       <div className="flex items-start gap-3">
         <Miniatura
           foto={fotoDeProducto(producto)}
           nombre={producto.nombre}
           marca={producto.marca}
           sizes="80px"
-          // Claro, como en la tienda: la foto se mezcla con el fondo y sobre azul sale negra.
+          // El fondo claro de las fotos, como en la tienda: la foto se mezcla con él.
           className="w-20 shrink-0 bg-nicho"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -83,7 +88,7 @@ function Producto({ producto }: { producto: ProductoAdmin }) {
         </div>
         <Link
           href={`/admin/productos/${producto.id}`}
-          className={cn(BOTON_SECUNDARIO, "w-auto shrink-0 gap-1.5 px-3 [&_svg]:size-4")}
+          className={cn(BOTON_LIVIANO, "shrink-0 gap-1.5 [&_svg]:size-4")}
         >
           <Pencil aria-hidden className="text-texto-suave max-[359px]:hidden" />
           <span>
@@ -110,7 +115,7 @@ export default async function Productos() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-titulo text-3xl font-bold tracking-tight">Productos</h1>
+      <h1 className="font-titulo text-2xl font-bold tracking-tight">Productos</h1>
       <Link href="/admin/productos/nuevo" className={BOTON_PANEL}>
         <Plus aria-hidden />
         Agregar producto
@@ -119,7 +124,7 @@ export default async function Productos() {
       {productos.length === 0 && <p className="text-texto-suave">Todavía no hay productos.</p>}
       {porCategoria(productos).map(([categoriaId, lista]) => (
         <section key={categoriaId} className="flex flex-col gap-4">
-          <h2 className="font-titulo text-xl font-bold">{lista[0].categoria}</h2>
+          <h2 className={TITULO_BLOQUE}>{lista[0].categoria}</h2>
           {lista.map((producto) => (
             <Producto key={producto.id} producto={producto} />
           ))}

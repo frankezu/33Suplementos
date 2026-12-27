@@ -49,7 +49,7 @@ export function mailCambioDeTienda(p: {
   }
   html.push(
     `<p>Lo cambió ${escapar(p.quien)}.</p>`,
-    "<p>Si no fue nadie de confianza, corregilo en el panel, en Tienda, y avisale enseguida a " +
+    "<p>Si no fue nadie de confianza, corregilo en el panel, en Ajustes, y avisale enseguida a " +
       "quien administra la página: hay que cerrar todas las sesiones, porque quien lo cambió " +
       "puede seguir adentro.</p>",
   );

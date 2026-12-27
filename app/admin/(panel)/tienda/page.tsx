@@ -5,7 +5,7 @@ import { FormularioTienda } from "@/components/admin/formulario-tienda";
 import { exigirAdmin } from "@/lib/admin/sesion";
 import { leerTienda, listarCategorias } from "@/lib/admin/tienda";
 
-export const metadata: Metadata = { title: "Tienda" };
+export const metadata: Metadata = { title: "Ajustes" };
 
 export default async function Tienda() {
   await exigirAdmin();
@@ -14,7 +14,7 @@ export default async function Tienda() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
-        <h1 className="font-titulo text-3xl font-bold tracking-tight">Tienda</h1>
+        <h1 className="font-titulo text-2xl font-bold tracking-tight">Ajustes</h1>
         <FormularioTienda tienda={tienda} guardar={guardarDatosTienda} />
       </div>
       <Categorias categorias={categorias} guardar={guardarCategoriaAdmin} />

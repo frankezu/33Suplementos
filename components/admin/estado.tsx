@@ -7,10 +7,10 @@ export const ASPECTO_ESTADO: Record<
   EstadoPedido,
   { Icono: LucideIcon; lleno: string; claro: string }
 > = {
-  "pendiente de pago": { Icono: Clock, lleno: "bg-pendiente text-fondo hover:bg-pendiente/90", claro: "text-pendiente" },
-  pagado: { Icono: Check, lleno: "bg-pagado text-fondo hover:bg-pagado/90", claro: "text-pagado" },
-  retirado: { Icono: ShoppingBag, lleno: "bg-retirado text-texto hover:bg-accion-fuerte", claro: "text-retirado-claro" },
-  cancelado: { Icono: X, lleno: "bg-cancelado text-texto hover:bg-cancelado/90", claro: "text-cancelado-claro" },
+  "pendiente de pago": { Icono: Clock, lleno: "bg-pendiente text-tiza hover:bg-pendiente/90", claro: "text-pendiente" },
+  pagado: { Icono: Check, lleno: "bg-pagado text-tiza hover:bg-pagado/90", claro: "text-pagado" },
+  retirado: { Icono: ShoppingBag, lleno: "bg-retirado text-tiza hover:bg-accion-fuerte", claro: "text-retirado-claro" },
+  cancelado: { Icono: X, lleno: "bg-cancelado text-tiza hover:bg-cancelado/90", claro: "text-cancelado-claro" },
 };
 
 /** El estado escrito, con su color y su ícono. */

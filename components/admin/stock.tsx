@@ -19,7 +19,7 @@ type StockProps = {
 
 // Con `touch-manipulation`, dos toques seguidos no hacen zoom.
 const BOTON =
-  "flex size-11 shrink-0 items-center justify-center rounded-lg bg-panel touch-manipulation outline-none hover:brightness-110 focus-visible:ring-3 focus-visible:ring-texto-suave aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:size-4";
+  "flex size-11 shrink-0 items-center justify-center rounded-lg border border-campo bg-estante touch-manipulation outline-none hover:bg-panel focus-visible:ring-3 focus-visible:ring-accion aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:size-4";
 
 /** − número +. Cada cambio se guarda en el momento. */
 export function Stock({ id, nombre, stock, cambiar }: StockProps) {
@@ -74,7 +74,7 @@ export function Stock({ id, nombre, stock, cambiar }: StockProps) {
             if (e.key === "Enter") guardarEscrito();
           }}
           className={cn(
-            "h-11 w-14 rounded-lg border border-texto-suave/45 bg-fondo/40 text-center text-lg font-bold outline-none focus-visible:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave/50",
+            "h-11 w-14 rounded-lg border border-campo bg-fondo/40 text-center text-lg font-bold outline-none focus-visible:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave/50",
             valor === 0 && escrito === null && "border-cancelado-claro text-cancelado-claro",
           )}
         />

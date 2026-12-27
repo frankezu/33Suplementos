@@ -12,7 +12,10 @@ export default async function Entrar() {
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-12">
-      <h1 className="font-titulo text-3xl font-bold tracking-tight">Entrar al panel</h1>
+      <div className="flex flex-col gap-6">
+        <p className="font-titulo text-xl font-bold tracking-tight">33 Suplementos</p>
+        <h1 className="font-titulo text-2xl font-bold tracking-tight">Entrar al panel</h1>
+      </div>
       {panelActivo() ? <Formulario /> : <Aviso tipo="info">El panel todavía no está activo.</Aviso>}
     </main>
   );

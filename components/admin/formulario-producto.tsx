@@ -1,16 +1,21 @@
 "use client";
 
-import { Check, ExternalLink, Package, Plus, Undo2 } from "lucide-react";
+import { Check, ExternalLink, Plus, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Aviso } from "@/components/admin/aviso";
-import { BOTON_CANCELAR, BOTON_GUARDAR, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import {
+  BOTON_CANCELAR,
+  BOTON_GUARDAR,
+  BOTON_SECUNDARIO,
+  TARJETA,
+  TITULO_BLOQUE,
+} from "@/components/admin/clases";
 import { EntrarEnOtraPestana, Pregunta, useEnfocar } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
 import { Casilla, Opcion } from "@/components/admin/opcion";
 import { SubirFoto, type SubirFotoAccion } from "@/components/admin/subir-foto";
-import { TituloBloque } from "@/components/admin/titulo-bloque";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Campo, CLASES_CAMPO_SUELTO, describirCampo, MarcoCampo } from "@/components/ui/campo";
 import type { Resultado } from "@/lib/admin/accion";
@@ -249,10 +254,8 @@ export function FormularioProducto({
             </button>
           )}
         </div>
-        <section aria-label="Producto" className="flex flex-col gap-4 bg-estante p-4 shadow-panel">
-          <TituloBloque Icono={Package} color="bg-accion text-texto">
-            Producto
-          </TituloBloque>
+        <section aria-label="Producto" className={TARJETA}>
+          <h2 className={TITULO_BLOQUE}>Producto</h2>
           <SubirFoto
             id="imagen"
             foto={valores.imagen}
@@ -304,7 +307,7 @@ export function FormularioProducto({
               autoComplete="off"
               value={valores.categoriaId}
               onChange={(e) => cambiarProducto({ categoriaId: e.target.value })}
-              className={cn(CLASES_CAMPO_SUELTO, "scheme-dark")}
+              className={CLASES_CAMPO_SUELTO}
               {...describirCampo({ id: "categoriaId", error: errorCategoria })}
             >
               <option value="">Elegí una categoría</option>

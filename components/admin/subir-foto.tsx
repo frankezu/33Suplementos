@@ -3,7 +3,7 @@
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { achicarFoto } from "@/components/admin/achicar-foto";
-import { BOTON_CANCELAR, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_CANCELAR, BOTON_LIVIANO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
@@ -110,7 +110,7 @@ export function SubirFoto({
           foto={FOTO_DE_SUPABASE.test(vista) ? vista : null}
           nombre={nombre}
           marca={marca}
-          // Claro, como en la tienda: la foto se mezcla con el fondo y sobre azul sale negra.
+          // El fondo claro de las fotos, como en la tienda: la foto se mezcla con él.
           className="w-24 shrink-0 bg-nicho"
         />
         <div className="relative flex min-w-0 flex-1 flex-col gap-2">
@@ -132,8 +132,8 @@ export function SubirFoto({
           <label
             htmlFor={id}
             className={cn(
-              BOTON_SECUNDARIO,
-              "cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-texto-suave peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-aria-disabled:cursor-not-allowed peer-aria-disabled:opacity-50",
+              BOTON_LIVIANO,
+              "cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-accion peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-aria-disabled:cursor-not-allowed peer-aria-disabled:opacity-50",
             )}
           >
             <ImagePlus aria-hidden className="text-texto-suave" />

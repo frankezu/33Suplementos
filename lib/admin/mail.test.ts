@@ -51,7 +51,7 @@ test("si cambiaron los dos, un solo mail dice los dos", () => {
 
 test("dice qué hacer si no fue nadie de confianza", () => {
   const { html } = mailCambioDeTienda({ cuenta: CUENTA, whatsapp: null, quien: QUIEN });
-  expect(html).toContain("corregilo en el panel, en Tienda");
+  expect(html).toContain("corregilo en el panel, en Ajustes");
   expect(html).toContain("avisale enseguida a quien administra la página");
   expect(html).toContain("cerrar todas las sesiones");
 });

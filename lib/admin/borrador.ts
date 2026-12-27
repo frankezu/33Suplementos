@@ -5,7 +5,7 @@ import type { ProductoConVersion } from "@/lib/admin/productos";
 import { entradaSchema } from "@/lib/admin/validaciones";
 import { crearAlmacen } from "@/lib/almacen";
 
-// Dura lo que dura la pestaña. En Tienda no hay borrador, a propósito: un CVU a medio escribir
+// Dura lo que dura la pestaña. En Ajustes no hay borrador, a propósito: un CVU a medio escribir
 // podría parecer el guardado.
 const almacen = crearAlmacen("sessionStorage", "33s-borradores");
 

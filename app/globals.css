@@ -49,9 +49,20 @@
   --oferta: #dc2626;
   /* Rojo de los avisos sobre papel: más oscuro, para que se lea en letra chica. */
   --aviso: #b3161b;
+  /* Claro y oscuro fijos, para lo que va sobre un color lleno o sobre una imagen. */
+  --tinta: var(--paleta-noche);
+  --tiza: var(--paleta-hielo);
+  /* El borde de los campos y el de las tarjetas (que la tienda no usa). */
+  --borde-campo: color-mix(in oklab, var(--texto-suave) 45%, transparent);
+  --borde-tarjeta: transparent;
+  /* El encabezado del panel. */
+  --barra: var(--panel);
+  --barra-texto: var(--texto);
+  --barra-suave: var(--texto-suave);
+  --barra-marca: var(--repisa-canto);
   /* Solo en el panel. Verde: confirmar o guardar. Violeta: agregar o avanzar. Rojo: cancelar,
      sacar o sin stock. Ámbar: algo para mirar. Los estados de un pedido usan los mismos: el mismo color en la pestaña, la etiqueta y el botón
-     que lleva a ese estado. Los "claro" son para íconos y texto sobre azul. */
+     que lleva a ese estado. Los "claro" son para íconos y texto. */
   --pendiente: #fbbf24;
   --pagado: #34d399;
   --retirado: var(--paleta-violeta);
@@ -87,6 +98,37 @@
   --ring: var(--accion);
 }
 
+/*
+ * El panel es claro, con el encabezado oscuro. Va en html, así también toman el color el body y las
+ * variables de shadcn, que se calculan ahí. Fuera de las capas: adentro de una, :root le ganaría.
+ */
+html:has(.panel-admin) {
+  --fondo: #e6e3fa;
+  --estante: #ffffff;
+  --borde-tarjeta: #c9c3de;
+  --panel: #efedfc;
+  --texto: #0f0b1e;
+  --texto-suave: #5d5778;
+  --borde-campo: #857da3;
+  --accion: #5b49db;
+  --accion-fuerte: #4a39c2;
+  --retirado: #5b49db;
+  --retirado-claro: #5b49db;
+  --pagado: #17744a;
+  --pendiente: #8a5200;
+  --cancelado: #b3161b;
+  --cancelado-claro: #b3161b;
+  --destructive: #b3161b;
+  --pendiente-hondo: #fcecc8;
+  --pagado-hondo: #e0f3e9;
+  --cancelado-hondo: #fde8e6;
+  --whatsapp: #12804a;
+  --barra: #0f0b1e;
+  --barra-texto: #f8f7fe;
+  --barra-suave: #cfc9f5;
+  --barra-marca: #8f81f2;
+}
+
 @theme inline {
   /* Clases por uso: bg-fondo, bg-panel, bg-accion, bg-whatsapp, text-texto, text-texto-suave */
   --color-fondo: var(--fondo);
@@ -103,6 +145,14 @@
   --color-repisa-canto: var(--repisa-canto);
   --color-nicho: var(--nicho);
   --color-whatsapp: var(--whatsapp);
+  --color-tinta: var(--tinta);
+  --color-tiza: var(--tiza);
+  --color-campo: var(--borde-campo);
+  --color-tarjeta: var(--borde-tarjeta);
+  --color-barra: var(--barra);
+  --color-barra-texto: var(--barra-texto);
+  --color-barra-suave: var(--barra-suave);
+  --color-barra-marca: var(--barra-marca);
   --color-oferta: var(--oferta);
   --color-aviso: var(--aviso);
   --color-pendiente: var(--pendiente);
@@ -188,7 +238,7 @@
     }
   }
   ::selection {
-    @apply bg-accion text-texto;
+    @apply bg-accion text-tiza;
   }
 }
 

@@ -1,10 +1,10 @@
-import { Eye, EyeOff, Layers, Trash2 } from "lucide-react";
-import { BOTON_CANCELAR } from "@/components/admin/clases";
-import { TituloBloque } from "@/components/admin/titulo-bloque";
+import { Eye, EyeOff, Trash2 } from "lucide-react";
+import { BOTON_CANCELAR, TARJETA, TITULO_BLOQUE } from "@/components/admin/clases";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { FOCO } from "@/components/layout/foco";
 import { Campo } from "@/components/ui/campo";
 import type { CampoOpcion, OpcionEnForm } from "@/lib/admin/formulario";
+import { cn } from "@/lib/utils";
 
 export function Casilla({
   marcada,
@@ -19,7 +19,7 @@ export function Casilla({
         type="checkbox"
         checked={marcada}
         onChange={(e) => onCambiar(e.target.checked)}
-        className="size-6 accent-pagado scheme-dark outline-none focus-visible:ring-3 focus-visible:ring-texto-suave"
+        className="size-6 accent-pagado outline-none focus-visible:ring-3 focus-visible:ring-texto-suave"
       />
       Se ve en la tienda
       {marcada ? (
@@ -64,10 +64,8 @@ export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: Op
   );
 
   return (
-    <section aria-label={titulo} className="flex flex-col gap-4 bg-estante p-4 shadow-panel">
-      <TituloBloque Icono={Layers} color="bg-luz text-texto">
-        {titulo}
-      </TituloBloque>
+    <section aria-label={titulo} className={TARJETA}>
+      <h2 className={cn(TITULO_BLOQUE, "wrap-break-word")}>{titulo}</h2>
       {foto}
       {campo("sabor", "Sabor")}
       {campo("tamano", "Tamaño", { ayuda: "Por ejemplo, 1 kg." })}

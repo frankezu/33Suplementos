@@ -43,7 +43,7 @@ export default async function Pedidos({
   return (
     <div className="flex flex-col gap-4">
       <ActualizarAlVolver />
-      <h1 className="font-titulo text-3xl font-bold tracking-tight">Pedidos</h1>
+      <h1 className="font-titulo text-2xl font-bold tracking-tight">Pedidos</h1>
       <PestanasEstado
         pestanas={ESTADOS.map((e) => ({
           estado: e,

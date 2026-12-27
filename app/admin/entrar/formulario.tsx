@@ -8,7 +8,12 @@ import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { FOCO } from "@/components/layout/foco";
 import { Campo } from "@/components/ui/campo";
 import { MAIL_INVALIDO, pareceMail } from "@/lib/admin/ingreso";
+import { cn } from "@/lib/utils";
 import { entrarAdmin, pedirCodigoAdmin } from "./acciones";
+
+// Acá el campo y los botones van sueltos sobre el fondo: el campo en blanco y todos igual de anchos.
+const CAMPO = "bg-estante dark:bg-estante";
+const COLUMNA = "sm:w-full sm:self-stretch";
 
 export function Formulario() {
   const [mail, setMail] = useState("");
@@ -65,6 +70,8 @@ export function Formulario() {
   if (paso === "mail") {
     return (
       <form key="mail" method="post" onSubmit={pedir} noValidate className="flex flex-col gap-4">
+        {/* Los márgenes lo acercan al título y lo separan del campo. */}
+        <p className="-mt-4 mb-2 text-texto-suave">Te enviamos un código por mail para entrar.</p>
         <Campo
           id="mail"
           name="mail"
@@ -74,16 +81,17 @@ export function Formulario() {
           value={mail}
           onChange={(e) => setMail(e.target.value)}
           error={errorMail}
+          className={CAMPO}
         />
         <Aviso>{error}</Aviso>
-        <button type="submit" disabled={enviando} className={BOTON_PANEL}>
+        <button type="submit" disabled={enviando} className={cn(BOTON_PANEL, COLUMNA)}>
           {enviando ? "Enviando…" : "Enviar código"}
         </button>
         <button
           type="button"
           disabled={enviando}
           onClick={escribirCodigo}
-          className={BOTON_SECUNDARIO}
+          className={cn(BOTON_SECUNDARIO, COLUMNA)}
         >
           Ya tengo un código
         </button>
@@ -105,9 +113,10 @@ export function Formulario() {
         inputMode="numeric"
         autoComplete="one-time-code"
         autoFocus
+        className={CAMPO}
       />
       <Aviso>{error}</Aviso>
-      <button type="submit" disabled={enviando} className={BOTON_PANEL}>
+      <button type="submit" disabled={enviando} className={cn(BOTON_PANEL, COLUMNA)}>
         {enviando ? "Entrando…" : "Entrar"}
       </button>
       <button

@@ -15,11 +15,11 @@ type CampoProps = Omit<React.ComponentProps<typeof Input>, "className" | "aria-d
   Textos & { className?: string };
 
 const CLASES =
-  "h-12 border-texto-suave/45 bg-fondo/40 px-3.5 placeholder:text-texto-suave/70 focus-visible:border-texto-suave focus-visible:ring-texto-suave/50 md:text-base dark:bg-fondo/40";
+  "h-12 border-campo bg-fondo/40 px-3.5 placeholder:text-texto-suave/70 focus-visible:border-texto-suave focus-visible:ring-texto-suave/50 md:text-base aria-invalid:border-destructive dark:bg-fondo/40 dark:aria-invalid:border-destructive";
 
 /** Para `<select>` y `<textarea>`: lo de `Campo` más lo que a un `Input` le viene puesto. */
 export const CLASES_CAMPO_SUELTO = cn(
-  "w-full min-w-0 rounded-lg border text-base outline-none focus-visible:ring-3 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20",
+  "w-full min-w-0 rounded-lg border text-base outline-none focus-visible:ring-3 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
   CLASES,
 );
 

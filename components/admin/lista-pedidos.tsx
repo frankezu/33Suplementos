@@ -62,7 +62,7 @@ export function ListaPedidos({ pedidos, vacio, cambiar }: ListaPedidosProps) {
   return (
     <div ref={lista} onClickCapture={frenarSiSeCorrio} className="flex flex-col gap-4">
       {/* Está siempre en la página, para que el lector de pantalla anuncie el cambio. */}
-      <div className={ultimo ? "sticky top-25 z-20 shadow-panel" : "sr-only"}>
+      <div className={ultimo ? "sticky top-25 z-20 border border-tarjeta" : "sr-only"}>
         <Aviso tipo={ultimo?.tipo ?? "bien"}>
           {ultimo && (
             <>
