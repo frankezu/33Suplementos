@@ -72,23 +72,38 @@ export type PedidoAdmin = {
 /** En la lista no viaja el DNI: se ve solo en el detalle. */
 export type PedidoDeLista = Omit<PedidoAdmin, "dni">;
 
-export type Faltante = { titulo: string; faltan: number };
+export type Faltante = { titulo: string; producto: string; faltan: number };
 
 /** Lo que no alcanzó el stock al cobrar el pedido. */
 export function faltantes(p: Pick<PedidoAdmin, "stockDescontado" | "items">): Faltante[] {
   if (!p.stockDescontado) return [];
   return p.items
     .filter((item) => item.descontado < item.cantidad)
-    .map((item) => ({ titulo: item.titulo, faltan: item.cantidad - item.descontado }));
+    .map(({ titulo, producto, cantidad, descontado }) => ({
+      titulo,
+      producto,
+      faltan: cantidad - descontado,
+    }));
 }
 
 const enumerar = new Intl.ListFormat("es-AR");
 
+/** "faltó 1 de Whey" o "faltaron 3 de Whey y 1 de Creatina". */
+function queFalto(lista: Faltante[], nombre: "titulo" | "producto"): string {
+  const verbo = lista.length === 1 && lista[0].faltan === 1 ? "faltó" : "faltaron";
+  return `${verbo} ${enumerar.format(lista.map((f) => `${f.faltan} de ${f[nombre]}`))}`;
+}
+
 export function avisoFaltantes(lista: Faltante[]): string | null {
   if (lista.length === 0) return null;
-  const verbo = lista.length === 1 && lista[0].faltan === 1 ? "faltó" : "faltaron";
-  const detalle = enumerar.format(lista.map(({ titulo, faltan }) => `${faltan} de ${titulo}`));
-  return `No alcanzaba el stock: ${verbo} ${detalle}. Revisá cuántos quedan.`;
+  return `No alcanzaba el stock: ${queFalto(lista, "titulo")}. Revisá cuántos quedan.`;
+}
+
+/** Corto, para la tarjeta de la lista: el sabor y el tamaño ya están en el renglón de arriba. */
+export function textoFaltantes(lista: Faltante[]): string | null {
+  if (lista.length === 0) return null;
+  const texto = queFalto(lista, "producto");
+  return `${texto[0].toUpperCase()}${texto.slice(1)}.`;
 }
 
 /** Cómo salió el mail al cliente. Null: ese cambio no manda ninguno. */

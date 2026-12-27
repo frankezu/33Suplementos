@@ -235,13 +235,19 @@ html:has(.panel-admin) {
      son fijos. Se suman 16 px porque el navegador trae a la vista el renglón que se escribe, no el
      recuadro. Con más, escribir en un campo que ya se ve entero correría la página. */
   html:has(.barra-guardar) {
-    scroll-padding-block: 7.25rem 5.3125rem;
+    scroll-padding-block: 7.25rem 1rem;
   }
-  /* Con poca altura la barra no queda fija. */
-  @media (max-height: 30rem) {
-    html:has(.barra-guardar) {
-      scroll-padding-bottom: 1rem;
+  /* Lo de la barra, solo mientras se escribe en su formulario: en otro de la misma página ya no
+     está, y con poca altura no queda fija. */
+  @media not (max-height: 30rem) {
+    html:has(form:focus-within .barra-guardar) {
+      scroll-padding-bottom: 5.3125rem;
     }
+  }
+  /* Las ayudas del panel no terminan con una palabra sola. Va acá y no en `MarcoCampo`, que también
+     lo usa la tienda. */
+  .panel-admin [id$="-ayuda"] {
+    text-wrap: pretty;
   }
   /* Los links a una parte de la misma página se deslizan, salvo que se pida menos movimiento. */
   @media (prefers-reduced-motion: no-preference) {

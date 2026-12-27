@@ -1,14 +1,14 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
-const { guardarTienda, guardarCategoria } = vi.hoisted(() => ({
+const { guardarTienda, guardarCategorias } = vi.hoisted(() => ({
   guardarTienda: vi.fn(),
-  guardarCategoria: vi.fn(),
+  guardarCategorias: vi.fn(),
 }));
-vi.mock("@/lib/admin/tienda", () => ({ guardarTienda, guardarCategoria }));
+vi.mock("@/lib/admin/tienda", () => ({ guardarTienda, guardarCategorias }));
 vi.mock("@/lib/admin/sesion", () => ({ leerAdmin: async () => "admin@example.com" }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-import { guardarCategoriaAdmin, guardarDatosTienda } from "./acciones";
+import { guardarCategoriasAdmin, guardarDatosTienda } from "./acciones";
 
 const antes = {
   descuentoTransferencia: 10,
@@ -62,13 +62,26 @@ test("sin lo de antes no guarda", async () => {
   expect(guardarTienda).not.toHaveBeenCalled();
 });
 
-test("guarda la categoría validada", async () => {
-  const categoria = { id: null, nombre: " Vitaminas ", orden: "4", gramosScoop: "" };
-  expect(await guardarCategoriaAdmin(categoria)).toEqual({ ok: true, datos: null });
-  expect(guardarCategoria).toHaveBeenCalledWith({
-    id: null,
-    nombre: "Vitaminas",
-    orden: 4,
-    gramosScoop: null,
+test("guarda las categorías validadas", async () => {
+  const lista = [
+    { id: 2, nombre: "Creatina", orden: "1", gramosScoop: "5" },
+    { id: null, nombre: " Vitaminas ", orden: "4", gramosScoop: "" },
+  ];
+  expect(await guardarCategoriasAdmin(lista)).toEqual({ ok: true, datos: null });
+  expect(guardarCategorias).toHaveBeenCalledWith([
+    { id: 2, nombre: "", orden: 1, gramosScoop: 5 },
+    { id: null, nombre: "Vitaminas", orden: 4, gramosScoop: null },
+  ]);
+});
+
+test("si una categoría está mal, no guarda ninguna y dice cuál", async () => {
+  const lista = [
+    { id: 2, nombre: "Creatina", orden: "1", gramosScoop: "5" },
+    { id: 3, nombre: "Pre-entreno", orden: "x", gramosScoop: "" },
+  ];
+  expect(await guardarCategoriasAdmin(lista)).toMatchObject({
+    ok: false,
+    campos: { "1.orden": "Escribí un número entero, de 1 a 999." },
   });
+  expect(guardarCategorias).not.toHaveBeenCalled();
 });

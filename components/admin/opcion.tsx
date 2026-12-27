@@ -122,7 +122,8 @@ export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: Op
             frenarDobleToque(evento);
             onSacar();
           }}
-          className={BOTON_CANCELAR}
+          // El margen deja el ícono alineado con lo de arriba.
+          className={cn(BOTON_CANCELAR, "-ml-2")}
         >
           <Trash2 aria-hidden />
           Eliminar opción

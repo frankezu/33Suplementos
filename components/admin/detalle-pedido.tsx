@@ -3,6 +3,7 @@
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/admin/aviso";
+import { FilaGuardar } from "@/components/admin/barra-guardar";
 import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
 import { ANCHO_TEXTO, BOTON_SECUNDARIO, TARJETA } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
@@ -67,7 +68,7 @@ function ComoSalio({ cambio, error }: { cambio: AvisoDeCambio | null; error: str
 
 export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoProps) {
   const { id, estado } = pedido;
-  const { guardando, error, guardar } = useGuardar();
+  const { guardando, pasandoA, error, guardar } = useGuardar();
   // El error se muestra al lado del botón que se tocó.
   const [tocado, setTocado] = useState<Lugar>("estado");
   // El resultado queda donde salió aunque después se toque otra cosa, como guardar las notas.
@@ -84,6 +85,8 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
     if (notas.trim() === recibidas.trim()) setNotas(pedido.notas);
   }
 
+  // Si se siguió escribiendo mientras se guardaba, lo último no se guardó.
+  const lasGuardo = guardadas === notas;
   const pasos = PASOS_PEDIDO[estado];
   const numero = completarNumero(pedido.whatsapp);
   const whatsapp = linkWhatsApp(numero, textoAlCliente(pedido.nombre, id));
@@ -95,6 +98,7 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
     guardar(
       () => cambiar({ id, desde: estado, hasta }),
       (datos) => setCambio({ ...avisoDeCambio(id, hasta, datos), lugar }),
+      hasta,
     );
   }
 
@@ -147,6 +151,7 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
         <PasosPedido
           pasos={pasos.filter(({ tipo }) => tipo !== "cancelar")}
           guardando={guardando}
+          pasandoA={pasandoA}
           onPaso={pasarA}
         />
         <ComoSalio
@@ -168,16 +173,26 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
           }}
           className={cn(CLASES_CAMPO_SUELTO, "h-auto py-3")}
         />
-        <button
-          type="submit"
-          disabled={guardando}
-          className={cn(BOTON_SECUNDARIO, ANCHO_TEXTO)}
+        <FilaGuardar
+          // La base las guarda sin espacios de más: agregar uno no es un cambio.
+          sinGuardar={notas.trim() !== pedido.notas.trim()}
+          guardado={lasGuardo}
+          // Angosto, para que "Guardado" entre al lado a 320 px.
+          className="gap-2 [&>button]:w-auto [&>button]:px-2 min-[380px]:[&>button]:px-4"
         >
-          <Check aria-hidden strokeWidth={2.5} className="text-pagado" />
-          Guardar notas
-        </button>
-        <Aviso tipo="bien">{/* Si se siguió escribiendo mientras se guardaba, lo último no se guardó. */}
-          {guardadas === notas && "Notas guardadas."}</Aviso>
+          <button
+            type="submit"
+            disabled={guardando}
+            className={cn(BOTON_SECUNDARIO, ANCHO_TEXTO)}
+          >
+            <Check aria-hidden strokeWidth={2.5} className="text-pagado" />
+            Guardar notas
+          </button>
+        </FilaGuardar>
+        {/* A la vista va al lado del botón: así guardar no corre nada. */}
+        <p role="status" className="sr-only">
+          {lasGuardo && "Notas guardadas."}
+        </p>
         <Aviso>{tocado === "notas" && error}</Aviso>
         {tocado === "notas" && error === SIN_SESION && <EntrarEnOtraPestana />}
       </form>
@@ -186,6 +201,7 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
         <PasosPedido
           pasos={pasos.filter(({ tipo }) => tipo === "cancelar")}
           guardando={guardando}
+          pasandoA={pasandoA}
           onPaso={pasarA}
         />
         <ComoSalio

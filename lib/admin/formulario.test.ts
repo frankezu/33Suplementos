@@ -1,18 +1,26 @@
 import { describe, expect, test } from "vitest";
 import {
+  antesDeGuardar,
   aValores,
   avisoDeFotos,
   avisoVisible,
+  categoriasCambiadas,
+  categoriasEnForm,
+  cambioLaTienda,
   fallosTrasGuardar,
   opcionNueva,
+  porCategoria,
   porClave,
   siguienteNueva,
   sinCampo,
   sinError,
+  sumarSinConfirmar,
   valoresDeTienda,
 } from "./formulario";
+import type { ConfigTienda } from "@/lib/config";
 import type { ProductoAdmin } from "./productos";
-import { camposConError, productoSchema, tiendaSchema } from "./validaciones";
+import type { CategoriaAdmin } from "./tienda";
+import { camposCambiados, camposConError, categoriasSchema, productoSchema, tiendaSchema } from "./validaciones";
 
 const PRODUCTO: ProductoAdmin = {
   id: 7,
@@ -205,6 +213,105 @@ describe("valoresDeTienda", () => {
       expect(tiendaSchema.parse(valores).whatsappTienda).toBe(whatsappTienda);
     },
   );
+
+  test("hay cambios si algo está escrito distinto, y deshacerlo a mano los saca", () => {
+    const valores = valoresDeTienda(config);
+    expect(cambioLaTienda(config, valores)).toBe(false);
+    expect(cambioLaTienda(config, { ...valores, descuentoTransferencia: "15" })).toBe(true);
+    expect(cambioLaTienda(config, { ...valores, instagram: "@usuario" })).toBe(true);
+    expect(cambioLaTienda(config, { ...valores, descuentoTransferencia: "10" })).toBe(false);
+  });
+
+  describe("cuando se corta la respuesta de un guardado", () => {
+    const otro = { ...config, whatsappTienda: "5491187654321" };
+    const sinConfirmar = sumarSinConfirmar(config, {}, otro);
+    /** Los campos que el servidor va a escribir. */
+    const seEscribe = (pendientes: Partial<ConfigTienda>, datos: ConfigTienda) =>
+      camposCambiados(antesDeGuardar(config, pendientes, datos), datos);
+
+    test("deshacer el cambio lo vuelve a escribir", () => {
+      expect(seEscribe(sinConfirmar, config)).toEqual(["whatsappTienda"]);
+    });
+
+    test("reintentar lo mismo, también", () => {
+      expect(seEscribe(sinConfirmar, otro)).toEqual(["whatsappTienda"]);
+    });
+
+    test("sigue pendiente aunque también se corte al deshacerlo", () => {
+      const despues = sumarSinConfirmar(config, sinConfirmar, config);
+      expect(seEscribe(despues, config)).toEqual(["whatsappTienda"]);
+    });
+
+    test("lo que no se había tocado no se escribe", () => {
+      expect(seEscribe({}, config)).toEqual([]);
+      expect(seEscribe(sinConfirmar, { ...config, titular: "Otra persona" })).toEqual([
+        "titular",
+        "whatsappTienda",
+      ]);
+    });
+
+    test("la cuenta va como estaba: el servidor la compara con la de la base", () => {
+      const cuenta = { ...config, alias: "otro.alias", cvu: "1", titular: "Otra persona" };
+      const pendientes = sumarSinConfirmar(config, {}, cuenta);
+      expect(pendientes).not.toEqual({});
+      expect(antesDeGuardar(config, pendientes, config)).toEqual(config);
+    });
+  });
+});
+
+describe("categorías", () => {
+  const CATEGORIAS: CategoriaAdmin[] = [
+    { id: 4, nombre: "Proteína", orden: 1, gramosScoop: 32.5 },
+    { id: 2, nombre: "Creatina", orden: 2, gramosScoop: 5 },
+    { id: 9, nombre: "Vitaminas", orden: null, gramosScoop: null },
+  ];
+
+  test("muestra lo guardado, con lo escrito encima", () => {
+    expect(categoriasEnForm(CATEGORIAS, { 2: { orden: "7" }, 9: { gramosScoop: "1" } })).toEqual([
+      { id: 4, nombre: "Proteína", orden: "1", gramosScoop: "32,5" },
+      { id: 2, nombre: "Creatina", orden: "7", gramosScoop: "5" },
+      { id: 9, nombre: "Vitaminas", orden: "", gramosScoop: "1" },
+    ]);
+  });
+
+  test("solo las que cambiaron", () => {
+    expect(categoriasCambiadas(CATEGORIAS, {})).toEqual([]);
+    expect(
+      categoriasCambiadas(CATEGORIAS, { 2: { orden: "" }, 9: { gramosScoop: "1" } }),
+    ).toEqual([
+      { id: 2, nombre: "Creatina", orden: "", gramosScoop: "5" },
+      { id: 9, nombre: "Vitaminas", orden: "", gramosScoop: "1" },
+    ]);
+  });
+
+  test("lo que se deshizo a mano no cuenta, ni lo de una que ya no está", () => {
+    const escrito = { 4: { orden: "1", gramosScoop: "32,5" }, 77: { orden: "3" } };
+    expect(categoriasCambiadas(CATEGORIAS, escrito)).toEqual([]);
+  });
+
+  test("las que quedaron sin confirmar se envían aunque se haya deshecho el cambio", () => {
+    // El guardado falló a la mitad: lo que hay en la base puede no ser lo que se ve.
+    expect(categoriasCambiadas(CATEGORIAS, { 4: { orden: "1" } }, [4, 77])).toEqual([
+      { id: 4, nombre: "Proteína", orden: "1", gramosScoop: "32,5" },
+    ]);
+    expect(
+      categoriasCambiadas(CATEGORIAS, { 2: { orden: "7" } }, [4, 2]).map(({ id }) => id),
+    ).toEqual([4, 2]);
+  });
+
+  test("cada error va a su categoría: su lugar en lo enviado no es el de la tabla", () => {
+    const nueva = { id: null, nombre: "", orden: "", gramosScoop: "" };
+    const enviadas = [
+      ...categoriasCambiadas(CATEGORIAS, { 2: { orden: "3" }, 9: { orden: "0" } }),
+      nueva,
+    ];
+    const campos = camposConError(categoriasSchema.safeParse(enviadas).error!);
+    expect(campos).toHaveProperty(["1.orden"]);
+    expect(porCategoria(campos, enviadas)).toEqual({
+      "9.orden": "Escribí un número entero, de 1 a 999.",
+      "nueva.nombre": "Completá este dato.",
+    });
+  });
 });
 
 test("sinError borra solo el del campo que se tocó", () => {

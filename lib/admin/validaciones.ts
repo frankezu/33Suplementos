@@ -16,6 +16,10 @@ export const GUARDADO_SIN_LEER =
 export const PRODUCTO_REPETIDO =
   "Ya hay un producto con esa marca, línea y nombre. Buscalo en la lista.";
 
+export const CATEGORIA_REPETIDA = "Ya hay una categoría con ese nombre.";
+
+export const SIN_CAMBIOS = "Sin cambios.";
+
 export const MAXIMO_OPCIONES = 50;
 
 /** La base guarda `integer`: con este tope ningún número se pasa. */
@@ -339,6 +343,7 @@ export function preguntasDeTienda(antes: ConfigTienda, nueva: ConfigTienda): str
 }
 
 const NOMBRE_DE_CATEGORIA = 40;
+const MAXIMO_CATEGORIAS = 50;
 const ORDEN = "Escribí un número entero, de 1 a 999.";
 
 export const categoriaSchema = z
@@ -368,3 +373,9 @@ export const categoriaSchema = z
   });
 
 export type CategoriaValidada = z.infer<typeof categoriaSchema>;
+
+/** Las que cambiaron, juntas. La ruta de un error empieza por su lugar en la lista: `1.orden`. */
+export const categoriasSchema = z
+  .array(categoriaSchema)
+  .min(1, SIN_CAMBIOS)
+  .max(MAXIMO_CATEGORIAS, `Podés guardar hasta ${MAXIMO_CATEGORIAS} categorías.`);

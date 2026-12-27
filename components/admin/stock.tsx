@@ -103,7 +103,9 @@ export function Stock({ id, nombre, precio, antes, stock, cambiar, children }: S
           onChange={(e) => setEscrito(e.target.value)}
           onBlur={guardarEscrito}
           onKeyDown={(e) => {
-            if (e.key === "Enter") guardarEscrito();
+            // Al salir se guarda. Si el foco quedara, el próximo toque no selecciona el número y lo
+            // nuevo se escribe al lado: 300 sobre 3 daba 3300.
+            if (e.key === "Enter") e.currentTarget.blur();
           }}
           className={cn(
             "h-11 w-14 shrink-0 rounded-lg border border-campo bg-fondo/40 text-center text-lg font-bold outline-none focus-visible:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave/50",

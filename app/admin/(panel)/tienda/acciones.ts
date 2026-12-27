@@ -2,10 +2,10 @@
 
 import { z } from "zod";
 import { conAdmin } from "@/lib/admin/accion";
-import { guardarCategoria, guardarTienda } from "@/lib/admin/tienda";
-import { categoriaSchema, tiendaSchema } from "@/lib/admin/validaciones";
+import { guardarCategorias, guardarTienda } from "@/lib/admin/tienda";
+import { categoriasSchema, tiendaSchema } from "@/lib/admin/validaciones";
 
-// Con lo que se abrió el formulario. Va sin recortar: la cuenta se compara con la de la base.
+// Lo que el formulario cree que hay en la base. Va sin recortar: la cuenta se compara con la de ahí.
 const conAntes = z.object({
   antes: z.object({
     descuentoTransferencia: z.number(),
@@ -29,9 +29,9 @@ export async function guardarDatosTienda(entrada: unknown) {
   );
 }
 
-export async function guardarCategoriaAdmin(entrada: unknown) {
-  return conAdmin(categoriaSchema, entrada, async (categoria) => {
-    await guardarCategoria(categoria);
+export async function guardarCategoriasAdmin(entrada: unknown) {
+  return conAdmin(categoriasSchema, entrada, async (categorias) => {
+    await guardarCategorias(categorias);
     return null;
   });
 }

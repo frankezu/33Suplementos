@@ -3,6 +3,7 @@ import {
   camposCambiados,
   camposConError,
   categoriaSchema,
+  categoriasSchema,
   preguntasDePrecio,
   preguntasDeTienda,
   productoSchema,
@@ -481,6 +482,40 @@ describe("categoriaSchema", () => {
     expect(erroresCategoria({ gramosScoop })).toEqual({
       gramosScoop: "Escribí los gramos de un scoop. Ejemplo: 32,5",
     });
+  });
+});
+
+describe("categoriasSchema", () => {
+  const fila = (cambios: object = {}) => ({
+    id: 1,
+    nombre: "Proteína",
+    orden: "1",
+    gramosScoop: "",
+    ...cambios,
+  });
+  const erroresDeLista = (lista: unknown) => {
+    const resultado = categoriasSchema.safeParse(lista);
+    return resultado.success ? {} : camposConError(resultado.error);
+  };
+
+  test("valida cada una como siempre", () => {
+    expect(categoriasSchema.parse([fila(), fila({ id: null, nombre: " Vitaminas " })])).toEqual([
+      { id: 1, nombre: "", orden: 1, gramosScoop: null },
+      { id: null, nombre: "Vitaminas", orden: 1, gramosScoop: null },
+    ]);
+  });
+
+  test("el error lleva el lugar de la fila", () => {
+    expect(erroresDeLista([fila(), fila({ id: 2, orden: "0" })])).toEqual({
+      "1.orden": "Escribí un número entero, de 1 a 999.",
+    });
+  });
+
+  test("de 1 a 50", () => {
+    const lista = (cuantas: number) => Array.from({ length: cuantas }, (_, i) => fila({ id: i + 1 }));
+    expect(erroresDeLista([])).toEqual({ "": "Sin cambios." });
+    expect(erroresDeLista(lista(50))).toEqual({});
+    expect(erroresDeLista(lista(51))).toEqual({ "": "Podés guardar hasta 50 categorías." });
   });
 });
 

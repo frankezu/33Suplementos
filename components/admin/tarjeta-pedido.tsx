@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { Aviso } from "@/components/admin/aviso";
 import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
@@ -13,7 +13,9 @@ import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/
 import { FOCO } from "@/components/layout/foco";
 import {
   direccionDePedido,
+  faltantes,
   PASOS_PEDIDO,
+  textoFaltantes,
   type Cambio,
   type EstadoPedido,
   type PedidoDeLista,
@@ -35,12 +37,13 @@ type TarjetaPedidoProps = {
 /** Un pedido en la lista: lo justo para cobrarlo o entregarlo sin abrirlo. */
 export function TarjetaPedido({ pedido, conEstado, cambiar, onCambio }: TarjetaPedidoProps) {
   const { id, estado } = pedido;
-  const { guardando, error, guardar } = useGuardar();
+  const { guardando, pasandoA, error, guardar } = useGuardar();
   const whatsapp = linkWhatsApp(
     completarNumero(pedido.whatsapp),
     textoAlCliente(pedido.nombre, id),
   );
   const pasos = PASOS_PEDIDO[estado].filter((paso) => paso.tipo === "principal");
+  const falto = textoFaltantes(faltantes(pedido));
 
   return (
     <article className={cn(TARJETA, "group")}>
@@ -72,6 +75,12 @@ export function TarjetaPedido({ pedido, conEstado, cambiar, onCambio }: TarjetaP
           </li>
         ))}
       </ul>
+      {falto && (
+        <p className="flex gap-1.5 text-sm font-bold text-pendiente">
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span className="min-w-0 wrap-break-word">{falto}</span>
+        </p>
+      )}
       <div className="flex items-center justify-between gap-2">
         {/* Al confirmar, "No" ocupa su lugar. */}
         <div className="group-has-data-confirmando:hidden">
@@ -80,11 +89,13 @@ export function TarjetaPedido({ pedido, conEstado, cambiar, onCambio }: TarjetaP
         <PasosPedido
           pasos={pasos}
           guardando={guardando}
+          pasandoA={pasandoA}
           aLaDerecha
           onPaso={(hasta) =>
             guardar(
               () => cambiar({ id, desde: estado, hasta }),
               (cambio) => onCambio(hasta, cambio),
+              hasta,
             )
           }
         />

@@ -8,10 +8,10 @@ import { BOTON_GUARDAR, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 
 /**
- * El primer campo con error, el aviso de cómo salió o el botón de guardar. `barra`: el mismo botón
- * en la barra fija. Si ya está a la vista, la página no se desplaza.
+ * El primer campo con error, el aviso de cómo salió o el botón de guardar (`barra`). Si el botón ya
+ * está a la vista, la página no se desplaza.
  */
-type Destino = "error" | "resultado" | "guardar" | "barra";
+type Destino = "error" | "resultado" | "barra";
 
 function entera(elemento: HTMLElement) {
   const { top, bottom } = elemento.getBoundingClientRect();
@@ -33,8 +33,7 @@ export function useEnfocar(guardando: boolean, inicial: Destino | null = null) {
       destino === "error"
         ? formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
         : null;
-    const alBoton = destino === "guardar" || destino === "barra";
-    const elemento = campo ?? (alBoton ? botonGuardar.current : resultado.current);
+    const elemento = campo ?? (destino === "barra" ? botonGuardar.current : resultado.current);
     elemento?.focus({ preventScroll: true });
     if (destino !== "barra") elemento?.scrollIntoView({ block: "center" });
     else if (elemento && !entera(elemento)) elemento.scrollIntoView({ block: "nearest" });
@@ -46,6 +45,43 @@ export function useEnfocar(guardando: boolean, inicial: Destino | null = null) {
   };
 
   return { formulario, resultado, botonGuardar, enfocar };
+}
+
+type AvisosProps = {
+  /** El `resultado` de `useEnfocar`. */
+  destino: React.Ref<HTMLDivElement>;
+  /** Si hay algo a la vista. */
+  hay: boolean;
+  /** Falta la respuesta del servidor. */
+  esperando: boolean;
+  /** Los avisos. Con `false` van vacíos, pero siguen en la página. */
+  children: (seVen: boolean) => React.ReactNode;
+};
+
+/**
+ * Cómo salió. Lo que se decía sigue a la vista hasta la respuesta: si se fuera antes, la página se
+ * correría.
+ */
+export function Avisos({ destino, hay, esperando, children }: AvisosProps) {
+  return (
+    <>
+      {/* Mientras se espera, una copia más tenue de lo que se decía, que no se puede tocar. */}
+      {esperando && hay && (
+        <div inert className="flex flex-col gap-2 opacity-50">
+          {children(true)}
+        </div>
+      )}
+      {/* Sin nada que decir no ocupa lugar, pero los avisos siguen en la página. Al esperar quedan
+          vacíos: así el lector de pantalla anuncia la respuesta aunque diga lo mismo que antes. */}
+      <div
+        ref={destino}
+        tabIndex={-1}
+        className={hay && !esperando ? "flex flex-col gap-2 outline-none" : "contents"}
+      >
+        {children(!esperando)}
+      </div>
+    </>
+  );
 }
 
 type PreguntaProps = {

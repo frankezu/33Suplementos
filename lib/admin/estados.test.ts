@@ -9,13 +9,14 @@ import {
   leerEstado,
   leerNumero,
   PASOS_PEDIDO,
+  textoFaltantes,
   type PedidoAdmin,
 } from "./estados";
 
-const item = (titulo: string, cantidad: number, descontado: number) => ({
+const item = (producto: string, cantidad: number, descontado: number) => ({
   varianteId: 1,
-  titulo,
-  producto: titulo,
+  titulo: `${producto} Chocolate`,
+  producto,
   detalle: "Star Nutrition · 1 kg",
   cantidad,
   subtotal: 1000,
@@ -56,30 +57,36 @@ describe("faltantes", () => {
 
   test("lo que no alcanzó es la cantidad menos lo descontado", () => {
     expect(faltantes(pedido(true, [item("Whey", 5, 2), item("Creatina", 1, 1)]))).toEqual([
-      { titulo: "Whey", faltan: 3 },
+      { titulo: "Whey Chocolate", producto: "Whey", faltan: 3 },
     ]);
   });
 });
 
-describe("avisoFaltantes", () => {
+describe("avisoFaltantes y textoFaltantes", () => {
+  const whey = { titulo: "Whey Chocolate", producto: "Whey" };
+  const creatina = { titulo: "Creatina 300 g", producto: "Creatina" };
+
   test("sin faltantes no hay aviso", () => {
     expect(avisoFaltantes([])).toBeNull();
+    expect(textoFaltantes([])).toBeNull();
   });
 
   test.each([
-    [[{ titulo: "Whey", faltan: 3 }], "faltaron 3 de Whey"],
-    [[{ titulo: "Whey", faltan: 1 }], "faltó 1 de Whey"],
+    [[{ ...whey, faltan: 3 }], "faltaron 3 de Whey Chocolate", "Faltaron 3 de Whey."],
+    [[{ ...whey, faltan: 1 }], "faltó 1 de Whey Chocolate", "Faltó 1 de Whey."],
     [
       [
-        { titulo: "Whey", faltan: 3 },
-        { titulo: "Creatina", faltan: 1 },
+        { ...whey, faltan: 3 },
+        { ...creatina, faltan: 1 },
       ],
-      "faltaron 3 de Whey y 1 de Creatina",
+      "faltaron 3 de Whey Chocolate y 1 de Creatina 300 g",
+      "Faltaron 3 de Whey y 1 de Creatina.",
     ],
-  ])("dice qué faltó", (lista, detalle) => {
+  ])("dicen qué faltó: el de la lista, corto", (lista, detalle, corto) => {
     expect(avisoFaltantes(lista)).toBe(
       `No alcanzaba el stock: ${detalle}. Revisá cuántos quedan.`,
     );
+    expect(textoFaltantes(lista)).toBe(corto);
   });
 });
 
@@ -97,7 +104,7 @@ describe("avisoDeCambio", () => {
   });
 
   test("si no alcanzaba el stock, también lo dice", () => {
-    const cambio = { faltantes: [{ titulo: "Whey", faltan: 1 }], mail: null };
+    const cambio = { faltantes: [{ titulo: "Whey", producto: "Whey", faltan: 1 }], mail: null };
     expect(avisoDeCambio(12, "retirado", cambio)).toEqual({
       tipo: "ojo",
       texto:

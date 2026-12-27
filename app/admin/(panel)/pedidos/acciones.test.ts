@@ -50,11 +50,14 @@ describe("cambiarEstadoPedido", () => {
   test("cambia el estado y devuelve lo que no alcanzó", async () => {
     leerPedido.mockResolvedValue({
       stockDescontado: true,
-      items: [{ titulo: "Whey", cantidad: 5, descontado: 2 }],
+      items: [{ titulo: "Whey Chocolate", producto: "Whey", cantidad: 5, descontado: 2 }],
     });
     expect(await cambiarEstadoPedido(paso)).toEqual({
       ok: true,
-      datos: { faltantes: [{ titulo: "Whey", faltan: 3 }], mail: "enviado" },
+      datos: {
+        faltantes: [{ titulo: "Whey Chocolate", producto: "Whey", faltan: 3 }],
+        mail: "enviado",
+      },
     });
     expect(cambiarEstado).toHaveBeenCalledExactlyOnceWith(paso);
     expect(leerPedido).toHaveBeenCalledExactlyOnceWith(12);

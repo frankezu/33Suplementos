@@ -8,6 +8,7 @@ import {
   cambioElWhatsapp,
   cambioLaCuenta,
   camposCambiados,
+  CATEGORIA_REPETIDA,
   type CategoriaValidada,
 } from "@/lib/admin/validaciones";
 import { porOrden } from "@/lib/catalogo/orden";
@@ -49,9 +50,9 @@ export async function leerTienda(): Promise<ConfigTienda> {
 }
 
 /**
- * `antes` es con lo que se abrió el formulario. Se escribe solo lo que cambió ahí, para no pisar
- * lo que se haya guardado desde otro teléfono; y si la cuenta en la base ya es otra, no se guarda
- * nada. Devuelve cómo quedó. Si cambia la cuenta o el WhatsApp, avisa por mail.
+ * `antes` es lo que el formulario cree que hay en la base. Se escribe solo lo que es distinto de
+ * eso, para no pisar lo que se haya guardado desde otro teléfono; y si la cuenta en la base ya es
+ * otra, no se guarda nada. Devuelve cómo quedó. Si cambia la cuenta o el WhatsApp, avisa por mail.
  */
 export async function guardarTienda(
   t: ConfigTienda,
@@ -126,35 +127,49 @@ export async function listarCategorias(): Promise<CategoriaAdmin[]> {
     .sort(porOrden);
 }
 
-const REPETIDA = "Ya hay una categoría con ese nombre.";
+const claveDeNombre = (nombre: string) =>
+  nombre.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
+
+/** La base solo frena el nombre idéntico: "proteína" y "Proteína" las dejaría pasar. */
+async function frenarRepetidas(nuevas: CategoriaValidada[]): Promise<void> {
+  if (nuevas.length === 0) return;
+  const { data, error } = await getSupabase().from("categorias").select("nombre");
+  if (error) throw errorDeBase("leer las categorías", error);
+  const claves = new Set(data.map(({ nombre }) => claveDeNombre(nombre)));
+  for (const { nombre } of nuevas) {
+    if (claves.has(claveDeNombre(nombre))) throw new ErrorParaMostrar(CATEGORIA_REPETIDA);
+    claves.add(claveDeNombre(nombre));
+  }
+}
 
 /** Sin id crea una; con id cambia su orden y sus gramos. */
-export async function guardarCategoria(c: CategoriaValidada): Promise<void> {
-  const supabase = getSupabase();
+async function guardarCategoria(c: CategoriaValidada): Promise<void> {
+  const tabla = getSupabase().from("categorias");
   const cambios = { orden: c.orden, gramos_scoop: c.gramosScoop };
 
-  if (c.id !== null) {
-    const { data, error } = await supabase
-      .from("categorias")
-      .update(cambios)
-      .eq("id", c.id)
-      .select("id");
+  if (c.id === null) {
+    const { error } = await tabla.insert({ nombre: c.nombre, ...cambios });
+    if (error?.code === "23505") throw new ErrorParaMostrar(CATEGORIA_REPETIDA);
     if (error) throw errorDeBase("guardar la categoría", error);
-    if (data.length === 0) {
-      throw new ErrorParaMostrar("Esa categoría ya no existe. Recargá la página.");
-    }
     return;
   }
 
-  // La base solo frena el nombre idéntico: "proteína" y "Proteína" las dejaría pasar.
-  const existentes = await supabase.from("categorias").select("nombre");
-  if (existentes.error) throw errorDeBase("leer las categorías", existentes.error);
-  const clave = (nombre: string) => nombre.trim().replace(/\s+/g, " ").toLocaleLowerCase("es");
-  if (existentes.data.some(({ nombre }) => clave(nombre) === clave(c.nombre))) {
-    throw new ErrorParaMostrar(REPETIDA);
-  }
-
-  const { error } = await supabase.from("categorias").insert({ nombre: c.nombre, ...cambios });
-  if (error?.code === "23505") throw new ErrorParaMostrar(REPETIDA);
+  const { data, error } = await tabla.update(cambios).eq("id", c.id).select("id");
   if (error) throw errorDeBase("guardar la categoría", error);
+  if (data.length === 0) {
+    throw new ErrorParaMostrar("Esa categoría ya no existe. Recargá la página.");
+  }
+}
+
+/**
+ * Una por una, y si una falla no sigue: reintentar es seguro. El nombre repetido, que es el error
+ * más probable, se revisa antes de escribir. Las nuevas van al final por lo mismo: crear es lo
+ * único que no se puede repetir.
+ */
+export async function guardarCategorias(lista: CategoriaValidada[]): Promise<void> {
+  const nuevas = lista.filter(({ id }) => id === null);
+  await frenarRepetidas(nuevas);
+  for (const categoria of [...lista.filter(({ id }) => id !== null), ...nuevas]) {
+    await guardarCategoria(categoria);
+  }
 }

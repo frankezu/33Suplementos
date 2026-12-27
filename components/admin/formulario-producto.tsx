@@ -13,7 +13,7 @@ import {
   TARJETA,
   TITULO_BLOQUE,
 } from "@/components/admin/clases";
-import { EntrarEnOtraPestana, Pregunta, useEnfocar } from "@/components/admin/guardado";
+import { Avisos, EntrarEnOtraPestana, Pregunta, useEnfocar } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
 import { Casilla, Opcion } from "@/components/admin/opcion";
 import { SubirFoto, type SubirFotoAccion } from "@/components/admin/subir-foto";
@@ -179,7 +179,6 @@ export function FormularioProducto({
 
   function enviar() {
     setPreguntas([]);
-    // Lo que se decía sigue a la vista hasta la respuesta: si se fuera ahora, la página se correría.
     setEsperando(true);
     iniciar(async () => {
       const version = base?.version ?? null;
@@ -230,7 +229,6 @@ export function FormularioProducto({
   // Con la pregunta abierta hay un solo botón que guarda.
   const hayBarra = preguntas.length === 0 && !sinLeer;
 
-  const hayAvisos = !!aviso || guardado;
   const avisos = (seVen: boolean) => (
     <>
       <Aviso>{seVen && aviso}</Aviso>
@@ -361,7 +359,7 @@ export function FormularioProducto({
               ))}
             </select>
           </MarcoCampo>
-          <MarcoCampo id="descripcion" etiqueta="Descripción" error={errores.descripcion}>
+          <MarcoCampo id="descripcion" etiqueta="Descripción (opcional)" error={errores.descripcion}>
             <textarea
               id="descripcion"
               rows={4}
@@ -381,7 +379,7 @@ export function FormularioProducto({
           </MarcoCampo>
           <Campo
             id="gramosScoop"
-            etiqueta="Gramos por scoop"
+            etiqueta="Gramos por scoop (opcional)"
             ayuda="Solo si el envase dice otra medida que la de la categoría."
             inputMode="decimal"
             autoComplete="off"
@@ -468,21 +466,9 @@ export function FormularioProducto({
           </button>
         )}
 
-        {/* Mientras se espera, una copia más tenue de lo que se decía, que no se puede tocar. */}
-        {esperando && hayAvisos && (
-          <div inert className="flex flex-col gap-2 opacity-50">
-            {avisos(true)}
-          </div>
-        )}
-        {/* Sin nada que decir no ocupa lugar, pero los avisos siguen en la página. Al esperar quedan
-            vacíos: así el lector de pantalla anuncia la respuesta aunque diga lo mismo que antes. */}
-        <div
-          ref={resultado}
-          tabIndex={-1}
-          className={hayAvisos && !esperando ? "flex flex-col gap-2 outline-none" : "contents"}
-        >
-          {avisos(!esperando)}
-        </div>
+        <Avisos destino={resultado} hay={!!aviso || guardado} esperando={esperando}>
+          {avisos}
+        </Avisos>
 
         {preguntas.length > 0 && (
           <Pregunta

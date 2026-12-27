@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { guardarCategoriaAdmin, guardarDatosTienda } from "@/app/admin/(panel)/tienda/acciones";
+import { guardarCategoriasAdmin, guardarDatosTienda } from "@/app/admin/(panel)/tienda/acciones";
 import { Categorias } from "@/components/admin/categorias";
 import { FormularioTienda } from "@/components/admin/formulario-tienda";
 import { exigirAdmin } from "@/lib/admin/sesion";
@@ -17,7 +17,7 @@ export default async function Tienda() {
         <h1 className="font-titulo text-2xl font-bold tracking-tight">Ajustes</h1>
         <FormularioTienda tienda={tienda} guardar={guardarDatosTienda} />
       </div>
-      <Categorias categorias={categorias} guardar={guardarCategoriaAdmin} />
+      <Categorias categorias={categorias} guardar={guardarCategoriasAdmin} />
     </div>
   );
 }

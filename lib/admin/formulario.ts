@@ -1,8 +1,9 @@
-// Sin `server-only`: lo usa el formulario de producto, en el navegador.
+// Sin `server-only`: lo usan los formularios de producto y de ajustes, en el navegador.
 import { escribirNumero } from "@/lib/admin/numeros";
 import type { ProductoAdmin } from "@/lib/admin/productos";
+import type { CategoriaAdmin } from "@/lib/admin/tienda";
 import type { ConfigTienda } from "@/lib/config";
-import { REVISA_LOS_DATOS } from "@/lib/admin/validaciones";
+import { camposCambiados, REVISA_LOS_DATOS } from "@/lib/admin/validaciones";
 import { textoTelefono } from "@/lib/contacto";
 
 export type OpcionEnForm = {
@@ -79,6 +80,9 @@ export function siguienteNueva(opciones: OpcionEnForm[]): number {
   return Math.max(0, ...numeros) + 1;
 }
 
+/** 32.5 → "32,5"; sin número, vacío. */
+const decimal = (numero: number | null) => numero?.toString().replace(".", ",") ?? "";
+
 /** Lo que muestra el formulario: los números van como texto. Null: producto nuevo. */
 export function aValores(producto: ProductoAdmin | null) {
   const numero = (valor: number | null) => (valor === null ? "" : escribirNumero(valor));
@@ -90,7 +94,7 @@ export function aValores(producto: ProductoAdmin | null) {
     categoriaId: producto ? String(producto.categoriaId) : "",
     descripcion: producto?.descripcion ?? "",
     imagen: producto?.imagen ?? null,
-    gramosScoop: producto?.gramosScoop?.toString().replace(".", ",") ?? "",
+    gramosScoop: decimal(producto?.gramosScoop ?? null),
     activo: producto?.activo ?? true,
     opciones: producto
       ? producto.opciones.map((opcion): OpcionEnForm => ({
@@ -180,4 +184,97 @@ export function valoresDeTienda(tienda: ConfigTienda) {
     descuentoTransferencia: String(tienda.descuentoTransferencia),
     whatsappTienda: textoTelefono(tienda.whatsappTienda),
   };
+}
+
+export type ValoresDeTienda = ReturnType<typeof valoresDeTienda>;
+
+/** Si lo escrito es distinto de lo que está guardado. */
+export function cambioLaTienda(tienda: ConfigTienda, valores: ValoresDeTienda): boolean {
+  const guardados = valoresDeTienda(tienda);
+  return (Object.keys(guardados) as (keyof ValoresDeTienda)[]).some(
+    (campo) => guardados[campo] !== valores[campo],
+  );
+}
+
+const elegir = (tienda: ConfigTienda, campos: (keyof ConfigTienda)[]): Partial<ConfigTienda> =>
+  Object.fromEntries(campos.map((campo) => [campo, tienda[campo]]));
+
+/** Suma lo que cambiaba un guardado que falló: pudo escribirse y perderse la respuesta. */
+export function sumarSinConfirmar(
+  base: ConfigTienda,
+  sinConfirmar: Partial<ConfigTienda>,
+  datos: ConfigTienda,
+): Partial<ConfigTienda> {
+  return { ...sinConfirmar, ...elegir(datos, camposCambiados(base, datos)) };
+}
+
+/**
+ * El `antes` que se envía: el servidor escribe solo lo que es distinto de eso. Lo que quedó sin
+ * confirmar y se deshizo va con el valor que pudo quedar en la base, para que se vuelva a escribir.
+ * La cuenta va siempre como estaba: si en la base ya es otra, el servidor no guarda y lo dice.
+ */
+export function antesDeGuardar(
+  base: ConfigTienda,
+  sinConfirmar: Partial<ConfigTienda>,
+  datos: ConfigTienda,
+): ConfigTienda {
+  const cambiados = elegir(base, camposCambiados(base, datos));
+  const { alias, cvu, titular } = base;
+  return { ...base, ...sinConfirmar, ...cambiados, alias, cvu, titular };
+}
+
+/** Una fila de la tabla de categorías. Id null: la que se está agregando. */
+export type CategoriaEnForm = {
+  id: number | null;
+  nombre: string;
+  orden: string;
+  gramosScoop: string;
+};
+
+/** Lo que se tocó en la tabla, por el id de la categoría. */
+export type EscritoEnCategorias = Record<
+  number,
+  Partial<Pick<CategoriaEnForm, "orden" | "gramosScoop">>
+>;
+
+/** Lo guardado, con lo escrito encima. */
+export function categoriasEnForm(
+  categorias: CategoriaAdmin[],
+  escrito: EscritoEnCategorias,
+): CategoriaEnForm[] {
+  return categorias.map(({ id, nombre, orden, gramosScoop }) => ({
+    id,
+    nombre,
+    orden: decimal(orden),
+    gramosScoop: decimal(gramosScoop),
+    ...escrito[id],
+  }));
+}
+
+/**
+ * Las que se escribieron distinto de lo guardado: son las que se envían. `sinConfirmar`: los ids de
+ * un guardado que falló. Alguna pudo escribirse igual, así que van aunque se haya deshecho el cambio.
+ */
+export function categoriasCambiadas(
+  categorias: CategoriaAdmin[],
+  escrito: EscritoEnCategorias,
+  sinConfirmar: (number | null)[] = [],
+): CategoriaEnForm[] {
+  const guardadas = categoriasEnForm(categorias, {});
+  return categoriasEnForm(categorias, escrito).filter(
+    ({ id, orden, gramosScoop }, i) =>
+      sinConfirmar.includes(id) ||
+      orden !== guardadas[i].orden ||
+      gramosScoop !== guardadas[i].gramosScoop,
+  );
+}
+
+/** `1.orden` → `9.orden` o `nueva.orden`: del lugar en lo enviado al id de la categoría. */
+export function porCategoria(campos: Errores, enviadas: CategoriaEnForm[]): Errores {
+  return Object.fromEntries(
+    Object.entries(campos).map(([ruta, mensaje]) => [
+      ruta.replace(/^\d+/, (i) => String(enviadas[Number(i)]?.id ?? "nueva")),
+      mensaje,
+    ]),
+  );
 }

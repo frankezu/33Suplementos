@@ -29,7 +29,7 @@ vi.mock("@/lib/mail", async (original) => ({
 }));
 
 import { ErrorParaMostrar } from "./accion";
-import { guardarCategoria, guardarTienda, leerTienda, listarCategorias } from "./tienda";
+import { guardarCategorias, guardarTienda, leerTienda, listarCategorias } from "./tienda";
 
 const fila = {
   id: 1,
@@ -276,40 +276,74 @@ describe("listarCategorias", () => {
   });
 });
 
-describe("guardarCategoria", () => {
+describe("guardarCategorias", () => {
   const nueva = { id: null, nombre: "Vitaminas", orden: 4, gramosScoop: null };
+  const guardada = { id: 2, nombre: "", orden: null, gramosScoop: 5 };
   const REPETIDA = new ErrorParaMostrar("Ya hay una categoría con ese nombre.");
 
   test("crea una", async () => {
     responder([{ nombre: "Proteína" }]);
     responder(null);
-    await guardarCategoria(nueva);
+    await guardarCategorias([nueva]);
     expect(insert).toHaveBeenCalledWith({ nombre: "Vitaminas", orden: 4, gramos_scoop: null });
   });
 
-  test("el nombre repetido se compara sin mayúsculas ni espacios de más", async () => {
+  test("al editar cambia solo el orden y los gramos, sin leer los nombres", async () => {
+    responder([{ id: 2 }]);
+    await guardarCategorias([{ ...guardada, nombre: "Otro nombre" }]);
+    expect(update.mock.calls).toEqual([[{ orden: null, gramos_scoop: 5 }]]);
+    expect(eq).toHaveBeenCalledWith("id", 2);
+    expect(from).toHaveBeenCalledTimes(1);
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  test("primero las que ya existen y al final la nueva, aunque llegue antes", async () => {
+    responder([{ nombre: "Proteína" }]);
+    responder([{ id: 2 }]);
+    responder([{ id: 3 }]);
+    responder(null);
+    await guardarCategorias([nueva, guardada, { ...guardada, id: 3, orden: 1 }]);
+    expect(update.mock.calls.map(([cambios]) => cambios.orden)).toEqual([null, 1]);
+    expect(eq.mock.calls).toEqual([
+      ["id", 2],
+      ["id", 3],
+    ]);
+    expect(insert.mock.invocationCallOrder[0]).toBeGreaterThan(update.mock.invocationCallOrder[1]);
+  });
+
+  test("con un nombre repetido no escribe nada: ni mayúsculas ni espacios de más lo cambian", async () => {
     responder([{ nombre: " vitaminas " }]);
-    await expect(guardarCategoria(nueva)).rejects.toThrow(REPETIDA);
+    await expect(guardarCategorias([guardada, nueva])).rejects.toThrow(REPETIDA);
+    expect(update).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  test("dos nuevas con el mismo nombre tampoco", async () => {
+    responder([]);
+    const lista = [nueva, { ...nueva, nombre: "VITAMINAS" }];
+    await expect(guardarCategorias(lista)).rejects.toThrow(REPETIDA);
     expect(insert).not.toHaveBeenCalled();
   });
 
   test("si la base dice que está repetida, el mismo mensaje", async () => {
     responder([]);
     responder(null, { code: "23505" });
-    await expect(guardarCategoria(nueva)).rejects.toThrow(REPETIDA);
+    await expect(guardarCategorias([nueva])).rejects.toThrow(REPETIDA);
   });
 
-  test("al editar cambia solo el orden y los gramos", async () => {
-    responder([{ id: 2 }]);
-    await guardarCategoria({ id: 2, nombre: "Otro nombre", orden: null, gramosScoop: 5 });
-    expect(update).toHaveBeenCalledWith({ orden: null, gramos_scoop: 5 });
-    expect(eq).toHaveBeenCalledWith("id", 2);
+  test("si una falla, corta ahí y ese es el error", async () => {
+    responder([{ nombre: "Proteína" }]);
+    responder(null, { code: "42501" });
+    await expect(guardarCategorias([guardada, { ...guardada, id: 3 }, nueva])).rejects.toThrow(
+      "42501",
+    );
+    expect(update).toHaveBeenCalledTimes(1);
     expect(insert).not.toHaveBeenCalled();
   });
 
   test("editar una que no existe es un error", async () => {
     responder([]);
-    await expect(guardarCategoria({ ...nueva, id: 99 })).rejects.toThrow(
+    await expect(guardarCategorias([{ ...guardada, id: 99 }])).rejects.toThrow(
       new ErrorParaMostrar("Esa categoría ya no existe. Recargá la página."),
     );
   });
