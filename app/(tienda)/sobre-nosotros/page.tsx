@@ -33,7 +33,7 @@ export default async function SobreNosotros() {
                 href={linkConsulta}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(CLASES_BOTON, "bg-whatsapp hover:bg-whatsapp/90 [&_svg]:size-5")}
+                className={cn(CLASES_BOTON, "bg-whatsapp text-tinta hover:bg-whatsapp/90 [&_svg]:size-5")}
               >
                 <IconoWhatsApp /> Escribinos
               </a>

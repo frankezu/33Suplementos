@@ -18,7 +18,7 @@ export function BotonFlotante({ href, compacto, escondido }: BotonFlotanteProps)
       rel="noopener noreferrer"
       aria-label="Escribinos por WhatsApp"
       className={cn(
-        "fixed right-4 bottom-20 z-20 flex size-14 items-center justify-center rounded-full bg-whatsapp text-fondo shadow-base outline-none focus-visible:ring-3 focus-visible:ring-texto-suave",
+        "fixed right-4 bottom-20 z-20 flex size-14 items-center justify-center rounded-full bg-whatsapp text-tinta shadow-base outline-none focus-visible:ring-3 focus-visible:ring-tinta focus-visible:ring-offset-2 focus-visible:ring-offset-tiza",
         compacto &&
           "max-lg:size-12 motion-safe:max-lg:transition-[opacity,visibility] motion-safe:max-lg:duration-150",
         escondido && "max-lg:invisible max-lg:opacity-0",

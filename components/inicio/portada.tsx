@@ -16,7 +16,7 @@ export function Portada({ titulo, texto, boton }: PortadaProps) {
         <div className="flex flex-col gap-6 lg:justify-between lg:gap-4">
           <h1 className="font-titulo text-[clamp(2.5rem,4.1vw,3.5rem)] leading-[0.98] font-bold tracking-[-0.04em] text-balance [text-box:trim-both_cap_alphabetic]">
             {titulo.fuerte}{" "}
-            <span className="block font-light text-texto-suave">{titulo.fino}</span>
+            <span className="block font-light text-acento">{titulo.fino}</span>
           </h1>
           <p className="text-lg text-balance sm:text-xl">{texto}</p>
           <BotonLink href={boton.href}>{boton.texto}</BotonLink>

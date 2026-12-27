@@ -15,7 +15,7 @@ type ContadorProps = {
 };
 
 const BOTON =
-  "flex size-11 shrink-0 items-center justify-center rounded-lg border border-panel/65 touch-manipulation outline-none hover:bg-texto focus-visible:ring-3 focus-visible:ring-accion aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:size-4";
+  "flex size-11 shrink-0 items-center justify-center rounded-lg border border-texto-suave/80 touch-manipulation outline-none hover:bg-nicho focus-visible:ring-3 focus-visible:ring-accion aria-disabled:cursor-not-allowed aria-disabled:opacity-40 [&_svg]:size-4";
 
 /** − cantidad +. En el carrito y en la lista de productos. */
 export function Contador(props: ContadorProps) {

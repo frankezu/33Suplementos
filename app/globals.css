@@ -7,50 +7,48 @@
 /*
  * Este es el ÚNICO archivo que conoce los colores reales.
  * Los componentes usan solo los tokens por uso (bg-fondo, bg-panel, bg-accion,
- * text-texto, text-texto-suave, bg-estante, bg-nicho, bg-whatsapp, bg-oferta). Para cambiar el
+ * text-texto, text-texto-suave, text-acento, bg-estante, bg-nicho, bg-whatsapp, bg-oferta). Para cambiar el
  * diseño, se cambia acá.
  */
 :root {
-  /* 1. Paleta de la marca */
-  --paleta-noche: #0a0f1f;
-  --paleta-intenso: #1e3a8a;
-  --paleta-violeta: #6d5ce7;
-  --paleta-lavanda: #a5b4fc;
-  --paleta-hielo: #f8fafc;
-
-  /* Tonos derivados de los cinco de arriba */
-  --paleta-intenso-claro: #3560cf;
-  --paleta-intenso-medio: #2847a3;
-  --paleta-intenso-hondo: #1a3179;
-  --paleta-intenso-profundo: #152764;
+  /* 1. Paleta de la marca, de lo más oscuro a lo más claro */
+  --paleta-noche: #0a0714;
+  --paleta-tinta: #0f0b1e;
+  --paleta-uva: #1a1333;
+  --paleta-uva-luz: #3d2f86;
   --paleta-violeta-oscuro: #5b49db;
+  --paleta-violeta: #6d5ce7;
   --paleta-violeta-claro: #8f81f2;
-  --paleta-lavanda-clara: #e3e8ff;
+  --paleta-lavanda: #cfc9f5;
+  --paleta-lila: #e6e3fa;
+  --paleta-lila-clara: #efedfc;
+  --paleta-hielo: #f8f7fe;
 
-  /* 2. Tokens por uso: qué color de la paleta cumple cada función */
+  /* 2. Tokens por uso: qué color de la paleta cumple cada función. Los cuatro primeros cambian
+     según la superficie (claro, papel o placa, más abajo): así text-texto se lee en cualquiera. */
   --fondo: var(--paleta-noche);
-  --panel: var(--paleta-intenso);
-  --accion: var(--paleta-violeta);
   --texto: var(--paleta-hielo);
   --texto-suave: var(--paleta-lavanda);
+  /* La parte fina de los títulos y la S del logo. */
+  --acento: var(--paleta-violeta-claro);
+  --panel: var(--paleta-uva);
+  --accion: var(--paleta-violeta);
   --accion-fuerte: var(--paleta-violeta-oscuro);
-  --adorno: var(--paleta-intenso-medio);
   /* La luz que llega al fondo de cada franja, y la penumbra de los bordes. */
-  --luz: var(--paleta-intenso-claro);
-  --penumbra: rgb(5 9 24 / 0.28);
+  --luz: var(--paleta-uva-luz);
+  --penumbra: rgb(5 3 14 / 0.35);
   /* La góndola: fondo del estante, frente y canto de la repisa, y el fondo claro de las fotos. */
-  --estante: var(--paleta-intenso-hondo);
-  --estante-hondo: var(--paleta-intenso-profundo);
+  --estante: var(--paleta-tinta);
   --repisa: var(--paleta-violeta);
   --repisa-canto: var(--paleta-violeta-claro);
-  --nicho: var(--paleta-lavanda-clara);
+  --nicho: var(--paleta-lila-clara);
   --whatsapp: #25d366;
   /* Fuera de la paleta de la marca: solo la etiqueta de descuento. */
   --oferta: #dc2626;
   /* Rojo de los avisos sobre papel: más oscuro, para que se lea en letra chica. */
   --aviso: #b3161b;
   /* Claro y oscuro fijos, para lo que va sobre un color lleno o sobre una imagen. */
-  --tinta: var(--paleta-noche);
+  --tinta: var(--paleta-tinta);
   --tiza: var(--paleta-hielo);
   /* El borde de los campos y el de las tarjetas (que la tienda no usa). */
   --borde-campo: color-mix(in oklab, var(--texto-suave) 45%, transparent);
@@ -91,7 +89,7 @@
   --muted-foreground: var(--texto-suave);
   --accent: var(--panel);
   --accent-foreground: var(--texto);
-  /* Rojo claro: los avisos van siempre sobre azul. */
+  /* Rojo claro: estos avisos van siempre sobre un bloque oscuro. */
   --destructive: #ffb3ab;
   --border: color-mix(in oklab, var(--texto-suave) 20%, transparent);
   --input: color-mix(in oklab, var(--texto-suave) 25%, transparent);
@@ -99,21 +97,24 @@
 }
 
 /*
- * El panel es claro, con el encabezado oscuro. Va en html, así también toman el color el body y las
+ * El panel es claro, con el encabezado oscuro, y usa la misma paleta que la tienda. Los botones y el
+ * violeta le llegan de arriba, sin cambios. Va en html, así también toman el color el body y las
  * variables de shadcn, que se calculan ahí. Fuera de las capas: adentro de una, :root le ganaría.
  */
 html:has(.panel-admin) {
-  --fondo: #e6e3fa;
+  --fondo: var(--paleta-lila);
   --estante: #ffffff;
-  --borde-tarjeta: #c9c3de;
-  --panel: #efedfc;
-  --texto: #0f0b1e;
-  --texto-suave: #5d5778;
-  --borde-campo: #857da3;
-  --accion: #5b49db;
-  --accion-fuerte: #4a39c2;
-  --retirado: #5b49db;
-  --retirado-claro: #5b49db;
+  --borde-tarjeta: var(--paleta-lavanda);
+  --panel: var(--paleta-lila-clara);
+  --texto: var(--paleta-tinta);
+  /* Más oscuro que en la tienda: en el panel, el violeta queda para lo que se toca. */
+  --texto-suave: var(--paleta-uva-luz);
+  --borde-campo: var(--paleta-violeta-claro);
+  --barra: var(--paleta-uva);
+  --barra-texto: var(--paleta-hielo);
+  --barra-suave: var(--paleta-lavanda);
+  /* Los colores de los estados no son de la marca: dicen cómo va cada pedido. */
+  --retirado-claro: var(--paleta-violeta-oscuro);
   --pagado: #17744a;
   --pendiente: #8a5200;
   --cancelado: #b3161b;
@@ -123,10 +124,6 @@ html:has(.panel-admin) {
   --pagado-hondo: #e0f3e9;
   --cancelado-hondo: #fde8e6;
   --whatsapp: #12804a;
-  --barra: #0f0b1e;
-  --barra-texto: #f8f7fe;
-  --barra-suave: #cfc9f5;
-  --barra-marca: #8f81f2;
 }
 
 @theme inline {
@@ -136,11 +133,10 @@ html:has(.panel-admin) {
   --color-accion: var(--accion);
   --color-texto: var(--texto);
   --color-texto-suave: var(--texto-suave);
+  --color-acento: var(--acento);
   --color-accion-fuerte: var(--accion-fuerte);
-  --color-adorno: var(--adorno);
   --color-luz: var(--luz);
   --color-estante: var(--estante);
-  --color-estante-hondo: var(--estante-hondo);
   --color-repisa: var(--repisa);
   --color-repisa-canto: var(--repisa-canto);
   --color-nicho: var(--nicho);
@@ -179,9 +175,9 @@ html:has(.panel-admin) {
   --shadow-boton: 0 4px 10px -3px rgb(0 0 0 / 0.4);
   --shadow-fila: 0 2px 4px rgb(0 0 0 / 0.25);
   --shadow-panel: 5px 8px 18px -6px rgb(0 0 0 / 0.42);
-  --drop-shadow-letra: 8px 14px 16px rgb(5 9 24 / 0.42);
+  --drop-shadow-letra: 8px 14px 16px rgb(5 3 14 / 0.42);
   /* La misma sombra de la sigla, a escala del nombre: más fuerte ensucia la letra. */
-  --drop-shadow-nombre: 1px 2px 3px rgb(5 9 24 / 0.4);
+  --drop-shadow-nombre: 1px 2px 3px rgb(5 3 14 / 0.4);
   --drop-shadow-envase: 4px 3px 4px rgb(0 0 0 / 0.36);
 
   /* Colores que usan los componentes de shadcn */
@@ -280,19 +276,32 @@ html:has(.panel-admin) {
     radial-gradient(ellipse 75% 130% at 50% 0%, transparent 60%, var(--penumbra));
 }
 
-/* Superficies con relieve: papel (clara, texto oscuro) y placa (azul, texto claro). */
+/* Superficies: cada una trae su fondo y sus textos, y lo de adentro los toma solo.
+   claro: el fondo de lo que se lee o se compra. papel: lo que va apoyado encima, en blanco.
+   placa: un bloque oscuro. Las variables de shadcn (--border, --ring…) no cambian adentro. */
+@utility claro {
+  --fondo: var(--paleta-lila);
+  --texto: var(--paleta-tinta);
+  --texto-suave: var(--paleta-violeta-oscuro);
+  --acento: var(--paleta-violeta-oscuro);
+  background-color: var(--fondo);
+  color: var(--texto);
+}
+
 @utility papel {
-  background-color: var(--nicho);
-  background-image: linear-gradient(
-    to bottom right,
-    color-mix(in oklab, var(--texto) 55%, transparent),
-    transparent,
-    color-mix(in oklab, var(--texto-suave) 16%, transparent)
-  );
-  color: var(--fondo);
+  --fondo: #ffffff;
+  --texto: var(--paleta-tinta);
+  --texto-suave: var(--paleta-violeta-oscuro);
+  --acento: var(--paleta-violeta-oscuro);
+  background-color: var(--fondo);
+  color: var(--texto);
 }
 
 @utility placa {
+  --fondo: var(--paleta-noche);
+  --texto: var(--paleta-hielo);
+  --texto-suave: var(--paleta-lavanda);
+  --acento: var(--paleta-violeta-claro);
   background-color: var(--panel);
   background-image: linear-gradient(
     to bottom right,
@@ -306,11 +315,11 @@ html:has(.panel-admin) {
 /* Frente de una repisa: se oscurece hacia abajo, y la luz se va perdiendo hacia la derecha. */
 @utility frente {
   background-image:
-    linear-gradient(to bottom, transparent 30%, rgb(5 9 24 / 0.16)),
-    linear-gradient(to right, transparent 55%, rgb(5 9 24 / 0.1));
+    linear-gradient(to bottom, transparent 30%, rgb(5 3 14 / 0.16)),
+    linear-gradient(to right, transparent 55%, rgb(5 3 14 / 0.1));
 }
 
 /* Sombra de lo que está apoyado en una repisa. */
 @utility apoyo {
-  background-image: radial-gradient(ellipse 54% 46% at 50% 100%, rgb(3 6 18 / 0.45), transparent);
+  background-image: radial-gradient(ellipse 54% 46% at 50% 100%, rgb(5 3 14 / 0.45), transparent);
 }

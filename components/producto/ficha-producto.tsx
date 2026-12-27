@@ -58,7 +58,7 @@ export function FichaProducto(props: FichaProductoProps) {
         <ArrowLeft aria-hidden /> {volver.texto}
       </a>
 
-      <div className="mt-4 grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
+      <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
         {/* Parado en su propio pedazo de repisa. Una foto con fondo ocupa el recuadro entero. */}
         <div
           className={`border-b-[14px] border-repisa shadow-panel ${fotoConFondo ? "papel" : "placa px-6 pt-8 lg:pt-10"}`}
@@ -107,7 +107,7 @@ export function FichaProducto(props: FichaProductoProps) {
               {p.opciones.map((o) => (
                 <label
                   key={o.id}
-                  className="flex min-h-12 cursor-pointer items-center rounded-lg border border-texto-suave/50 px-4 font-medium has-checked:border-accion has-checked:bg-accion has-focus-visible:ring-3 has-focus-visible:ring-texto-suave has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:text-texto-suave hover:not-has-disabled:border-texto"
+                  className="flex min-h-12 cursor-pointer items-center rounded-lg border border-texto-suave/80 px-4 font-medium has-checked:border-accion has-checked:bg-accion has-checked:text-tiza has-focus-visible:ring-3 has-focus-visible:ring-texto-suave has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:text-texto-suave hover:not-has-disabled:border-texto"
                 >
                   <input
                     type="radio"
@@ -154,14 +154,13 @@ export function FichaProducto(props: FichaProductoProps) {
 
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
             <BotonAgregar
-              sobre="oscuro"
               producto={[marca, p.nombre, conOpciones ? elegida.etiqueta : p.comun]
                 .filter(Boolean)
                 .join(" ")}
               sinStock={elegida.stock === 0}
               agregado={enCarrito.includes(elegida.id)}
               onAgregar={() => onAgregar(elegida.id)}
-              className="h-14 px-10 text-lg"
+              className="h-14 px-10 text-lg enabled:shadow-boton"
             />
             {linkConsulta && (
               <a

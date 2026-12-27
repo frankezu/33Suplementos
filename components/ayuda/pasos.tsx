@@ -3,7 +3,7 @@ import type { Momento } from "@/lib/ayuda";
 type PasosProps = { momentos: Momento[] };
 
 /**
- * Un panel por día, del claro al azul: se ve de un vistazo qué se hace hoy y qué queda
+ * Un panel por día, del claro al oscuro: se ve de un vistazo qué se hace hoy y qué queda
  * para mañana. Cada panel ocupa según la cantidad de pasos que tiene.
  */
 export function Pasos({ momentos }: PasosProps) {
@@ -49,7 +49,7 @@ export function Pasos({ momentos }: PasosProps) {
 /** En computadora, une un día con el siguiente. En celular van uno abajo del otro. */
 function Flecha() {
   return (
-    <span aria-hidden className="mt-2 hidden flex-1 items-center text-panel lg:flex">
+    <span aria-hidden className="mt-2 hidden flex-1 items-center text-texto-suave lg:flex">
       <span className="h-[7px] flex-1 bg-current" />
       <svg viewBox="0 0 24 32" fill="none" stroke="currentColor" strokeWidth="7" className="-ml-5 h-9">
         <path d="M4 3l14 13L4 29" />

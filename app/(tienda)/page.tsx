@@ -30,7 +30,7 @@ export default async function Inicio() {
         boton={{ texto: "Ver productos", href: "/productos" }}
       />
       {variantes.length > 0 && (
-        <section className="franja iluminado bg-estante-hondo [--foco:50%_58%] [--fuerza:46%]">
+        <section className="franja claro">
           <div className="flex flex-col gap-10 pt-16 pb-20 lg:pt-20">
             <TituloSeccion fuerte="Todos" fino="los suplementos" />
             <Estantes

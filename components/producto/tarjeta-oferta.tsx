@@ -12,7 +12,7 @@ type TarjetaOfertaProps = {
   href: string;
   /** Sabor y tamaño. */
   detalle: string;
-  /** Con el fondo quitado: va directo sobre el azul. Null: se muestra el pote. */
+  /** Con el fondo quitado: va directo sobre la página. Null: se muestra el pote. */
   foto: string | null;
   precio: number;
   precioOferta: number | null;
@@ -57,7 +57,6 @@ export function TarjetaOferta(p: TarjetaOfertaProps) {
             </Link>
           </h3>
           <BotonAgregar
-            sobre="oscuro"
             producto={`${p.marca} ${p.nombre} ${p.detalle}`}
             sinStock={false}
             agregado={p.agregado}

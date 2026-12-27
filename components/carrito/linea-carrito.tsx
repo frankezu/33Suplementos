@@ -20,7 +20,7 @@ const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ac
 
 export function LineaCarrito(p: LineaCarritoProps) {
   return (
-    <li className="grid grid-cols-[4.5rem_1fr] gap-x-4 papel p-2.5 pr-4 shadow-fila sm:grid-cols-[6rem_1fr] sm:gap-x-6 sm:p-3 sm:pr-5">
+    <li className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-4 papel p-2.5 pr-4 shadow-fila sm:grid-cols-[6rem_1fr] sm:gap-x-6 sm:p-3 sm:pr-5">
       <Miniatura foto={p.foto} className="self-start" />
       <div className="flex flex-col justify-between gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -34,7 +34,7 @@ export function LineaCarrito(p: LineaCarritoProps) {
           )}
         </div>
         {p.aviso && <p className="text-sm font-medium text-aviso">{p.aviso}</p>}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between">
           <Contador
             producto={p.titulo}
             cantidad={p.cantidad}
@@ -43,7 +43,7 @@ export function LineaCarrito(p: LineaCarritoProps) {
           />
           <button
             type="button"
-            className={`-mr-2 flex h-11 items-center gap-1.5 px-2 text-sm text-panel hover:text-fondo [&_svg]:size-4 ${FOCO}`}
+            className={`-mr-2 flex h-11 items-center gap-1.5 px-2 text-sm text-texto-suave hover:text-texto [&_svg]:size-4 ${FOCO}`}
             aria-label={`Quitar ${p.titulo}`}
             onClick={p.onQuitar}
           >

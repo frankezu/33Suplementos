@@ -110,7 +110,7 @@ export function Carrito(props: CarritoProps) {
   }
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
       <ul className="flex flex-col gap-3">
         {items.map((item) => {
           const variante = porId.get(item.id);

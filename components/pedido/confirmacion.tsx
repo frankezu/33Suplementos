@@ -41,7 +41,7 @@ function Dato({ etiqueta, valor, grande = false, largo = false, children }: Dato
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <dt className="text-sm">{etiqueta}</dt>
-        <dd className={`break-words select-all ${letra}`}>{valor}</dd>
+        <dd className={`wrap-anywhere select-all ${letra}`}>{valor}</dd>
       </div>
       {children}
     </div>
@@ -101,7 +101,7 @@ export function Confirmacion(p: ConfirmacionProps) {
       titulo={{ fuerte: "Pedido", fino: `#${p.pedidoId}` }}
       bajada="¡Gracias! Recibimos tu compra."
     >
-      <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10">
         <section className={`${BLOQUE} papel`}>
           <h2 className={TITULO}>Datos para transferir</h2>
           <p>Podés transferir ahora o en el momento de la entrega.</p>

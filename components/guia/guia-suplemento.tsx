@@ -41,7 +41,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
               key={href}
               href={href}
               aria-current={actual ? "page" : undefined}
-              className="flex h-11 items-center rounded-lg border border-texto-suave/50 px-4 font-medium outline-none hover:border-texto focus-visible:ring-3 focus-visible:ring-texto-suave aria-[current=page]:border-accion aria-[current=page]:bg-accion"
+              className="flex h-11 items-center rounded-lg border border-texto-suave/80 px-4 font-medium outline-none hover:border-texto focus-visible:ring-3 focus-visible:ring-texto-suave aria-[current=page]:border-accion aria-[current=page]:bg-accion aria-[current=page]:text-tiza"
             >
               {nombre}
             </Link>
@@ -88,7 +88,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
                 href={estudio.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-auto flex min-h-11 w-fit items-center gap-1 rounded-lg py-1 text-sm font-medium text-panel underline underline-offset-4 outline-none hover:text-fondo focus-visible:ring-3 focus-visible:ring-accion"
+                className="mt-auto flex min-h-11 w-fit items-center gap-1 rounded-lg py-1 text-sm font-medium text-texto-suave underline underline-offset-4 outline-none hover:text-texto focus-visible:ring-3 focus-visible:ring-accion"
               >
                 <span className="sr-only">Estudio:</span> {estudio.revista}
               </a>

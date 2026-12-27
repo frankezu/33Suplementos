@@ -16,7 +16,7 @@ export function TituloSeccion({ fuerte, fino, link, chico = false }: TituloSecci
         className={`font-titulo leading-none font-bold tracking-tight ${chico ? "text-[clamp(1.75rem,2.6vw,2.25rem)]" : "text-[clamp(2.1rem,4.4vw,3.5rem)]"}`}
       >
         {fuerte}
-        {fino && <span className="font-light text-texto-suave"> {fino}</span>}
+        {fino && <span className="font-light text-acento"> {fino}</span>}
       </h2>
       {link && (
         <Link

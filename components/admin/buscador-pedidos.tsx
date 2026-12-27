@@ -144,7 +144,7 @@ export function BuscadorPedidos({ buscar, cambiar, children }: BuscadorPedidosPr
           onChange={(e) => setTexto(e.target.value)}
           className={cn(
             CLASES_CAMPO_SUELTO,
-            "flex-1 bg-estante placeholder:text-texto-suave dark:bg-estante [&::-webkit-search-cancel-button]:hidden",
+            "flex-1 bg-estante placeholder:text-texto-suave/70 dark:bg-estante [&::-webkit-search-cancel-button]:hidden",
           )}
         />
         <button type="submit" className={cn(BOTON_SECUNDARIO, ANCHO_TEXTO, "min-h-12")}>

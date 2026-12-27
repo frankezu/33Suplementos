@@ -38,7 +38,7 @@ type TarjetaProductoProps = {
 const BOTON = "relative mt-3 h-11 px-2 text-sm sm:text-base";
 
 /** El verde de los botones de WhatsApp: no compite con "Agregar". */
-const AVISO = "bg-whatsapp text-fondo hover:bg-whatsapp/90 focus-visible:ring-accion";
+const AVISO = "bg-whatsapp text-tinta hover:bg-whatsapp/90 focus-visible:ring-accion";
 
 /**
  * Tarjeta de la lista: toda la tarjeta lleva a la página del producto, menos el botón, que
@@ -124,7 +124,7 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
           />
           {descuento && <Descuento {...descuento} className="absolute top-0 left-0" />}
           {sinStock && (
-            <span className="absolute top-0 left-0 bg-panel px-2 py-1 font-titulo leading-none font-bold text-texto">
+            <span className="absolute top-0 left-0 bg-panel px-2 py-1 font-titulo leading-none font-bold text-tiza">
               Sin stock
             </span>
           )}
@@ -144,19 +144,19 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
               </span>
             </Link>
           </h3>
-          {detalle && <p className="mt-1 text-sm text-panel">{detalle}</p>}
+          {detalle && <p className="mt-1 text-sm text-texto-suave">{detalle}</p>}
 
           <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-3 font-titulo leading-tight">
             {/* Con varios precios, el tachado sería el de una sola opción y confunde. */}
             {opcion.precioOferta !== null && !p.variaPrecio && (
               <>
                 <span className="sr-only">Precio normal:</span>
-                <s className="text-sm text-panel">{formatearPesos(opcion.precio)}</s>
+                <s className="text-sm text-texto-suave">{formatearPesos(opcion.precio)}</s>
                 <span className="sr-only">Precio de oferta:</span>
               </>
             )}
-            {p.variaPrecio && <span className="font-texto text-sm text-panel">Desde</span>}
-            <b className={sinStock ? "text-lg text-panel" : "text-2xl tracking-tight"}>
+            {p.variaPrecio && <span className="font-texto text-sm text-texto-suave">Desde</span>}
+            <b className={sinStock ? "text-lg text-texto-suave" : "text-2xl tracking-tight"}>
               {formatearPesos(opcion.precioOferta ?? opcion.precio)}
             </b>
           </p>
@@ -173,7 +173,7 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
                 : `Elegir ${p.eleccion} de ${p.marca} ${nombre}`
             }
             onClick={abrir}
-            className={cn(BASE, unidades > 0 ? COLORES.claro.link : COLORES.claro.boton, BOTON)}
+            className={cn(BASE, unidades > 0 ? COLORES.link : COLORES.boton, BOTON)}
           >
             {unidades > 0 ? `${unidades} en el carrito` : `Elegir ${p.eleccion}`}
           </button>

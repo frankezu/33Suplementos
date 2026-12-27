@@ -44,12 +44,12 @@ export function OpcionesTarjeta(props: OpcionesTarjetaProps) {
           type="button"
           aria-label="Cerrar opciones"
           onClick={onCerrar}
-          className={`-mt-1 -mr-1.5 flex size-11 shrink-0 items-center justify-center hover:bg-texto ${FOCO}`}
+          className={`-mt-1 -mr-1.5 flex size-11 shrink-0 items-center justify-center hover:bg-nicho ${FOCO}`}
         >
           <X aria-hidden className="size-5" />
         </button>
       </div>
-      <p className="mt-1 pl-0.5 text-sm text-panel sm:pl-1">{PEDIDO[p.eleccion ?? "opción"]}</p>
+      <p className="mt-1 pl-0.5 text-sm text-texto-suave sm:pl-1">{PEDIDO[p.eleccion ?? "opción"]}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {p.opciones.map((o) => {
           const cantidad = cantidades[o.id] ?? 0;
@@ -78,7 +78,7 @@ export function OpcionesTarjeta(props: OpcionesTarjetaProps) {
                     onClick={(e) => {
                       if (o.stock > 0) agregar(e);
                     }}
-                    className={`relative flex flex-1 flex-wrap content-center items-center justify-between gap-x-2 border border-panel/65 px-2 py-1.5 text-left text-sm leading-tight font-medium not-aria-disabled:hover:border-accion not-aria-disabled:hover:bg-texto aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:text-panel sm:px-3 sm:text-base ${FOCO}`}
+                    className={`relative flex flex-1 flex-wrap content-center items-center justify-between gap-x-2 border border-texto-suave/80 px-2 py-1.5 text-left text-sm leading-tight font-medium not-aria-disabled:hover:border-accion not-aria-disabled:hover:bg-nicho aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:text-texto-suave sm:px-3 sm:text-base ${FOCO}`}
                   >
                     <span>
                       <span className="sr-only">Agregar </span>
@@ -90,7 +90,7 @@ export function OpcionesTarjeta(props: OpcionesTarjetaProps) {
                           {o.precioOferta !== null && (
                             <>
                               <span className="sr-only">Precio normal:</span>
-                              <s className="text-sm font-normal text-panel">
+                              <s className="text-sm font-normal text-texto-suave">
                                 {formatearPesos(o.precio)}
                               </s>
                               <span className="sr-only">Precio de oferta:</span>

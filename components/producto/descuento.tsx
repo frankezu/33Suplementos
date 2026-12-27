@@ -12,7 +12,7 @@ export function Descuento({ porcentaje, hasta, className }: DescuentoProps) {
   return (
     <span
       className={cn(
-        "bg-oferta px-2 py-1 font-titulo leading-none font-bold whitespace-nowrap text-texto",
+        "bg-oferta px-2 py-1 font-titulo leading-none font-bold whitespace-nowrap text-tiza",
         className,
       )}
     >

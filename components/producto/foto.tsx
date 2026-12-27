@@ -10,7 +10,7 @@ type FotoProps = {
   className?: string;
 };
 
-/** Foto común sobre un fondo claro (bg-nicho): su fondo blanco toma ese color. */
+/** Foto común sobre un fondo claro: su fondo blanco toma ese color. */
 export function Foto({ src, alt, sizes, arriba, className }: FotoProps) {
   return (
     <Image
