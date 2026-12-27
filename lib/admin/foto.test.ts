@@ -103,7 +103,7 @@ describe("subirFoto", () => {
   test("rechaza lo que no es una foto, aunque se llame .jpg", async () => {
     const archivo = new File(["hola"], "nota.jpg", { type: "image/jpeg" });
     await expect(subirFoto(archivo)).rejects.toThrow(
-      new ErrorParaMostrar("No pudimos abrir esa foto. Probá con otra o sacale una captura."),
+      new ErrorParaMostrar("No pudimos abrir esa foto. Probá con otra o usá una captura de pantalla."),
     );
     expect(upload).not.toHaveBeenCalled();
   });

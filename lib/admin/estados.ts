@@ -7,15 +7,15 @@ export type Paso = {
   hasta: EstadoPedido;
   texto: string;
   tipo: "principal" | "secundario" | "volver" | "cancelar";
-  /** Si está, hace falta un segundo toque, en `boton`. */
-  confirmar?: { pregunta?: (pedidoId: number) => string; boton: string };
+  /** Si está, hace falta un segundo toque, en un botón que dice esto. */
+  confirmar?: string;
 };
 
 const CANCELAR: Paso = {
   hasta: "cancelado",
   texto: "Cancelar pedido",
   tipo: "cancelar",
-  confirmar: { pregunta: (id) => `¿Cancelar el pedido #${id}?`, boton: "Sí, cancelar" },
+  confirmar: "Sí, cancelar",
 };
 const VOLVER_A_PENDIENTE: Paso = {
   hasta: "pendiente de pago",
@@ -30,9 +30,9 @@ export const PASOS_PEDIDO: Record<EstadoPedido, Paso[]> = {
       texto: "Marcar pagado",
       tipo: "principal",
       // El mail que recibe el cliente no se puede deshacer.
-      confirmar: { boton: "Confirmar pago" },
+      confirmar: "Confirmar pago",
     },
-    { hasta: "retirado", texto: "Pagó y retiró", tipo: "secundario" },
+    { hasta: "retirado", texto: "Marcar pagado y retirado", tipo: "secundario" },
     CANCELAR,
   ],
   pagado: [
@@ -102,7 +102,7 @@ export function avisoDeCambio(
   const cambio = `Pedido #${pedidoId}: ${estado}.`;
   if (mail === "enviado") return `${cambio} Le avisamos al cliente por mail.`;
   if (mail === "falló") {
-    return `${cambio} No se pudo mandar el mail: avisale al cliente por WhatsApp.`;
+    return `${cambio} No se pudo enviar el mail: avisale al cliente por WhatsApp.`;
   }
   return cambio;
 }

@@ -330,7 +330,9 @@ export function preguntasDeTienda(antes: ConfigTienda, nueva: ConfigTienda): str
     "Los clientes van a escribir a este WhatsApp:",
     textoTelefono(nueva.whatsappTienda),
   ];
-  if (!cuenta && !whatsapp) return saltoDeDescuento ? [`¿Seguro? ${saltoDeDescuento}`] : [];
+  if (!cuenta && !whatsapp) {
+    return saltoDeDescuento ? [`¿Confirmás el cambio? ${saltoDeDescuento}`] : [];
+  }
   return [...(cuenta || []), ...(whatsapp || []), saltoDeDescuento].filter(
     (renglon): renglon is string => !!renglon,
   );

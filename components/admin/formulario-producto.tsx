@@ -1,14 +1,16 @@
 "use client";
 
+import { Check, ExternalLink, Package, Plus, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { Aviso } from "@/components/admin/aviso";
-import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_CANCELAR, BOTON_GUARDAR, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana, Pregunta, useEnfocar } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
 import { Casilla, Opcion } from "@/components/admin/opcion";
 import { SubirFoto, type SubirFotoAccion } from "@/components/admin/subir-foto";
+import { TituloBloque } from "@/components/admin/titulo-bloque";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Campo, CLASES_CAMPO_SUELTO, describirCampo, MarcoCampo } from "@/components/ui/campo";
 import type { Resultado } from "@/lib/admin/accion";
@@ -230,7 +232,7 @@ export function FormularioProducto({
       <fieldset key={descartes} disabled={guardando} className="flex min-w-0 flex-col gap-4">
         {/* El aviso está siempre en la página, para que el lector de pantalla lo anuncie. */}
         <div className={recuperado ? "flex flex-col gap-2" : "contents"}>
-          <Aviso tipo="info">{recuperado && "Tenés cambios sin guardar."}</Aviso>
+          <Aviso tipo="ojo">{recuperado && "Tenés cambios sin guardar."}</Aviso>
           {recuperado && (
             <button
               type="button"
@@ -240,13 +242,17 @@ export function FormularioProducto({
                 frenarDobleToque(evento);
                 descartar();
               }}
-              className={BOTON_SECUNDARIO}
+              className={BOTON_CANCELAR}
             >
+              <Undo2 aria-hidden />
               Descartar
             </button>
           )}
         </div>
         <section aria-label="Producto" className="flex flex-col gap-4 bg-estante p-4 shadow-panel">
+          <TituloBloque Icono={Package} color="bg-accion text-texto">
+            Producto
+          </TituloBloque>
           <SubirFoto
             id="imagen"
             foto={valores.imagen}
@@ -403,7 +409,8 @@ export function FormularioProducto({
             }}
             className={BOTON_SECUNDARIO}
           >
-            + Agregar opción
+            <Plus aria-hidden className="text-texto-suave" />
+            Agregar opción
           </button>
         )}
 
@@ -417,7 +424,7 @@ export function FormularioProducto({
           {sueltos.map((mensaje) => (
             <Aviso key={mensaje}>{mensaje}</Aviso>
           ))}
-          <Aviso tipo="info">
+          <Aviso tipo={avisoDeFotos(fallos) ? "ojo" : "bien"}>
             {guardado &&
               [
                 seVe ? "Guardado. Ya se ve en la tienda." : "Guardado. Está oculto.",
@@ -433,6 +440,7 @@ export function FormularioProducto({
               rel="noopener noreferrer"
               className={BOTON_SECUNDARIO}
             >
+              <ExternalLink aria-hidden className="text-texto-suave" />
               Ver en la tienda
             </a>
           )}
@@ -453,10 +461,10 @@ export function FormularioProducto({
             }}
           >
             {preguntas.length === 1 ? (
-              <p>¿Seguro? {preguntas[0]}</p>
+              <p>¿Confirmás el cambio? {preguntas[0]}</p>
             ) : (
               <>
-                <p>¿Seguro?</p>
+                <p>¿Confirmás estos cambios?</p>
                 {preguntas.map((pregunta, i) => (
                   <p key={i}>{pregunta}</p>
                 ))}
@@ -471,8 +479,9 @@ export function FormularioProducto({
               disabled={subidas > 0}
               // Puede aparecer la pregunta, con "Sí, guardar" bajo el dedo.
               onClick={frenarDobleToque}
-              className={BOTON_PANEL}
+              className={BOTON_GUARDAR}
             >
+              <Check aria-hidden strokeWidth={2.5} />
               {subidas > 0 ? "Subiendo la foto…" : guardando ? "Guardando…" : "Guardar"}
             </button>
           )

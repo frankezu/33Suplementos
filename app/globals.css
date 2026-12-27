@@ -49,7 +49,8 @@
   --oferta: #dc2626;
   /* Rojo de los avisos sobre papel: más oscuro, para que se lea en letra chica. */
   --aviso: #b3161b;
-  /* Estados de un pedido, solo en el panel: el mismo color en la pestaña, la etiqueta y el botón
+  /* Solo en el panel. Verde: confirmar o guardar. Violeta: agregar o avanzar. Rojo: cancelar,
+     sacar o sin stock. Ámbar: algo para mirar. Los estados de un pedido usan los mismos: el mismo color en la pestaña, la etiqueta y el botón
      que lleva a ese estado. Los "claro" son para íconos y texto sobre azul. */
   --pendiente: #fbbf24;
   --pagado: #34d399;
@@ -57,6 +58,10 @@
   --retirado-claro: var(--paleta-lavanda);
   --cancelado: #dc2626;
   --cancelado-claro: #ff8f87;
+  /* El fondo de los avisos. Sin transparencia: uno queda fijo y pasa por encima de la lista. */
+  --pendiente-hondo: color-mix(in oklab, var(--pendiente) 24%, var(--fondo));
+  --pagado-hondo: color-mix(in oklab, var(--pagado) 26%, var(--fondo));
+  --cancelado-hondo: color-mix(in oklab, var(--cancelado) 34%, var(--fondo));
   /* Se redondea solo lo que se toca (botones, campos). Los bloques van rectos. */
   --radius: 0.5rem;
 
@@ -106,6 +111,9 @@
   --color-retirado-claro: var(--retirado-claro);
   --color-cancelado: var(--cancelado);
   --color-cancelado-claro: var(--cancelado-claro);
+  --color-pendiente-hondo: var(--pendiente-hondo);
+  --color-pagado-hondo: var(--pagado-hondo);
+  --color-cancelado-hondo: var(--cancelado-hondo);
 
   /* Fuentes: font-titulo (Space Grotesk) y font-texto (Inter), cargadas en app/layout.tsx */
   --font-titulo: var(--fuente-titulo);
@@ -168,6 +176,10 @@
   html,
   body {
     overflow-x: clip;
+  }
+  /* En la computadora, el panel no se corre de costado según haya o no barra de desplazamiento. */
+  html:has(.panel-admin) {
+    scrollbar-gutter: stable;
   }
   /* Los links a una parte de la misma página se deslizan, salvo que se pida menos movimiento. */
   @media (prefers-reduced-motion: no-preference) {

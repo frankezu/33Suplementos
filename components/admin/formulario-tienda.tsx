@@ -1,10 +1,12 @@
 "use client";
 
+import { Banknote, Check, MapPin, MessageCircle, type LucideIcon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Aviso } from "@/components/admin/aviso";
-import { BOTON_PANEL } from "@/components/admin/clases";
+import { BOTON_GUARDAR } from "@/components/admin/clases";
 import { EntrarEnOtraPestana, Pregunta, useEnfocar } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
+import { TituloBloque } from "@/components/admin/titulo-bloque";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Campo } from "@/components/ui/campo";
 import type { Resultado } from "@/lib/admin/accion";
@@ -98,9 +100,16 @@ export function FormularioTienda({ tienda, guardar }: FormularioTiendaProps) {
     />
   );
 
-  const bloque = (titulo: string, campos: React.ReactNode) => (
+  const bloque = (
+    titulo: string,
+    Icono: LucideIcon,
+    color: string,
+    campos: React.ReactNode,
+  ) => (
     <section aria-label={titulo} className="flex flex-col gap-4 bg-estante p-4 shadow-panel">
-      <h2 className="font-titulo text-xl font-bold">{titulo}</h2>
+      <TituloBloque Icono={Icono} color={color}>
+        {titulo}
+      </TituloBloque>
       {campos}
     </section>
   );
@@ -113,6 +122,8 @@ export function FormularioTienda({ tienda, guardar }: FormularioTiendaProps) {
       <fieldset disabled={guardando} className="flex min-w-0 flex-col gap-4">
         {bloque(
           "Para transferir",
+          Banknote,
+          "bg-pagado text-fondo",
           <>
             {campo("descuentoTransferencia", "Descuento por transferencia (%)", {
               inputMode: "numeric",
@@ -125,6 +136,8 @@ export function FormularioTienda({ tienda, guardar }: FormularioTiendaProps) {
         )}
         {bloque(
           "Retiro",
+          MapPin,
+          "bg-retirado text-texto",
           <>
             {campo("lugarRetiro", "Lugar")}
             {campo("direccionRetiro", "Dirección")}
@@ -138,6 +151,8 @@ export function FormularioTienda({ tienda, guardar }: FormularioTiendaProps) {
         )}
         {bloque(
           "Contacto",
+          MessageCircle,
+          "bg-luz text-texto",
           <>
             {campo("whatsappTienda", "WhatsApp", { type: "tel", inputMode: "tel" })}
             {campo("instagram", "Instagram", {
@@ -161,7 +176,7 @@ export function FormularioTienda({ tienda, guardar }: FormularioTiendaProps) {
           className={aviso || guardado ? "flex flex-col gap-2 outline-none" : "contents"}
         >
           <Aviso>{aviso}</Aviso>
-          <Aviso tipo="info">{guardado && "Guardado. Ya se ve en la tienda."}</Aviso>
+          <Aviso tipo="bien">{guardado && "Guardado. Ya se ve en la tienda."}</Aviso>
           {error === SIN_SESION && <EntrarEnOtraPestana />}
         </div>
 
@@ -183,8 +198,9 @@ export function FormularioTienda({ tienda, guardar }: FormularioTiendaProps) {
             type="submit"
             // Puede aparecer la pregunta, con "Sí, guardar" bajo el dedo.
             onClick={frenarDobleToque}
-            className={BOTON_PANEL}
+            className={BOTON_GUARDAR}
           >
+            <Check aria-hidden strokeWidth={2.5} />
             {guardando ? "Guardando…" : "Guardar los datos de la tienda"}
           </button>
         )}

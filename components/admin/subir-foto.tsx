@@ -1,8 +1,9 @@
 "use client";
 
+import { ImagePlus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { achicarFoto } from "@/components/admin/achicar-foto";
-import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_CANCELAR, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
@@ -135,8 +136,11 @@ export function SubirFoto({
               "cursor-pointer peer-focus-visible:ring-3 peer-focus-visible:ring-texto-suave peer-disabled:cursor-not-allowed peer-disabled:opacity-50 peer-aria-disabled:cursor-not-allowed peer-aria-disabled:opacity-50",
             )}
           >
-            {subiendo ? "Subiendo…" : "Elegir foto"}
-            <span className="sr-only"> de {de}</span>
+            <ImagePlus aria-hidden className="text-texto-suave" />
+            <span>
+              {subiendo ? "Subiendo…" : "Elegir foto"}
+              <span className="sr-only"> de {de}</span>
+            </span>
           </label>
           {!!foto?.trim() && (
             <button
@@ -150,9 +154,12 @@ export function SubirFoto({
                 onCambiar(null);
                 elegir.current?.focus();
               }}
-              className={BOTON_SECUNDARIO}
+              className={BOTON_CANCELAR}
             >
-              Sacar foto<span className="sr-only"> de {de}</span>
+              <Trash2 aria-hidden />
+              <span>
+                Eliminar foto<span className="sr-only"> de {de}</span>
+              </span>
             </button>
           )}
         </div>
@@ -168,7 +175,7 @@ export function SubirFoto({
           <span className="sr-only">Subiendo la foto de {de}…</span>
         ) : (
           sinGuardar &&
-          `${lista ? "La foto quedó lista. " : ""}Tocá Guardar para que se vea en la tienda.`
+          `${lista ? "La foto quedó lista. " : ""}Guardá los cambios para que se vea en la tienda.`
         )}
       </p>
       {error && (

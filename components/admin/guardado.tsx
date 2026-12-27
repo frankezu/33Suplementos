@@ -2,8 +2,9 @@
 
 // Lo que comparten los formularios del panel al guardar.
 
+import { Check, Pencil, TriangleAlert } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_GUARDAR, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 
 /** El primer campo con error, el aviso de cómo salió o el botón de guardar. */
@@ -64,8 +65,11 @@ export function Pregunta({ children, onConfirmar, onCorregir }: PreguntaProps) {
       // El margen deja libre el encabezado del panel, que mide 100 px.
       className="flex scroll-mt-28 flex-col gap-2"
     >
-      <div id="pregunta" className="flex flex-col gap-2 bg-panel p-4 font-bold wrap-break-word">
-        {children}
+      <div className="flex gap-3 bg-pendiente-hondo p-4 font-bold">
+        <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-pendiente" />
+        <div id="pregunta" className="flex min-w-0 flex-col gap-2 wrap-break-word">
+          {children}
+        </div>
       </div>
       <button
         type="button"
@@ -73,8 +77,9 @@ export function Pregunta({ children, onConfirmar, onCorregir }: PreguntaProps) {
           frenarDobleToque(evento);
           onConfirmar();
         }}
-        className={BOTON_PANEL}
+        className={BOTON_GUARDAR}
       >
+        <Check aria-hidden strokeWidth={2.5} />
         Sí, guardar
       </button>
       <button
@@ -86,6 +91,7 @@ export function Pregunta({ children, onConfirmar, onCorregir }: PreguntaProps) {
         }}
         className={BOTON_SECUNDARIO}
       >
+        <Pencil aria-hidden className="text-texto-suave" />
         Corregir
       </button>
     </div>

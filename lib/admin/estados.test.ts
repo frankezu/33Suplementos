@@ -25,21 +25,19 @@ const pedido = (stockDescontado: boolean, items: PedidoAdmin["items"]) => ({
 test("cada estado ofrece sus pasos, con el principal primero", () => {
   const resumen = ESTADOS.map((e) =>
     PASOS_PEDIDO[e].map(({ tipo, texto, hasta, confirmar }) =>
-      [`${tipo}: ${texto} → ${hasta}`, confirmar?.pregunta?.(7), confirmar?.boton]
-        .filter(Boolean)
-        .join(" | "),
+      [`${tipo}: ${texto} → ${hasta}`, confirmar].filter(Boolean).join(" | "),
     ),
   );
   expect(resumen).toEqual([
     [
       "principal: Marcar pagado → pagado | Confirmar pago",
-      "secundario: Pagó y retiró → retirado",
-      "cancelar: Cancelar pedido → cancelado | ¿Cancelar el pedido #7? | Sí, cancelar",
+      "secundario: Marcar pagado y retirado → retirado",
+      "cancelar: Cancelar pedido → cancelado | Sí, cancelar",
     ],
     [
       "principal: Marcar retirado → retirado",
       "volver: Volver a pendiente → pendiente de pago",
-      "cancelar: Cancelar pedido → cancelado | ¿Cancelar el pedido #7? | Sí, cancelar",
+      "cancelar: Cancelar pedido → cancelado | Sí, cancelar",
     ],
     ["volver: Volver a pagado → pagado"],
     ["volver: Volver a pendiente → pendiente de pago"],
@@ -83,7 +81,7 @@ describe("avisoFaltantes", () => {
 test.each([
   [null, "Pedido #12: pagado."],
   ["enviado", "Pedido #12: pagado. Le avisamos al cliente por mail."],
-  ["falló", "Pedido #12: pagado. No se pudo mandar el mail: avisale al cliente por WhatsApp."],
+  ["falló", "Pedido #12: pagado. No se pudo enviar el mail: avisale al cliente por WhatsApp."],
 ] as const)("avisoDeCambio con mail %s", (mail, texto) => {
   expect(avisoDeCambio(12, "pagado", mail)).toBe(texto);
 });

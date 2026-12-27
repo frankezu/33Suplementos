@@ -1,10 +1,12 @@
 "use client";
 
+import { Check, LayoutGrid, Plus, Tag } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Aviso } from "@/components/admin/aviso";
-import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana, useEnfocar } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
+import { TituloBloque } from "@/components/admin/titulo-bloque";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Campo } from "@/components/ui/campo";
 import type { Resultado } from "@/lib/admin/accion";
@@ -25,7 +27,11 @@ export function Categorias({
   return (
     <section aria-labelledby="categorias" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="categorias" className="font-titulo text-2xl font-bold">
+        <h2
+          id="categorias"
+          className="flex items-center gap-2 font-titulo text-2xl font-bold"
+        >
+          <LayoutGrid aria-hidden className="size-6 text-texto-suave" />
           Categorías
         </h2>
         <p className="text-texto-suave">Una categoría aparece en la tienda cuando tiene productos.</p>
@@ -132,7 +138,13 @@ function FormularioCategoria({
         disabled={guardando}
         className="flex min-w-0 flex-col gap-4 bg-estante p-4 shadow-panel"
       >
-        <h3 className="font-titulo text-xl font-bold wrap-break-word">{titulo}</h3>
+        <TituloBloque
+          como="h3"
+          Icono={categoria ? Tag : Plus}
+          color={categoria ? "bg-panel text-texto-suave" : "bg-accion text-texto"}
+        >
+          {titulo}
+        </TituloBloque>
         {!categoria && campo("nombre", "Nombre")}
         {campo("orden", "Orden", { inputMode: "numeric", ayuda: "1 va primero. Vacío, al final." })}
         {campo("gramosScoop", "Gramos por scoop", {
@@ -145,16 +157,25 @@ function FormularioCategoria({
           className={visible || aviso ? "flex flex-col gap-2 outline-none" : "contents"}
         >
           <Aviso>{visible}</Aviso>
-          <Aviso tipo="info">{aviso}</Aviso>
+          <Aviso tipo="bien">{aviso}</Aviso>
           {error === SIN_SESION && <EntrarEnOtraPestana />}
         </div>
-        <button type="submit" onClick={frenarDobleToque} className={BOTON_SECUNDARIO}>
+        <button
+          type="submit"
+          onClick={frenarDobleToque}
+          className={categoria ? BOTON_SECUNDARIO : BOTON_PANEL}
+        >
+          {categoria ? (
+            <Check aria-hidden strokeWidth={2.5} className="text-pagado" />
+          ) : (
+            <Plus aria-hidden />
+          )}
           {guardando ? (
             "Guardando…"
           ) : categoria ? (
-            <>
+            <span>
               Guardar<span className="sr-only"> {categoria.nombre}</span>
-            </>
+            </span>
           ) : (
             "Agregar categoría"
           )}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cambiarEstadoPedido } from "@/app/admin/(panel)/pedidos/acciones";
 import { ActualizarAlVolver } from "@/components/admin/actualizar-al-volver";
 import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { Espera } from "@/components/admin/ir";
 import { ListaPedidos } from "@/components/admin/lista-pedidos";
 import { PestanasEstado } from "@/components/admin/pestanas-estado";
 import { ESTADOS, leerNumero, type EstadoPedido } from "@/lib/admin/estados";
@@ -49,21 +50,23 @@ export default async function Pedidos({
           href: direccion(e),
           texto: TEXTOS[e].pestana,
           cuantos: e === "pendiente de pago" ? pendientes : undefined,
-          marcada: e === estado,
         }))}
-      />
-      {/* Con la clave, el aviso del último cambio no pasa de una pestaña a otra. */}
-      <ListaPedidos
-        key={direccion(estado, antesDe)}
-        pedidos={pedidos}
-        vacio={TEXTOS[estado].vacio}
-        cambiar={cambiarEstadoPedido}
-      />
-      {hayMas && (
-        <Link href={direccion(estado, pedidos.at(-1)?.id)} className={BOTON_SECUNDARIO}>
-          Ver anteriores
-        </Link>
-      )}
+        actual={direccion(estado)}
+      >
+        {/* Con la clave, el aviso del último cambio no pasa de una pestaña a otra. */}
+        <ListaPedidos
+          key={direccion(estado, antesDe)}
+          pedidos={pedidos}
+          vacio={TEXTOS[estado].vacio}
+          cambiar={cambiarEstadoPedido}
+        />
+        {hayMas && (
+          <Link href={direccion(estado, pedidos.at(-1)?.id)} className={BOTON_SECUNDARIO}>
+            Ver anteriores
+            <Espera />
+          </Link>
+        )}
+      </PestanasEstado>
     </div>
   );
 }

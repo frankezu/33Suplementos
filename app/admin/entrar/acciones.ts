@@ -21,7 +21,7 @@ export async function pedirCodigoAdmin(mail: unknown): Promise<Resultado> {
     await pedirCodigo(validado.data.mail);
   } catch (error) {
     registrarError(error);
-    return { ok: false, error: "No pudimos mandar el código. Probá en unos minutos." };
+    return { ok: false, error: "No pudimos enviar el código. Probá en unos minutos." };
   }
   return { ok: true, datos: null };
 }

@@ -26,8 +26,12 @@ export function useGuardar() {
     setError(null);
     iniciar(async () => {
       const resultado = await llamar(accion);
-      if (resultado.ok) alTerminar(resultado.datos);
-      else setError(resultado.error);
+      // Después de esperar hay que volver a iniciarla: así el aviso aparece junto con la lista nueva
+      // y no antes, que movía todo dos veces.
+      iniciar(() => {
+        if (resultado.ok) alTerminar(resultado.datos);
+        else setError(resultado.error);
+      });
     });
   }
 
@@ -35,7 +39,6 @@ export function useGuardar() {
 }
 
 type PasosPedidoProps = {
-  pedidoId: number;
   pasos: Paso[];
   guardando: boolean;
   onPaso: (hasta: EstadoPedido) => void;
@@ -64,15 +67,14 @@ function Contenido({ paso: { tipo, hasta, texto } }: { paso: Paso }) {
   );
 }
 
-export function PasosPedido({ pedidoId, pasos, guardando, onPaso }: PasosPedidoProps) {
+export function PasosPedido({ pasos, guardando, onPaso }: PasosPedidoProps) {
   return pasos.map((paso) => {
     const { hasta, texto, confirmar } = paso;
     return confirmar ? (
       <BotonConfirmar
         key={hasta}
         nombre={texto}
-        pregunta={confirmar.pregunta?.(pedidoId)}
-        confirmar={confirmar.boton}
+        confirmar={confirmar}
         className={clases(paso)}
         classNameConfirmar={lleno(hasta)}
         onConfirmar={() => onPaso(hasta)}

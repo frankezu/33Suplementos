@@ -150,7 +150,7 @@ describe("subirFotoProducto", () => {
     expect(await subirFotoProducto(entrada as FormData)).toMatchObject({
       ok: false,
       campos: {
-        foto: "No pudimos abrir esa foto. Probá con otra o sacale una captura.",
+        foto: "No pudimos abrir esa foto. Probá con otra o usá una captura de pantalla.",
       },
     });
     expect(subirFoto).not.toHaveBeenCalled();

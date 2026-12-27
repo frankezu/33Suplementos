@@ -1,12 +1,13 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { LINK_EN_AVISO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { crearGuardadoStock, type CambiarStock } from "@/components/admin/guardado-stock";
 import { MAXIMO_STOCK } from "@/lib/admin/numeros";
 import { SIN_SESION_STOCK } from "@/lib/admin/sin-sesion";
+import { cn } from "@/lib/utils";
 
 type StockProps = {
   id: number;
@@ -72,7 +73,10 @@ export function Stock({ id, nombre, stock, cambiar }: StockProps) {
           onKeyDown={(e) => {
             if (e.key === "Enter") guardarEscrito();
           }}
-          className="h-11 w-14 rounded-lg border border-texto-suave/45 bg-fondo/40 text-center text-lg font-bold outline-none focus-visible:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave/50"
+          className={cn(
+            "h-11 w-14 rounded-lg border border-texto-suave/45 bg-fondo/40 text-center text-lg font-bold outline-none focus-visible:border-texto-suave focus-visible:ring-3 focus-visible:ring-texto-suave/50",
+            valor === 0 && escrito === null && "border-cancelado-claro text-cancelado-claro",
+          )}
         />
         <button
           type="button"
@@ -87,11 +91,16 @@ export function Stock({ id, nombre, stock, cambiar }: StockProps) {
         {estado.demorado ? (
           <span className="text-sm text-texto-suave">Guardando…</span>
         ) : (
-          valor === 0 && <span className="text-sm font-medium text-destructive">Sin stock</span>
+          valor === 0 && (
+            <span className="flex items-center gap-1 text-sm font-bold text-cancelado-claro">
+              <X aria-hidden className="size-4 shrink-0" strokeWidth={3} />
+              Sin stock
+            </span>
+          )
         )}
       </div>
       {/* Está siempre en la página, para que el lector de pantalla anuncie el cambio. */}
-      <p role="status" className={aviso ? "bg-panel p-3" : "sr-only"}>
+      <p role="status" className={aviso ? "bg-pendiente-hondo p-3" : "sr-only"}>
         {aviso ?? (estado.guardado !== null && `Stock guardado de ${nombre}: ${estado.guardado}.`)}
         {/* Adentro del aviso y no como botón: corre lo de abajo lo menos posible. */}
         {aviso === SIN_SESION_STOCK && <EntrarEnOtraPestana className={LINK_EN_AVISO} />}

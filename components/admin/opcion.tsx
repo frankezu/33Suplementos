@@ -1,4 +1,6 @@
-import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { Eye, EyeOff, Layers, Trash2 } from "lucide-react";
+import { BOTON_CANCELAR } from "@/components/admin/clases";
+import { TituloBloque } from "@/components/admin/titulo-bloque";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { FOCO } from "@/components/layout/foco";
 import { Campo } from "@/components/ui/campo";
@@ -17,9 +19,14 @@ export function Casilla({
         type="checkbox"
         checked={marcada}
         onChange={(e) => onCambiar(e.target.checked)}
-        className="size-6 accent-accion scheme-dark outline-none focus-visible:ring-3 focus-visible:ring-texto-suave"
+        className="size-6 accent-pagado scheme-dark outline-none focus-visible:ring-3 focus-visible:ring-texto-suave"
       />
       Se ve en la tienda
+      {marcada ? (
+        <Eye aria-hidden className="size-5 text-pagado" />
+      ) : (
+        <EyeOff aria-hidden className="size-5 text-pendiente" />
+      )}
     </label>
   );
 }
@@ -58,7 +65,9 @@ export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: Op
 
   return (
     <section aria-label={titulo} className="flex flex-col gap-4 bg-estante p-4 shadow-panel">
-      <h2 className="font-titulo text-xl font-bold wrap-break-word">{titulo}</h2>
+      <TituloBloque Icono={Layers} color="bg-luz text-texto">
+        {titulo}
+      </TituloBloque>
       {foto}
       {campo("sabor", "Sabor")}
       {campo("tamano", "Tamaño", { ayuda: "Por ejemplo, 1 kg." })}
@@ -69,7 +78,9 @@ export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: Op
         campo("stock", "Stock", { inputMode: "numeric" })
       ) : (
         <p className="flex flex-wrap items-center gap-x-3">
-          <span>Stock: {opcion.stockGuardado}</span>
+          <span className={opcion.stockGuardado === 0 ? "font-bold text-cancelado-claro" : undefined}>
+            Stock: {opcion.stockGuardado}
+          </span>
           {/* En otra pestaña: en esta se perdería lo que está sin guardar. */}
           <a
             href="/admin/productos"
@@ -89,9 +100,10 @@ export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: Op
             frenarDobleToque(evento);
             onSacar();
           }}
-          className={BOTON_SECUNDARIO}
+          className={BOTON_CANCELAR}
         >
-          Sacar esta opción
+          <Trash2 aria-hidden />
+          Eliminar opción
         </button>
       )}
     </section>

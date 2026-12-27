@@ -42,7 +42,7 @@ describe("pedirCodigoAdmin", () => {
     pedirCodigo.mockRejectedValue(errorConCodigo("validation_error"));
     expect(await pedirCodigoAdmin("dueno@example.com")).toEqual({
       ok: false,
-      error: "No pudimos mandar el código. Probá en unos minutos.",
+      error: "No pudimos enviar el código. Probá en unos minutos.",
     });
     expect(log).toHaveBeenCalledExactlyOnceWith("[panel]", "validation_error");
   });

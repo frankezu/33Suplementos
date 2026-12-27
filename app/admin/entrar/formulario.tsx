@@ -77,7 +77,7 @@ export function Formulario() {
         />
         <Aviso>{error}</Aviso>
         <button type="submit" disabled={enviando} className={BOTON_PANEL}>
-          {enviando ? "Mandando…" : "Mandarme el código"}
+          {enviando ? "Enviando…" : "Enviar código"}
         </button>
         <button
           type="button"

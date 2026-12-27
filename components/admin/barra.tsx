@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MarcaDeEspera, useIr } from "@/components/admin/ir";
 import { FOCO } from "@/components/layout/foco";
 import { cn } from "@/lib/utils";
 
@@ -20,10 +21,11 @@ type BarraProps = {
 const ACCION = `flex h-11 items-center px-2 text-texto-suave hover:text-texto ${FOCO}`;
 
 export function Barra({ pestanas, salir }: BarraProps) {
-  const ruta = usePathname();
+  const { destino: ruta, yendo, ir } = useIr(usePathname());
 
   return (
     <header className="sticky top-0 z-30 bg-panel">
+      {yendo && <MarcaDeEspera />}
       <div className="mx-auto flex h-14 max-w-2xl items-center gap-2 px-4">
         <p className="mr-auto font-titulo text-xl font-bold tracking-tight">Panel</p>
         <Link href="/" className={ACCION}>
@@ -43,6 +45,7 @@ export function Barra({ pestanas, salir }: BarraProps) {
               <li key={href}>
                 <Link
                   href={href}
+                  onNavigate={ir(href)}
                   aria-current={marcada ? "page" : undefined}
                   className={cn(
                     "flex h-11 items-center border-y-3 border-transparent font-medium outline-none",

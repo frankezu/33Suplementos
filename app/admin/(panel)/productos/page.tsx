@@ -1,7 +1,10 @@
+import { Pencil, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cambiarStockOpcion } from "@/app/admin/(panel)/productos/acciones";
 import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { Espera } from "@/components/admin/ir";
+import { Oculto } from "@/components/admin/oculto";
 import { Stock } from "@/components/admin/stock";
 import { Miniatura } from "@/components/producto/miniatura";
 import {
@@ -34,11 +37,9 @@ function Opcion({ producto, opcion }: { producto: string; opcion: OpcionAdmin })
   return (
     <>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="min-w-0 wrap-break-word">
-          {nombre}
-          {!opcion.activo && (
-            <span className="ml-2 text-sm font-medium text-texto-suave">Oculta</span>
-          )}
+        <p className="flex min-w-0 flex-wrap items-center gap-x-2">
+          <span className="min-w-0 wrap-break-word">{nombre}</span>
+          {!opcion.activo && <Oculto texto="Oculta" />}
         </p>
         <p className="shrink-0 text-right">
           {precio < opcion.precio && (
@@ -75,18 +76,20 @@ function Producto({ producto }: { producto: ProductoAdmin }) {
         />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p className="text-sm text-texto-suave">{producto.marca}</p>
-          <h3 className="text-lg font-bold wrap-break-word">
-            {nombre}
-            {!producto.activo && (
-              <span className="ml-2 text-sm font-medium text-texto-suave">Oculto</span>
-            )}
+          <h3 className="flex flex-wrap items-center gap-x-2 leading-snug font-bold sm:text-lg">
+            <span className="min-w-0 wrap-break-word">{nombre}</span>
+            {!producto.activo && <Oculto texto="Oculto" />}
           </h3>
         </div>
         <Link
           href={`/admin/productos/${producto.id}`}
-          className={cn(BOTON_SECUNDARIO, "w-auto shrink-0")}
+          className={cn(BOTON_SECUNDARIO, "w-auto shrink-0 gap-1.5 px-3 [&_svg]:size-4")}
         >
-          Editar<span className="sr-only"> {`${producto.marca} ${nombre}`}</span>
+          <Pencil aria-hidden className="text-texto-suave max-[359px]:hidden" />
+          <span>
+            Editar<span className="sr-only"> {`${producto.marca} ${nombre}`}</span>
+          </span>
+          <Espera />
         </Link>
       </div>
       <ul className="flex flex-col gap-6">
@@ -109,7 +112,9 @@ export default async function Productos() {
     <div className="flex flex-col gap-6">
       <h1 className="font-titulo text-3xl font-bold tracking-tight">Productos</h1>
       <Link href="/admin/productos/nuevo" className={BOTON_PANEL}>
+        <Plus aria-hidden />
         Agregar producto
+        <Espera />
       </Link>
       {productos.length === 0 && <p className="text-texto-suave">Todavía no hay productos.</p>}
       {porCategoria(productos).map(([categoriaId, lista]) => (

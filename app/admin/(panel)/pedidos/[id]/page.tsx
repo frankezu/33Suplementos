@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cambiarEstadoPedido, guardarNotasPedido } from "@/app/admin/(panel)/pedidos/acciones";
 import { DetallePedido } from "@/components/admin/detalle-pedido";
 import { EtiquetaEstado } from "@/components/admin/estado";
+import { Espera } from "@/components/admin/ir";
 import { FOCO } from "@/components/layout/foco";
 import { leerNumero } from "@/lib/admin/estados";
 import { leerPedido } from "@/lib/admin/pedidos";
@@ -29,6 +30,7 @@ export default async function Pedido({ params }: Props) {
         className={`flex h-11 items-center self-start text-texto-suave hover:text-texto ${FOCO}`}
       >
         ← Pedidos
+        <Espera />
       </Link>
       <div className="flex flex-col gap-1">
         <h1 className="font-titulo text-3xl font-bold tracking-tight">Pedido #{pedido.id}</h1>

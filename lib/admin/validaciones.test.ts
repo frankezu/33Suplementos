@@ -425,7 +425,7 @@ describe("preguntasDeTienda", () => {
 
   test("un descuento de más de 50 % que cambió, solo", () => {
     expect(preguntar({ descuentoTransferencia: "90" })).toEqual([
-      "¿Seguro? El descuento por transferencia pasa de 10\u00a0% a 90\u00a0%.",
+      "¿Confirmás el cambio? El descuento por transferencia pasa de 10\u00a0% a 90\u00a0%.",
     ]);
     expect(preguntar({ descuentoTransferencia: "50" })).toEqual([]);
     expect(preguntar({ descuentoTransferencia: "90" }, { descuentoTransferencia: 90 })).toEqual([]);

@@ -1,7 +1,8 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Aviso } from "@/components/admin/aviso";
+import { Aviso, type TipoAviso } from "@/components/admin/aviso";
 import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
 import { BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
@@ -45,7 +46,7 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
   const { guardando, error, guardar } = useGuardar();
   // El error y el resultado se muestran al lado del botón que se tocó.
   const [tocado, setTocado] = useState<"estado" | "notas">("estado");
-  const [cambio, setCambio] = useState<string | null>(null);
+  const [cambio, setCambio] = useState<{ texto: string; tipo: TipoAviso } | null>(null);
   const resultado = useRef<HTMLDivElement>(null);
   // Vive acá: cambiar el estado vuelve a traer el pedido y lo escrito sin guardar tiene que seguir.
   const [notas, setNotas] = useState(pedido.notas);
@@ -79,11 +80,10 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
 
   return (
     <div className="flex flex-col gap-4">
-      <Aviso tipo="info">{avisoFaltantes(faltantes(pedido))}</Aviso>
+      <Aviso tipo="ojo">{avisoFaltantes(faltantes(pedido))}</Aviso>
 
       <div className="flex flex-col gap-3">
         <PasosPedido
-          pedidoId={id}
           pasos={PASOS_PEDIDO[estado]}
           guardando={guardando}
           onPaso={(hasta) => {
@@ -91,13 +91,17 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
             setCambio(null);
             guardar(
               () => cambiar({ id, desde: estado, hasta }),
-              ({ mail }) => setCambio(avisoDeCambio(id, hasta, mail)),
+              ({ mail }) =>
+                setCambio({
+                  texto: avisoDeCambio(id, hasta, mail),
+                  tipo: mail === "falló" ? "ojo" : "bien",
+                }),
             );
           }}
         />
         {/* Sin resultado no ocupa lugar, pero el aviso sigue en la página. */}
         <div ref={resultado} tabIndex={-1} className={cambio ? FOCO : "contents"}>
-          <Aviso tipo="info">{cambio}</Aviso>
+          <Aviso tipo={cambio?.tipo ?? "bien"}>{cambio?.texto}</Aviso>
         </div>
         <Aviso>{tocado === "estado" && error}</Aviso>
         {tocado === "estado" && error === SIN_SESION && <EntrarEnOtraPestana />}
@@ -149,11 +153,12 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
           }}
           className={cn(CLASES_CAMPO_SUELTO, "h-auto py-3")}
         />
-        <Aviso tipo="info">{/* Si se siguió escribiendo mientras se guardaba, lo último no se guardó. */}
+        <Aviso tipo="bien">{/* Si se siguió escribiendo mientras se guardaba, lo último no se guardó. */}
           {guardadas === notas && "Notas guardadas."}</Aviso>
         <Aviso>{tocado === "notas" && error}</Aviso>
         {tocado === "notas" && error === SIN_SESION && <EntrarEnOtraPestana />}
         <button type="submit" disabled={guardando} className={BOTON_SECUNDARIO}>
+          <Check aria-hidden strokeWidth={2.5} className="text-pagado" />
           Guardar notas
         </button>
       </form>

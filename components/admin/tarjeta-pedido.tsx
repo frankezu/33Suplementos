@@ -5,6 +5,7 @@ import { Aviso } from "@/components/admin/aviso";
 import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
 import { BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
+import { Espera } from "@/components/admin/ir";
 import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/pasos-pedido";
 import {
   PASOS_PEDIDO,
@@ -51,7 +52,6 @@ export function TarjetaPedido({ pedido, cambiar, onCambio }: TarjetaPedidoProps)
         ))}
       </ul>
       <PasosPedido
-        pedidoId={id}
         pasos={PASOS_PEDIDO[estado].filter((paso) => paso.tipo === "principal")}
         guardando={guardando}
         onPaso={(hasta) =>
@@ -67,6 +67,7 @@ export function TarjetaPedido({ pedido, cambiar, onCambio }: TarjetaPedidoProps)
         {whatsapp && <BotonWhatsApp href={whatsapp} />}
         <Link href={`/admin/pedidos/${id}`} className={BOTON_SECUNDARIO}>
           Ver pedido
+          <Espera />
         </Link>
       </div>
     </article>
