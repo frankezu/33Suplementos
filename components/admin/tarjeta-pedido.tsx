@@ -7,8 +7,8 @@ import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/pasos-pedido";
 import {
   PASOS_PEDIDO,
+  type Cambio,
   type EstadoPedido,
-  type Faltante,
   type PedidoDeLista,
 } from "@/lib/admin/estados";
 import { SIN_SESION } from "@/lib/admin/sin-sesion";
@@ -19,7 +19,7 @@ import { linkWhatsApp, textoAlCliente } from "@/lib/whatsapp";
 type TarjetaPedidoProps = {
   pedido: PedidoDeLista;
   cambiar: CambiarEstado;
-  onCambio: (hasta: EstadoPedido, faltantes: Faltante[]) => void;
+  onCambio: (hasta: EstadoPedido, cambio: Cambio) => void;
 };
 
 /** Un pedido en la lista: lo justo para cobrarlo o entregarlo sin abrirlo. */
@@ -56,7 +56,7 @@ export function TarjetaPedido({ pedido, cambiar, onCambio }: TarjetaPedidoProps)
         onPaso={(hasta) =>
           guardar(
             () => cambiar({ id, desde: estado, hasta }),
-            ({ faltantes }) => onCambio(hasta, faltantes),
+            (cambio) => onCambio(hasta, cambio),
           )
         }
       />

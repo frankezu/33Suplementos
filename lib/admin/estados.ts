@@ -6,10 +6,17 @@ export type EstadoPedido = (typeof ESTADOS)[number];
 export type Paso = {
   hasta: EstadoPedido;
   texto: string;
-  tipo: "principal" | "secundario" | "confirmar";
+  tipo: "principal" | "secundario";
+  /** Si está, se pregunta antes. */
+  pregunta?: { texto: (pedidoId: number) => string; confirmar: string };
 };
 
-const CANCELAR: Paso = { hasta: "cancelado", texto: "Cancelar pedido", tipo: "confirmar" };
+const CANCELAR: Paso = {
+  hasta: "cancelado",
+  texto: "Cancelar pedido",
+  tipo: "secundario",
+  pregunta: { texto: (id) => `¿Cancelar el pedido #${id}?`, confirmar: "Sí, cancelar" },
+};
 const VOLVER_A_PENDIENTE: Paso = {
   hasta: "pendiente de pago",
   texto: "Volver a pendiente",
@@ -18,7 +25,16 @@ const VOLVER_A_PENDIENTE: Paso = {
 
 export const PASOS_PEDIDO: Record<EstadoPedido, Paso[]> = {
   "pendiente de pago": [
-    { hasta: "pagado", texto: "Marcar pagado", tipo: "principal" },
+    {
+      hasta: "pagado",
+      texto: "Marcar pagado",
+      tipo: "principal",
+      // El mail que recibe el cliente no se puede deshacer.
+      pregunta: {
+        texto: () => "¿Ya viste la transferencia en el banco? Le avisamos al cliente por mail.",
+        confirmar: "Sí, ya la vi",
+      },
+    },
     { hasta: "retirado", texto: "Pagó y retiró", tipo: "secundario" },
     CANCELAR,
   ],
@@ -75,8 +91,23 @@ export function avisoFaltantes(lista: Faltante[]): string | null {
   return `No alcanzaba el stock: ${verbo} ${detalle}. Revisá cuántos quedan.`;
 }
 
-export function avisoDeCambio(pedidoId: number, estado: EstadoPedido): string {
-  return `Pedido #${pedidoId}: ${estado}.`;
+/** Cómo salió el mail al cliente. Null: ese cambio no manda ninguno. */
+export type MailAlCliente = "enviado" | "falló" | null;
+
+/** Lo que devuelve un cambio de estado. */
+export type Cambio = { faltantes: Faltante[]; mail: MailAlCliente };
+
+export function avisoDeCambio(
+  pedidoId: number,
+  estado: EstadoPedido,
+  mail: MailAlCliente,
+): string {
+  const cambio = `Pedido #${pedidoId}: ${estado}.`;
+  if (mail === "enviado") return `${cambio} Le avisamos al cliente por mail.`;
+  if (mail === "falló") {
+    return `${cambio} No se pudo mandar el mail: avisale al cliente por WhatsApp.`;
+  }
+  return cambio;
 }
 
 /** Un número de la dirección (`/pedidos/12`, `?antes=12`). Si no es un entero positivo, nada. */

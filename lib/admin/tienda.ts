@@ -1,5 +1,6 @@
 import "server-only";
 import { ErrorParaMostrar, registrarError } from "@/lib/admin/accion";
+import { conTope } from "@/lib/admin/con-tope";
 import { errorDeBase } from "@/lib/admin/error-de-base";
 import { mailCambioDeTienda } from "@/lib/admin/mail";
 import { mailsAdmin } from "@/lib/admin/sesion";
@@ -26,8 +27,6 @@ const COLUMNAS: Record<keyof ConfigTienda, string> = {
   linkMapa: "link_mapa",
   correoContacto: "correo_contacto",
 };
-
-const MAIL_SIN_RESPUESTA_MS = 5000;
 
 const CUENTA_CAMBIADA =
   "Los datos para transferir cambiaron desde otro teléfono. Recargá la página.";
@@ -89,17 +88,6 @@ export async function guardarTienda(
   const whatsapp = cambioElWhatsapp(antes, t) ? guardada.whatsappTienda : null;
   if (cuenta || whatsapp) await avisarATodos(mailCambioDeTienda({ cuenta, whatsapp, quien: mail }));
   return guardada;
-}
-
-/** El envío no se puede cortar, pero se deja de esperarlo. */
-function conTope(envio: Promise<void>): Promise<void> {
-  return new Promise((resolver, rechazar) => {
-    const reloj = setTimeout(
-      () => rechazar(Object.assign(new Error("Mail sin respuesta"), { code: "mail sin respuesta" })),
-      MAIL_SIN_RESPUESTA_MS,
-    );
-    envio.then(resolver, rechazar).finally(() => clearTimeout(reloj));
-  });
 }
 
 /**

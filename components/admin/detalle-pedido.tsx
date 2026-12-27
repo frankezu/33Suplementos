@@ -90,7 +90,7 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
             setCambio(null);
             guardar(
               () => cambiar({ id, desde: estado, hasta }),
-              () => setCambio(avisoDeCambio(id, hasta)),
+              ({ mail }) => setCambio(avisoDeCambio(id, hasta, mail)),
             );
           }}
         />

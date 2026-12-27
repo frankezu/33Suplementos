@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 
 type BotonConfirmarProps = {
@@ -9,6 +9,8 @@ type BotonConfirmarProps = {
   pregunta: string;
   /** El botón que dice que sí: "Sí, cancelar". */
   confirmar: string;
+  /** En violeta: es lo que se hace siempre, no algo para pensar dos veces. */
+  principal?: boolean;
   onConfirmar: () => void;
   disabled?: boolean;
 };
@@ -18,6 +20,7 @@ export function BotonConfirmar({
   texto,
   pregunta,
   confirmar,
+  principal = false,
   onConfirmar,
   disabled,
 }: BotonConfirmarProps) {
@@ -26,6 +29,7 @@ export function BotonConfirmar({
   const no = useRef<HTMLButtonElement>(null);
   const volverAlBoton = useRef(false);
   const idPregunta = useId();
+  const estilo = principal ? BOTON_PANEL : BOTON_SECUNDARIO;
 
   // Otro botón está guardando: la pregunta ya no corresponde a lo que se va a ver.
   if (abierta && disabled) setAbierta(false);
@@ -55,7 +59,7 @@ export function BotonConfirmar({
           frenarDobleToque(evento);
           setAbierta(true);
         }}
-        className={BOTON_SECUNDARIO}
+        className={estilo}
       >
         {texto}
       </button>
@@ -75,7 +79,7 @@ export function BotonConfirmar({
             cerrar(evento);
             onConfirmar();
           }}
-          className={BOTON_SECUNDARIO}
+          className={estilo}
         >
           {confirmar}
         </button>

@@ -27,7 +27,14 @@ vi.mock("@/lib/supabase", () => {
   return { getSupabase: () => ({ from: (tabla: string) => (from(tabla), consulta) }) };
 });
 
-import { cambiarEstado, contarPendientes, guardarNotas, leerPedido, listarPedidos } from "./pedidos";
+import {
+  cambiarEstado,
+  contarPendientes,
+  guardarNotas,
+  leerMailDelCliente,
+  leerPedido,
+  listarPedidos,
+} from "./pedidos";
 
 const fila = (id: number, cambios: object = {}) => ({
   id,
@@ -144,6 +151,21 @@ describe("leerPedido", () => {
   test("si no existe, null", async () => {
     respuesta.data = null;
     expect(await leerPedido(999)).toBeNull();
+  });
+});
+
+describe("leerMailDelCliente", () => {
+  test("lo saca de quien hizo el pedido", async () => {
+    respuesta.data = { clientes: { mail: "cliente@example.com" } };
+    expect(await leerMailDelCliente(12)).toBe("cliente@example.com");
+    expect(from).toHaveBeenCalledWith("pedidos");
+    expect(select).toHaveBeenCalledWith("clientes(mail)");
+    expect(eq).toHaveBeenCalledExactlyOnceWith("id", 12);
+  });
+
+  test("si falla la base, falla", async () => {
+    respuesta.error = errorDeBase;
+    await expect(leerMailDelCliente(12)).rejects.toThrow("(57014)");
   });
 });
 

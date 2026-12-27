@@ -62,10 +62,10 @@ export function ListaPedidos({ pedidos, vacio, cambiar }: ListaPedidosProps) {
           key={pedido.id}
           pedido={pedido}
           cambiar={cambiar}
-          onCambio={(hasta, faltantes) =>
+          onCambio={(hasta, { faltantes, mail }) =>
             setUltimo({
               id: pedido.id,
-              texto: [avisoDeCambio(pedido.id, hasta), avisoFaltantes(faltantes)]
+              texto: [avisoDeCambio(pedido.id, hasta, mail), avisoFaltantes(faltantes)]
                 .filter(Boolean)
                 .join(" "),
             })

@@ -24,18 +24,20 @@ const pedido = (stockDescontado: boolean, items: PedidoAdmin["items"]) => ({
 
 test("cada estado ofrece sus pasos, con el principal primero", () => {
   const resumen = ESTADOS.map((e) =>
-    PASOS_PEDIDO[e].map((p) => `${p.tipo}: ${p.texto} → ${p.hasta}`),
+    PASOS_PEDIDO[e].map(
+      (p) => `${p.tipo}: ${p.texto} → ${p.hasta}${p.pregunta ? ", pregunta" : ""}`,
+    ),
   );
   expect(resumen).toEqual([
     [
-      "principal: Marcar pagado → pagado",
+      "principal: Marcar pagado → pagado, pregunta",
       "secundario: Pagó y retiró → retirado",
-      "confirmar: Cancelar pedido → cancelado",
+      "secundario: Cancelar pedido → cancelado, pregunta",
     ],
     [
       "principal: Marcar retirado → retirado",
       "secundario: Volver a pendiente → pendiente de pago",
-      "confirmar: Cancelar pedido → cancelado",
+      "secundario: Cancelar pedido → cancelado, pregunta",
     ],
     ["secundario: Volver a pagado → pagado"],
     ["secundario: Volver a pendiente → pendiente de pago"],
@@ -76,8 +78,12 @@ describe("avisoFaltantes", () => {
   });
 });
 
-test("avisoDeCambio nombra el pedido y cómo quedó", () => {
-  expect(avisoDeCambio(12, "pagado")).toBe("Pedido #12: pagado.");
+test.each([
+  [null, "Pedido #12: pagado."],
+  ["enviado", "Pedido #12: pagado. Le avisamos al cliente por mail."],
+  ["falló", "Pedido #12: pagado. No se pudo mandar el mail: avisale al cliente por WhatsApp."],
+] as const)("avisoDeCambio con mail %s", (mail, texto) => {
+  expect(avisoDeCambio(12, "pagado", mail)).toBe(texto);
 });
 
 describe("leerNumero", () => {

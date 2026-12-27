@@ -6,13 +6,13 @@ import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { llamar } from "@/components/admin/llamar";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import type { Resultado } from "@/lib/admin/accion";
-import type { EstadoPedido, Faltante, Paso } from "@/lib/admin/estados";
+import type { Cambio, EstadoPedido, Paso } from "@/lib/admin/estados";
 
 export type CambiarEstado = (entrada: {
   id: number;
   desde: EstadoPedido;
   hasta: EstadoPedido;
-}) => Promise<Resultado<{ faltantes: Faltante[] }>>;
+}) => Promise<Resultado<Cambio>>;
 
 /** Un solo "guardando" por pedido: mientras tanto se desactivan todos sus botones. */
 export function useGuardar() {
@@ -39,13 +39,14 @@ type PasosPedidoProps = {
 };
 
 export function PasosPedido({ pedidoId, pasos, guardando, onPaso }: PasosPedidoProps) {
-  return pasos.map(({ hasta, texto, tipo }) =>
-    tipo === "confirmar" ? (
+  return pasos.map(({ hasta, texto, tipo, pregunta }) =>
+    pregunta ? (
       <BotonConfirmar
         key={hasta}
         texto={texto}
-        pregunta={`¿Cancelar el pedido #${pedidoId}?`}
-        confirmar="Sí, cancelar"
+        pregunta={pregunta.texto(pedidoId)}
+        confirmar={pregunta.confirmar}
+        principal={tipo === "principal"}
         onConfirmar={() => onPaso(hasta)}
         disabled={guardando}
       />

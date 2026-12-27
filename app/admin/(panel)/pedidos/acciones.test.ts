@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const { cambiarEstado, guardarNotas, leerPedido, revalidatePath } = vi.hoisted(() => ({
+const { avisarPago, cambiarEstado, guardarNotas, leerPedido, revalidatePath } = vi.hoisted(() => ({
+  avisarPago: vi.fn(),
   cambiarEstado: vi.fn(),
   guardarNotas: vi.fn(),
   leerPedido: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 vi.mock("@/lib/admin/pedidos", () => ({ cambiarEstado, guardarNotas, leerPedido }));
+vi.mock("@/lib/admin/aviso-de-pago", () => ({ avisarPago }));
 vi.mock("@/lib/admin/sesion", () => ({ leerAdmin: async () => "dueno@example.com" }));
 vi.mock("next/cache", () => ({ revalidatePath }));
 
@@ -21,6 +23,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   cambiarEstado.mockResolvedValue(true);
   leerPedido.mockResolvedValue({ stockDescontado: true, items: [] });
+  avisarPago.mockResolvedValue(undefined);
   log = vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -34,7 +37,7 @@ describe("cambiarEstadoPedido", () => {
     });
     expect(await cambiarEstadoPedido(paso)).toEqual({
       ok: true,
-      datos: { faltantes: [{ titulo: "Whey", faltan: 3 }] },
+      datos: { faltantes: [{ titulo: "Whey", faltan: 3 }], mail: "enviado" },
     });
     expect(cambiarEstado).toHaveBeenCalledExactlyOnceWith(paso);
     expect(leerPedido).toHaveBeenCalledExactlyOnceWith(12);
@@ -69,11 +72,43 @@ describe("cambiarEstadoPedido", () => {
       error: "Este pedido ya cambió. Actualizá la página para ver cómo quedó.",
     });
     expect(leerPedido).not.toHaveBeenCalled();
+    expect(avisarPago).not.toHaveBeenCalled();
+  });
+
+  test("al marcar pagado un pendiente, le avisa al cliente", async () => {
+    const pedido = { id: 12, stockDescontado: true, items: [] };
+    leerPedido.mockResolvedValue(pedido);
+    await cambiarEstadoPedido(paso);
+    expect(avisarPago).toHaveBeenCalledExactlyOnceWith(pedido);
+  });
+
+  test.each(pares.filter(({ desde, hasta }) => desde !== paso.desde || hasta !== paso.hasta))(
+    "de $desde a $hasta no manda nada",
+    async ({ desde, hasta }) => {
+      expect(await cambiarEstadoPedido({ id: 12, desde, hasta })).toMatchObject({
+        datos: { mail: null },
+      });
+      expect(avisarPago).not.toHaveBeenCalled();
+    },
+  );
+
+  test("si el mail falla, el pedido queda pagado y lo dice", async () => {
+    avisarPago.mockRejectedValue(Object.assign(new Error("x"), { code: "application_error" }));
+    expect(await cambiarEstadoPedido(paso)).toEqual({
+      ok: true,
+      datos: { faltantes: [], mail: "falló" },
+    });
+    expect(log).toHaveBeenCalledExactlyOnceWith("[panel]", "application_error");
+    expect(revalidatePath).toHaveBeenCalled();
   });
 
   test("si falla la relectura, el cambio igual quedó hecho", async () => {
     leerPedido.mockRejectedValue(Object.assign(new Error("dni 12345678"), { code: "57014" }));
-    expect(await cambiarEstadoPedido(paso)).toEqual({ ok: true, datos: { faltantes: [] } });
+    expect(await cambiarEstadoPedido(paso)).toEqual({
+      ok: true,
+      datos: { faltantes: [], mail: "falló" },
+    });
+    expect(avisarPago).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledExactlyOnceWith("[panel]", "57014");
     expect(revalidatePath).toHaveBeenCalled();
   });

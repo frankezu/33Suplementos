@@ -112,6 +112,19 @@ export async function leerPedido(id: number): Promise<PedidoAdmin | null> {
   return { ...aPedido(fila), dni: fila.dni };
 }
 
+const mailSchema = z.object({ clientes: z.object({ mail: z.string() }) });
+
+/** Aparte de `leerPedido`, para que el mail no viaje al navegador. */
+export async function leerMailDelCliente(pedidoId: number): Promise<string> {
+  const { data, error } = await getSupabase()
+    .from("pedidos")
+    .select("clientes(mail)")
+    .eq("id", pedidoId)
+    .maybeSingle();
+  if (error) throw errorDeBase("leer el mail del cliente", error);
+  return mailSchema.parse(data).clientes.mail;
+}
+
 /** `false` si el pedido ya no está como lo vio quien tocó el botón. El stock lo mueve la base. */
 export async function cambiarEstado({
   id,

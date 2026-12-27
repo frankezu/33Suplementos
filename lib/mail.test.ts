@@ -8,7 +8,7 @@ vi.mock("resend", () => ({
   },
 }));
 
-import { enviarMail, mailAviso, mailCliente, type DatosMail } from "./mail";
+import { enviarMail, mailAviso, mailCliente, mailPago, type DatosMail } from "./mail";
 
 const variante: Variante = {
   id: 1,
@@ -134,6 +134,62 @@ describe("mailAviso", () => {
   });
 });
 
+describe("mailPago", () => {
+  const pago = {
+    pedidoId: 12,
+    nombre: "Cliente de Prueba",
+    lineas: [{ titulo: "Star Nutrition Creatina 300 g", cantidad: 2, subtotal: 50000 }],
+    subtotal: 50000,
+    descuento: 5000,
+    total: 45000,
+    config: datos.config,
+  };
+
+  test("confirma el monto, la compra y el retiro, con el link para coordinar", () => {
+    const { asunto, html } = mailPago(pago);
+    expect(asunto).toBe("Recibimos tu pago del pedido #12");
+    for (const texto of [
+      "Hola, Cliente de Prueba.",
+      "Ya confirmamos tu transferencia de <strong>$45.000</strong>.",
+      "Star Nutrition Creatina 300 g ×2: $50.000",
+      "-$5.000",
+      "Gimnasio de prueba",
+      "Dirección de prueba 123",
+      "https://wa.me/5491100000000?text=",
+      "el día y la hora",
+    ]) {
+      expect(html).toContain(texto);
+    }
+  });
+
+  test("ya no pide transferir", () => {
+    const { html } = mailPago(pago);
+    for (const texto of ["alias.de.prueba", "CVU", "Titular", "Cómo pagar", "comprobante"]) {
+      expect(html).not.toContain(texto);
+    }
+  });
+
+  test("sin WhatsApp ni lugar cargados no quedan huecos", () => {
+    const { html } = mailPago({
+      ...pago,
+      config: { ...datos.config, whatsappTienda: "", lugarRetiro: "", direccionRetiro: "" },
+    });
+    expect(html).not.toContain("<a ");
+    expect(html).not.toContain("Lugar");
+    expect(html).not.toContain("<ul></ul>");
+  });
+
+  test("escapa el nombre y los productos", () => {
+    const { html } = mailPago({
+      ...pago,
+      nombre: "<b>Ana</b>",
+      lineas: [{ titulo: "<i>Whey</i>", cantidad: 1, subtotal: 50000 }],
+    });
+    expect(html).toContain("&lt;b&gt;Ana&lt;/b&gt;");
+    expect(html).toContain("&lt;i&gt;Whey&lt;/i&gt;");
+  });
+});
+
 test.each([
   ["mailCliente", mailCliente],
   ["mailAviso", mailAviso],
@@ -165,6 +221,23 @@ describe("enviarMail", () => {
       subject: "Hola",
       html: "<p>Hola</p>",
     });
+  });
+
+  test("con clave, Resend no lo repite", async () => {
+    send.mockResolvedValue({ data: { id: "1" }, error: null });
+    await enviarMail({ ...mail, clave: "pago-12" });
+    expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ subject: "Hola" }), {
+      idempotencyKey: "pago-12",
+    });
+  });
+
+  // Mismo aviso con otro texto, por ejemplo si cambió la dirección: el primero ya salió.
+  test("si con esa clave ya salió otro, no es un error", async () => {
+    send.mockResolvedValue({
+      data: null,
+      error: { name: "invalid_idempotent_request", message: "ya usada" },
+    });
+    await expect(enviarMail({ ...mail, clave: "pago-12" })).resolves.toBeUndefined();
   });
 
   // Resend no lanza cuando rechaza un mail: devuelve `error`.
