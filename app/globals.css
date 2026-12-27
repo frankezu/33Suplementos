@@ -49,6 +49,14 @@
   --oferta: #dc2626;
   /* Rojo de los avisos sobre papel: más oscuro, para que se lea en letra chica. */
   --aviso: #b3161b;
+  /* Estados de un pedido, solo en el panel: el mismo color en la pestaña, la etiqueta y el botón
+     que lleva a ese estado. Los "claro" son para íconos y texto sobre azul. */
+  --pendiente: #fbbf24;
+  --pagado: #34d399;
+  --retirado: var(--paleta-violeta);
+  --retirado-claro: var(--paleta-lavanda);
+  --cancelado: #dc2626;
+  --cancelado-claro: #ff8f87;
   /* Se redondea solo lo que se toca (botones, campos). Los bloques van rectos. */
   --radius: 0.5rem;
 
@@ -92,6 +100,12 @@
   --color-whatsapp: var(--whatsapp);
   --color-oferta: var(--oferta);
   --color-aviso: var(--aviso);
+  --color-pendiente: var(--pendiente);
+  --color-pagado: var(--pagado);
+  --color-retirado: var(--retirado);
+  --color-retirado-claro: var(--retirado-claro);
+  --color-cancelado: var(--cancelado);
+  --color-cancelado-claro: var(--cancelado-claro);
 
   /* Fuentes: font-titulo (Space Grotesk) y font-texto (Inter), cargadas en app/layout.tsx */
   --font-titulo: var(--fuente-titulo);

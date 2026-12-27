@@ -45,11 +45,10 @@ export default async function Pedidos({
       <h1 className="font-titulo text-3xl font-bold tracking-tight">Pedidos</h1>
       <PestanasEstado
         pestanas={ESTADOS.map((e) => ({
+          estado: e,
           href: direccion(e),
-          texto:
-            e === "pendiente de pago" && pendientes > 0
-              ? `${TEXTOS[e].pestana} ${pendientes}`
-              : TEXTOS[e].pestana,
+          texto: TEXTOS[e].pestana,
+          cuantos: e === "pendiente de pago" ? pendientes : undefined,
           marcada: e === estado,
         }))}
       />

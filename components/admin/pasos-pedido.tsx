@@ -1,12 +1,15 @@
 "use client";
 
+import { Undo2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { BotonConfirmar } from "@/components/admin/boton-confirmar";
-import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_CANCELAR, BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { ASPECTO_ESTADO } from "@/components/admin/estado";
 import { llamar } from "@/components/admin/llamar";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import type { Resultado } from "@/lib/admin/accion";
 import type { Cambio, EstadoPedido, Paso } from "@/lib/admin/estados";
+import { cn } from "@/lib/utils";
 
 export type CambiarEstado = (entrada: {
   id: number;
@@ -38,18 +41,45 @@ type PasosPedidoProps = {
   onPaso: (hasta: EstadoPedido) => void;
 };
 
+/** Lleno, con el color del estado al que lleva. */
+const lleno = (hasta: EstadoPedido) =>
+  cn(BOTON_PANEL, ASPECTO_ESTADO[hasta].lleno);
+
+function clases({ tipo, hasta }: Paso) {
+  if (tipo === "principal") return lleno(hasta);
+  return tipo === "cancelar" ? BOTON_CANCELAR : BOTON_SECUNDARIO;
+}
+
+function Contenido({ paso: { tipo, hasta, texto } }: { paso: Paso }) {
+  const { Icono, claro } = ASPECTO_ESTADO[hasta];
+  return (
+    <>
+      {tipo === "volver" ? (
+        <Undo2 aria-hidden />
+      ) : (
+        <Icono aria-hidden strokeWidth={2.5} className={tipo === "secundario" ? claro : undefined} />
+      )}
+      {texto}
+    </>
+  );
+}
+
 export function PasosPedido({ pedidoId, pasos, guardando, onPaso }: PasosPedidoProps) {
-  return pasos.map(({ hasta, texto, tipo, pregunta }) =>
-    pregunta ? (
+  return pasos.map((paso) => {
+    const { hasta, texto, confirmar } = paso;
+    return confirmar ? (
       <BotonConfirmar
         key={hasta}
-        texto={texto}
-        pregunta={pregunta.texto(pedidoId)}
-        confirmar={pregunta.confirmar}
-        principal={tipo === "principal"}
+        nombre={texto}
+        pregunta={confirmar.pregunta?.(pedidoId)}
+        confirmar={confirmar.boton}
+        className={clases(paso)}
+        classNameConfirmar={lleno(hasta)}
         onConfirmar={() => onPaso(hasta)}
         disabled={guardando}
-      />
+      >
+        <Contenido paso={paso} />
+      </BotonConfirmar>
     ) : (
       <button
         key={hasta}
@@ -60,10 +90,10 @@ export function PasosPedido({ pedidoId, pasos, guardando, onPaso }: PasosPedidoP
           frenarDobleToque(evento);
           onPaso(hasta);
         }}
-        className={tipo === "principal" ? BOTON_PANEL : BOTON_SECUNDARIO}
+        className={clases(paso)}
       >
-        {texto}
+        <Contenido paso={paso} />
       </button>
-    ),
-  );
+    );
+  });
 }

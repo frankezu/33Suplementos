@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Aviso } from "@/components/admin/aviso";
+import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
 import { BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/pasos-pedido";
@@ -108,11 +109,7 @@ export function DetallePedido({ pedido, cambiar, guardarNotas }: DetallePedidoPr
           <Dato nombre="DNI">{pedido.dni}</Dato>
           <Dato nombre="WhatsApp">{textoTelefono(numero)}</Dato>
         </dl>
-        {whatsapp && (
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={BOTON_SECUNDARIO}>
-            WhatsApp
-          </a>
-        )}
+        {whatsapp && <BotonWhatsApp href={whatsapp} />}
       </section>
 
       <section aria-label="Compra" className={TARJETA}>

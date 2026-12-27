@@ -6,21 +6,21 @@ export type EstadoPedido = (typeof ESTADOS)[number];
 export type Paso = {
   hasta: EstadoPedido;
   texto: string;
-  tipo: "principal" | "secundario";
-  /** Si está, se pregunta antes. */
-  pregunta?: { texto: (pedidoId: number) => string; confirmar: string };
+  tipo: "principal" | "secundario" | "volver" | "cancelar";
+  /** Si está, hace falta un segundo toque, en `boton`. */
+  confirmar?: { pregunta?: (pedidoId: number) => string; boton: string };
 };
 
 const CANCELAR: Paso = {
   hasta: "cancelado",
   texto: "Cancelar pedido",
-  tipo: "secundario",
-  pregunta: { texto: (id) => `¿Cancelar el pedido #${id}?`, confirmar: "Sí, cancelar" },
+  tipo: "cancelar",
+  confirmar: { pregunta: (id) => `¿Cancelar el pedido #${id}?`, boton: "Sí, cancelar" },
 };
 const VOLVER_A_PENDIENTE: Paso = {
   hasta: "pendiente de pago",
   texto: "Volver a pendiente",
-  tipo: "secundario",
+  tipo: "volver",
 };
 
 export const PASOS_PEDIDO: Record<EstadoPedido, Paso[]> = {
@@ -30,10 +30,7 @@ export const PASOS_PEDIDO: Record<EstadoPedido, Paso[]> = {
       texto: "Marcar pagado",
       tipo: "principal",
       // El mail que recibe el cliente no se puede deshacer.
-      pregunta: {
-        texto: () => "¿Ya viste la transferencia en el banco? Le avisamos al cliente por mail.",
-        confirmar: "Sí, ya la vi",
-      },
+      confirmar: { boton: "Confirmar pago" },
     },
     { hasta: "retirado", texto: "Pagó y retiró", tipo: "secundario" },
     CANCELAR,
@@ -43,7 +40,7 @@ export const PASOS_PEDIDO: Record<EstadoPedido, Paso[]> = {
     VOLVER_A_PENDIENTE,
     CANCELAR,
   ],
-  retirado: [{ hasta: "pagado", texto: "Volver a pagado", tipo: "secundario" }],
+  retirado: [{ hasta: "pagado", texto: "Volver a pagado", tipo: "volver" }],
   cancelado: [VOLVER_A_PENDIENTE],
 };
 

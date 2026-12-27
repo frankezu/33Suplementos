@@ -3,7 +3,9 @@ import Link from "next/link";
 import { cambiarStockOpcion } from "@/app/admin/(panel)/productos/acciones";
 import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { Stock } from "@/components/admin/stock";
+import { Miniatura } from "@/components/producto/miniatura";
 import {
+  fotoDeProducto,
   listarProductos,
   precioActual,
   type OpcionAdmin,
@@ -62,8 +64,16 @@ function Producto({ producto }: { producto: ProductoAdmin }) {
   const nombre = [producto.submarca, producto.nombre].filter(Boolean).join(" ");
   return (
     <article className="flex flex-col gap-5 bg-estante p-4 shadow-panel">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex items-start gap-3">
+        <Miniatura
+          foto={fotoDeProducto(producto)}
+          nombre={producto.nombre}
+          marca={producto.marca}
+          sizes="80px"
+          // Claro, como en la tienda: la foto se mezcla con el fondo y sobre azul sale negra.
+          className="w-20 shrink-0 bg-nicho"
+        />
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <p className="text-sm text-texto-suave">{producto.marca}</p>
           <h3 className="text-lg font-bold wrap-break-word">
             {nombre}

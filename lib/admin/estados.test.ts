@@ -24,23 +24,25 @@ const pedido = (stockDescontado: boolean, items: PedidoAdmin["items"]) => ({
 
 test("cada estado ofrece sus pasos, con el principal primero", () => {
   const resumen = ESTADOS.map((e) =>
-    PASOS_PEDIDO[e].map(
-      (p) => `${p.tipo}: ${p.texto} → ${p.hasta}${p.pregunta ? ", pregunta" : ""}`,
+    PASOS_PEDIDO[e].map(({ tipo, texto, hasta, confirmar }) =>
+      [`${tipo}: ${texto} → ${hasta}`, confirmar?.pregunta?.(7), confirmar?.boton]
+        .filter(Boolean)
+        .join(" | "),
     ),
   );
   expect(resumen).toEqual([
     [
-      "principal: Marcar pagado → pagado, pregunta",
+      "principal: Marcar pagado → pagado | Confirmar pago",
       "secundario: Pagó y retiró → retirado",
-      "secundario: Cancelar pedido → cancelado, pregunta",
+      "cancelar: Cancelar pedido → cancelado | ¿Cancelar el pedido #7? | Sí, cancelar",
     ],
     [
       "principal: Marcar retirado → retirado",
-      "secundario: Volver a pendiente → pendiente de pago",
-      "secundario: Cancelar pedido → cancelado, pregunta",
+      "volver: Volver a pendiente → pendiente de pago",
+      "cancelar: Cancelar pedido → cancelado | ¿Cancelar el pedido #7? | Sí, cancelar",
     ],
-    ["secundario: Volver a pagado → pagado"],
-    ["secundario: Volver a pendiente → pendiente de pago"],
+    ["volver: Volver a pagado → pagado"],
+    ["volver: Volver a pendiente → pendiente de pago"],
   ]);
 });
 

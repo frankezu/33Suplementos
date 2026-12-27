@@ -1,26 +1,33 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { BOTON_PANEL, BOTON_SECUNDARIO } from "@/components/admin/clases";
+import { BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
+import { cn } from "@/lib/utils";
 
 type BotonConfirmarProps = {
-  texto: string;
-  pregunta: string;
+  /** Lo que dice el botón, con su ícono. */
+  children: React.ReactNode;
+  /** Para el lector de pantalla, si no hay pregunta. */
+  nombre: string;
+  pregunta?: string;
   /** El botón que dice que sí: "Sí, cancelar". */
   confirmar: string;
-  /** En violeta: es lo que se hace siempre, no algo para pensar dos veces. */
-  principal?: boolean;
+  className: string;
+  /** Cómo se ve el que dice que sí. */
+  classNameConfirmar: string;
   onConfirmar: () => void;
   disabled?: boolean;
 };
 
-/** El primer toque muestra la pregunta en el mismo lugar. */
+/** El primer toque muestra la confirmación en el mismo lugar. */
 export function BotonConfirmar({
-  texto,
+  children,
+  nombre,
   pregunta,
   confirmar,
-  principal = false,
+  className,
+  classNameConfirmar,
   onConfirmar,
   disabled,
 }: BotonConfirmarProps) {
@@ -29,9 +36,8 @@ export function BotonConfirmar({
   const no = useRef<HTMLButtonElement>(null);
   const volverAlBoton = useRef(false);
   const idPregunta = useId();
-  const estilo = principal ? BOTON_PANEL : BOTON_SECUNDARIO;
 
-  // Otro botón está guardando: la pregunta ya no corresponde a lo que se va a ver.
+  // Otro botón está guardando: la confirmación ya no corresponde a lo que se va a ver.
   if (abierta && disabled) setAbierta(false);
 
   useEffect(() => {
@@ -59,19 +65,26 @@ export function BotonConfirmar({
           frenarDobleToque(evento);
           setAbierta(true);
         }}
-        className={estilo}
+        className={className}
       >
-        {texto}
+        {children}
       </button>
     );
   }
 
   return (
-    <div role="group" aria-labelledby={idPregunta} className="flex flex-col gap-2">
-      <p id={idPregunta} className="font-bold">
-        {pregunta}
-      </p>
-      <div className="grid grid-cols-2 gap-2">
+    <div
+      role="group"
+      aria-label={pregunta ? undefined : nombre}
+      aria-labelledby={pregunta ? idPregunta : undefined}
+      className="flex flex-col gap-2"
+    >
+      {pregunta && (
+        <p id={idPregunta} className="font-bold">
+          {pregunta}
+        </p>
+      )}
+      <div className="grid grid-cols-[2fr_1fr] gap-2">
         <button
           type="button"
           disabled={disabled}
@@ -79,7 +92,7 @@ export function BotonConfirmar({
             cerrar(evento);
             onConfirmar();
           }}
-          className={estilo}
+          className={cn(classNameConfirmar, "px-3")}
         >
           {confirmar}
         </button>

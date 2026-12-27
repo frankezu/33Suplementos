@@ -30,6 +30,7 @@ vi.mock("@/lib/supabase", () => {
 
 import { ErrorParaMostrar } from "./accion";
 import {
+  fotoDeProducto,
   cambiarStock,
   guardarProducto,
   leerProducto,
@@ -324,5 +325,28 @@ describe("cambiarStock", () => {
     responder([]);
     responder(null);
     await expect(cambiarStock({ id: 999, desde: 6, hasta: 5 })).rejects.toThrow();
+  });
+});
+
+describe("fotoDeProducto", () => {
+  const FOTOS = "https://proyecto.supabase.co/storage/v1/object/public/productos";
+  const elegir = (imagen: string | null, ...deOpciones: (string | null)[]) =>
+    fotoDeProducto({ imagen, opciones: deOpciones.map((foto) => ({ imagen: foto })) });
+
+  test("manda la del producto", () => {
+    expect(elegir(`${FOTOS}/a.webp`, `${FOTOS}/b.webp`)).toBe(`${FOTOS}/a.webp`);
+  });
+
+  test("sin la del producto, la primera de sus opciones", () => {
+    expect(elegir(null, null, `${FOTOS}/b.webp`)).toBe(`${FOTOS}/b.webp`);
+  });
+
+  test("una de otro sitio no se usa", () => {
+    expect(elegir("https://example.com/a.png", `${FOTOS}/b.webp`)).toBe(`${FOTOS}/b.webp`);
+    expect(elegir("https://example.com/a.png")).toBeNull();
+  });
+
+  test("sin ninguna, nada", () => {
+    expect(elegir(null, null)).toBeNull();
   });
 });

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Aviso } from "@/components/admin/aviso";
+import { BotonWhatsApp } from "@/components/admin/boton-whatsapp";
 import { BOTON_SECUNDARIO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
 import { PasosPedido, useGuardar, type CambiarEstado } from "@/components/admin/pasos-pedido";
@@ -63,11 +64,7 @@ export function TarjetaPedido({ pedido, cambiar, onCambio }: TarjetaPedidoProps)
       <Aviso>{error}</Aviso>
       {error === SIN_SESION && <EntrarEnOtraPestana />}
       <div className="grid auto-cols-fr grid-flow-col gap-2">
-        {whatsapp && (
-          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={BOTON_SECUNDARIO}>
-            WhatsApp
-          </a>
-        )}
+        {whatsapp && <BotonWhatsApp href={whatsapp} />}
         <Link href={`/admin/pedidos/${id}`} className={BOTON_SECUNDARIO}>
           Ver pedido
         </Link>

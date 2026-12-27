@@ -4,6 +4,7 @@ import { ErrorParaMostrar } from "@/lib/admin/accion";
 import { errorDeBase } from "@/lib/admin/error-de-base";
 import { PRODUCTO_REPETIDO, type ProductoValidado } from "@/lib/admin/validaciones";
 import { versionDe } from "@/lib/admin/version";
+import { FOTO_DE_SUPABASE } from "@/lib/catalogo/modelo";
 import { porOrden, porTexto, SIN_ORDEN } from "@/lib/catalogo/orden";
 import { ofertaVigente } from "@/lib/catalogo/variante";
 import { getSupabase } from "@/lib/supabase";
@@ -140,6 +141,19 @@ export async function listarProductos(): Promise<ProductoAdmin[]> {
         a.id - b.id,
     )
     .map(({ datos }) => datos);
+}
+
+/** La del producto o, si no tiene, la de una opción. Null: no hay ninguna que se pueda mostrar. */
+export function fotoDeProducto({
+  imagen,
+  opciones,
+}: {
+  imagen: string | null;
+  opciones: { imagen: string | null }[];
+}): string | null {
+  const fotos = [imagen, ...opciones.map((opcion) => opcion.imagen)];
+  // Una de otro sitio, cargada a mano en la base, rompería toda la lista.
+  return fotos.find((foto) => foto && FOTO_DE_SUPABASE.test(foto)) ?? null;
 }
 
 export async function leerProducto(id: number): Promise<ProductoConVersion | null> {
