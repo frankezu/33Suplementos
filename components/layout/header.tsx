@@ -73,7 +73,7 @@ export function Header(p: HeaderProps) {
       <div className="mx-auto flex h-14 max-w-6xl items-center px-4 lg:h-17">
         <LinkInicio
           className={`mr-auto flex h-11 items-center ${FOCO}`}
-          classNameNombre="text-[1.75rem] lg:text-4xl"
+          classNameNombre="h-[0.90625rem] lg:h-5"
         />
         {!simple && (
           <nav aria-label="Ayuda" className="mr-3 hidden gap-6 lg:flex">

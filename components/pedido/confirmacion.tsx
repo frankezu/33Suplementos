@@ -48,7 +48,7 @@ function Dato({ etiqueta, valor, grande = false, largo = false, children }: Dato
   );
 }
 
-const TITULO = "font-titulo text-2xl leading-none font-bold tracking-tight";
+const TITULO = "font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca";
 const BLOQUE = "flex flex-col gap-5 px-5 py-6 shadow-panel sm:px-8 sm:py-8";
 
 type CompraProps = Pick<ConfirmacionProps, "lineas" | "descuento" | "total" | "onDescargar">;

@@ -62,7 +62,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
             </BotonLink>
           </div>
           <section className="flex flex-col gap-4 self-start placa px-5 py-6 shadow-panel sm:px-8 sm:py-8">
-            <h2 className="font-titulo text-2xl leading-none font-bold tracking-tight">
+            <h2 className="font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca">
               Cómo se toma
             </h2>
             <Lista items={guia.comoSeToma} />
@@ -78,7 +78,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
               key={titulo}
               className="flex flex-col px-5 pt-3 pb-1 sm:px-8 lg:pt-4"
             >
-              <h3 className="font-titulo text-xl leading-tight font-bold tracking-tight text-balance sm:text-2xl">
+              <h3 className="font-marca text-[1rem] leading-tight font-bold tracking-marca text-balance sm:text-[1.2rem]">
                 {titulo}
               </h3>
               <p className="mt-3 mb-2 text-pretty">

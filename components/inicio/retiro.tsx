@@ -62,7 +62,7 @@ type BloqueProps = {
 function Bloque({ fino, fuerte, texto, href, boton, classNameBoton }: BloqueProps) {
   return (
     <section className="flex flex-col items-start border-texto-suave/30 not-first:border-t not-first:pt-12 lg:not-first:border-t-0 lg:not-first:border-l lg:not-first:pt-0 lg:not-first:pl-14">
-      <h2 className="font-titulo text-[clamp(1.8rem,3.4vw,2.75rem)] leading-[1.1] tracking-tight">
+      <h2 className="font-marca text-[clamp(1.45rem,2.7vw,2.2rem)] leading-[1.12] tracking-marca">
         <span className="block font-light text-acento">{fino}</span>{" "}
         <span className="block font-bold">{fuerte}</span>
       </h2>

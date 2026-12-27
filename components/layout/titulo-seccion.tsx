@@ -2,7 +2,7 @@ import Link from "next/link";
 
 type TituloSeccionProps = {
   fuerte: string;
-  /** Sigue en letra fina, como en el nombre de la tienda. */
+  /** Sigue en letra fina, como en la portada. */
   fino?: string;
   link?: { texto: string; href: string };
   /** Para un título dentro de una página, que ya tiene uno más grande. */
@@ -13,7 +13,7 @@ export function TituloSeccion({ fuerte, fino, link, chico = false }: TituloSecci
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <h2
-        className={`font-titulo leading-none font-bold tracking-tight ${chico ? "text-[clamp(1.75rem,2.6vw,2.25rem)]" : "text-[clamp(2.1rem,4.4vw,3.5rem)]"}`}
+        className={`font-marca leading-[1.12] font-bold tracking-marca ${chico ? "text-[clamp(1.4rem,2.1vw,1.8rem)]" : "text-[clamp(1.65rem,3.5vw,2.8rem)]"}`}
       >
         {fuerte}
         {fino && <span className="font-light text-acento"> {fino}</span>}

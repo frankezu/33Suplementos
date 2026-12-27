@@ -1,23 +1,26 @@
 import { cn } from "@/lib/utils";
-import { Pote } from "./pote";
 
 type WordmarkProps = {
+  /** El alto del dibujo; el ancho sale solo. */
   className?: string;
 };
 
-/** Nombre de la marca: el pote hace de "33" y le sigue "Suplementos", en el color suave. */
+/** El nombre de la tienda, dibujado con las letras del cubo vistas de frente. */
 export function Wordmark({ className }: WordmarkProps) {
   return (
-    <span
-      className={cn(
-        "font-titulo tracking-tight whitespace-nowrap text-texto-suave drop-shadow-nombre",
-        className,
-      )}
-    >
-      <span className="sr-only">33 </span>
-      {/* El 33 queda a la altura de la mayúscula y apoyado en la misma línea. */}
-      <Pote className="mr-[0.15em] inline-block h-[1.212em] w-auto align-[-0.15em]" />
-      Suplementos
-    </span>
+    <>
+      <span className="sr-only">33 Suplementos</span>
+      <svg aria-hidden viewBox="0 0 2378 169" className={cn("w-auto shrink-0", className)}>
+        <path
+          className="fill-texto"
+          fillRule="evenodd"
+          d="M0 0L170.5 0L170.5 60.5L144.5 84.5L170.5 108.5L170.5 169L0 169L0 128L122 128L122 101L56 101L56 68L122 68L122 41L0 41ZM190.5 0L361 0L361 60.5L335 84.5L361 108.5L361 169L190.5 169L190.5 128L312.5 128L312.5 101L246.5 101L246.5 68L312.5 68L312.5 41L190.5 41ZM631.5 0L677.5 0L677.5 128L741.5 128L741.5 0L787.5 0L787.5 169L631.5 169ZM807.5 0L961.5 0L961.5 122L853.5 122L853.5 169L807.5 169ZM853.5 41L853.5 84L915.5 84L915.5 41ZM981.5 0L1027.5 0L1027.5 128L1109.5 128L1109.5 169L981.5 169ZM1129.5 0L1269.5 0L1269.5 41L1175.5 41L1175.5 68L1253.5 68L1253.5 101L1175.5 101L1175.5 128L1269.5 128L1269.5 169L1129.5 169ZM1289.5 0L1341.5 0L1391.5 78L1441.5 0L1493.5 0L1493.5 169L1447.5 169L1447.5 68L1403.5 138L1379.5 138L1335.5 68L1335.5 169L1289.5 169ZM1513.5 0L1653.5 0L1653.5 41L1559.5 41L1559.5 68L1637.5 68L1637.5 101L1559.5 101L1559.5 128L1653.5 128L1653.5 169L1513.5 169ZM1673.5 0L1723.5 0L1793.5 98L1793.5 0L1839.5 0L1839.5 169L1789.5 169L1719.5 71L1719.5 169L1673.5 169ZM1859.5 0L2007.5 0L2007.5 41L1956.5 41L1956.5 169L1910.5 169L1910.5 41L1859.5 41ZM2027.5 0L2187.5 0L2187.5 169L2027.5 169ZM2073.5 41L2073.5 128L2141.5 128L2141.5 41ZM2207.5 0L2378 0L2378 78.3L2336.2 36.8L2264.1 36.9C2300.3 66.5 2325.4 71.1 2355.3 100.7L2378 123.3L2378 169L2207.5 169L2207.5 90.6L2249.4 132.1L2321.5 132C2285.3 102.4 2260.2 97.7 2230.4 68.2L2207.5 45.6Z"
+        />
+        <path
+          className="fill-acento"
+          d="M441 0L611.5 0L611.5 78.3L569.7 36.8L497.6 36.9C533.8 66.5 558.9 71.1 588.8 100.7L611.5 123.3L611.5 169L441 169L441 90.6L482.9 132.1L555 132C518.8 102.4 493.7 97.7 463.9 68.2L441 45.6Z"
+        />
+      </svg>
+    </>
   );
 }

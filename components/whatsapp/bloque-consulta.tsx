@@ -13,7 +13,7 @@ type BloqueConsultaProps = {
 export function BloqueConsulta({ titulo, texto, href }: BloqueConsultaProps) {
   return (
     <section className="placa flex flex-col items-start gap-4 px-5 py-7 shadow-panel sm:px-8 lg:py-8">
-      <h2 className="font-titulo text-[clamp(1.75rem,2.6vw,2.25rem)] leading-[1.1] font-bold tracking-tight text-balance">
+      <h2 className="font-marca text-[clamp(1.4rem,2.1vw,1.8rem)] leading-[1.12] font-bold tracking-marca text-balance">
         {titulo}
       </h2>
       <p className="text-lg">{texto}</p>

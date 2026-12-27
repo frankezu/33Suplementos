@@ -70,7 +70,7 @@ export function CheckoutForm({ enviando, bloqueado, error, onEnviar }: CheckoutF
   // noValidate: los mensajes son los nuestros, no los del navegador.
   return (
     <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
-      <h2 className="font-titulo text-2xl leading-none font-bold tracking-tight">Tus datos</h2>
+      <h2 className="font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca">Tus datos</h2>
       {CAMPOS.map(({ label, ...campo }) => {
         const mensaje = errores[campo.name];
         return (

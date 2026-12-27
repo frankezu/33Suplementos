@@ -93,7 +93,7 @@ export function Footer(p: FooterProps) {
         <div>
           <LinkInicio
             className={`-mt-3 flex min-h-11 w-fit items-center ${FOCO}`}
-            classNameNombre="text-xl"
+            classNameNombre="h-[0.8125rem]"
           />
           <p className="-mt-1 mb-3 text-texto-suave">© {anio} Todos los derechos reservados.</p>
           <LinkPagina href="/guia/creatina">Guía de suplementos</LinkPagina>
@@ -103,7 +103,7 @@ export function Footer(p: FooterProps) {
         {(lugarRetiro || direccionRetiro) && (
           <section>
             <h2 className="mb-2 text-texto-suave">Punto de retiro</h2>
-            <p className="font-titulo text-lg font-bold">{lugarRetiro}</p>
+            <p className="font-marca text-[0.9rem] font-bold tracking-marca">{lugarRetiro}</p>
             <p className="text-texto/80">{direccionRetiro}</p>
             {linkMapa && (
               <LinkExterno href={linkMapa}>

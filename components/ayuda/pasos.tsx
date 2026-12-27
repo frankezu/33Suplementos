@@ -20,7 +20,7 @@ export function Pasos({ momentos }: PasosProps) {
           className="relative papel basis-0 px-5 pt-6 pb-8 not-last:z-10 not-last:shadow-panel last:placa sm:px-8 lg:px-6 lg:pt-8 xl:px-8 lg:pb-9"
         >
           <div className="relative z-20 flex items-center gap-8">
-            <h3 className="font-titulo text-5xl leading-none font-bold tracking-tight lg:text-7xl">
+            <h3 className="font-marca text-[2.4rem] leading-[1.12] font-bold tracking-marca lg:text-[3.6rem]">
               {cuando}
             </h3>
             {i < momentos.length - 1 && <Flecha />}
@@ -31,7 +31,7 @@ export function Pasos({ momentos }: PasosProps) {
           >
             {pasos.map(({ titulo, texto }, j) => (
               <li key={titulo} className="border-t-2 border-current pt-4">
-                <h4 className="font-titulo text-xl leading-tight font-bold lg:text-lg xl:text-xl">
+                <h4 className="font-marca text-[1rem] leading-tight font-bold tracking-marca lg:text-[0.9rem] xl:text-[1rem]">
                   {desde[i] + j}. {titulo}
                 </h4>
                 <p className="mt-1.5 lg:text-sm xl:text-base">

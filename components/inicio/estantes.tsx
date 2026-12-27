@@ -45,7 +45,7 @@ export function Estantes({ estantes }: { estantes: Estante[] }) {
                 />
               ))}
             </span>
-            <span className="flex min-h-16 items-center justify-between gap-4 border-t-[7px] border-repisa-canto bg-repisa frente px-4 font-titulo text-2xl font-bold tracking-tight text-tiza shadow-repisa group-hover:bg-accion-fuerte">
+            <span className="flex min-h-16 items-center justify-between gap-4 border-t-[7px] border-repisa-canto bg-repisa frente px-4 font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca text-tiza shadow-repisa group-hover:bg-accion-fuerte">
               {nombre}
               <ArrowRight
                 aria-hidden
