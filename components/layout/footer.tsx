@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
+import { Wordmark } from "@/components/marca/wordmark";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
 import { LinkInicio } from "./link-inicio";
 
@@ -93,9 +94,10 @@ export function Footer(p: FooterProps) {
         <div>
           <LinkInicio
             className={`-mt-3 flex min-h-11 w-fit items-center ${FOCO}`}
-            classNameNombre="h-[0.8125rem]"
-          />
-          <p className="-mt-1 mb-3 text-texto-suave">© {anio} Todos los derechos reservados.</p>
+          >
+            <Wordmark className="gap-2.5" cubo="h-9" palabra="h-[1.1875rem]" />
+          </LinkInicio>
+          <p className="mt-1 mb-3 text-texto-suave">© {anio} Todos los derechos reservados.</p>
           <LinkPagina href="/guia/creatina">Guía de suplementos</LinkPagina>
           <LinkPagina href="/preguntas-frecuentes">Preguntas frecuentes</LinkPagina>
           <LinkPagina href="/sobre-nosotros">Sobre nosotros</LinkPagina>

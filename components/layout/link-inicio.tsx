@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Wordmark } from "@/components/marca/wordmark";
 
 type LinkInicioProps = {
   className?: string;
-  classNameNombre?: string;
+  /** El `Wordmark`, con la medida de cada lugar. */
+  children: React.ReactNode;
   onClick?: () => void;
 };
 
 /** El nombre de la tienda: lleva al inicio y, si ya estás ahí, sube al principio. */
-export function LinkInicio({ className, classNameNombre, onClick }: LinkInicioProps) {
+export function LinkInicio({ className, children, onClick }: LinkInicioProps) {
   const enInicio = usePathname() === "/";
   return (
     <Link
@@ -22,7 +22,7 @@ export function LinkInicio({ className, classNameNombre, onClick }: LinkInicioPr
       }}
       className={className}
     >
-      <Wordmark className={classNameNombre} />
+      {children}
     </Link>
   );
 }

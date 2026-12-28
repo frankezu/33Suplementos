@@ -3,6 +3,7 @@
 import { Menu, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Wordmark } from "@/components/marca/wordmark";
 import { textoCantidad } from "@/lib/carrito";
 import { cn } from "@/lib/utils";
 import { FOCO } from "./foco";
@@ -73,8 +74,13 @@ export function Header(p: HeaderProps) {
       <div className="mx-auto flex h-14 max-w-6xl items-center px-4 lg:h-17">
         <LinkInicio
           className={`mr-auto flex h-11 items-center ${FOCO}`}
-          classNameNombre="h-[0.90625rem] lg:h-5"
-        />
+        >
+          <Wordmark
+            className="gap-2.5 lg:gap-3.5"
+            cubo="h-10 lg:h-12"
+            palabra="h-[1.3125rem] lg:h-[1.71875rem]"
+          />
+        </LinkInicio>
         {!simple && (
           <nav aria-label="Ayuda" className="mr-3 hidden gap-6 lg:flex">
             {LINKS.map((l) => (
