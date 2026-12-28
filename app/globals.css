@@ -111,6 +111,9 @@ html:has(.panel-admin) {
   --texto-suave: var(--paleta-uva-luz);
   --borde-campo: var(--paleta-violeta-claro);
   --barra: var(--paleta-uva);
+  /* Solo en el cubo: el del ingreso va sobre claro y el de la barra, sobre oscuro. */
+  --acento: var(--paleta-violeta-oscuro);
+  --barra-acento: var(--paleta-violeta-claro);
   --barra-texto: var(--paleta-hielo);
   --barra-suave: var(--paleta-lavanda);
   /* Los colores de los estados no son de la marca: dicen cómo va cada pedido. */

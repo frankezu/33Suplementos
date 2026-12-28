@@ -1,5 +1,5 @@
 import { Eye, EyeOff, Trash2 } from "lucide-react";
-import { BOTON_CANCELAR, TARJETA, TITULO_BLOQUE } from "@/components/admin/clases";
+import { BOTON_CANCELAR, TARJETA } from "@/components/admin/clases";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { FOCO } from "@/components/layout/foco";
 import { Campo } from "@/components/ui/campo";
@@ -76,7 +76,10 @@ export function Opcion({ opcion, numero, errores, foto, onCambiar, onSacar }: Op
 
   return (
     <section aria-label={titulo} className={TARJETA}>
-      <h2 className={cn(TITULO_BLOQUE, "wrap-break-word")}>{titulo}</h2>
+      {/* La franja, del color del borde, la distingue de la tarjeta del producto. */}
+      <h3 className="-mx-4 -mt-4 bg-tarjeta px-4 py-3 font-titulo font-bold wrap-break-word">
+        {titulo}
+      </h3>
       {foto}
       <Par>
         {campo("sabor", "Sabor")}

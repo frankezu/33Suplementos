@@ -393,78 +393,84 @@ export function FormularioProducto({
           />
         </section>
 
-        {valores.opciones.map((opcion, i) => (
-          <Opcion
-            key={opcion.clave}
-            opcion={opcion}
-            numero={i + 1}
-            errores={Object.fromEntries(
-              CAMPOS_OPCION.map((campo) => [campo, errores[`opciones.${opcion.clave}.${campo}`]]),
-            )}
-            foto={
-              <SubirFoto
-                id={`${opcion.clave}-imagen`}
-                foto={opcion.imagen}
-                respaldo={valores.imagen}
-                nombre={valores.nombre}
-                marca={valores.marca}
-                de={
-                  [opcion.sabor.trim(), opcion.tamano.trim()].filter(Boolean).join(" · ") ||
-                  `la opción ${i + 1}`
-                }
-                ayuda="Solo si es distinta de la del producto."
-                chica
-                error={errores[`opciones.${opcion.clave}.imagen`]}
-                fallo={fallos[`opciones.${opcion.clave}.imagen`]}
-                sinGuardar={
-                  opcion.imagen !==
-                  (base?.opciones.find((o) => o.id === opcion.id)?.imagen ?? null)
-                }
-                onCambiar={(imagen) => cambiarOpcion(opcion.clave, { imagen })}
-                onFallo={alFallar(`opciones.${opcion.clave}.imagen`)}
-                onSubiendo={alSubir}
-                subir={subir}
-              />
-            }
-            onCambiar={(datos) => cambiarOpcion(opcion.clave, datos)}
-            onSacar={
-              opcion.id === null
-                ? () =>
-                    cambiar(
-                      (antes) => ({
-                        ...antes,
-                        opciones: antes.opciones.filter((o) => o.clave !== opcion.clave),
-                      }),
-                      // Sus errores se van con ella.
-                      Object.keys(errores).filter((r) => r.startsWith(`opciones.${opcion.clave}.`)),
-                    )
-                : undefined
-            }
-          />
-        ))}
+        {/* Separadas del producto: son lo que se vende de él. */}
+        <section aria-labelledby="opciones" className="mt-4 flex flex-col gap-4">
+          <h2 id="opciones" className={TITULO_BLOQUE}>
+            Opciones
+          </h2>
+          {valores.opciones.map((opcion, i) => (
+            <Opcion
+              key={opcion.clave}
+              opcion={opcion}
+              numero={i + 1}
+              errores={Object.fromEntries(
+                CAMPOS_OPCION.map((campo) => [campo, errores[`opciones.${opcion.clave}.${campo}`]]),
+              )}
+              foto={
+                <SubirFoto
+                  id={`${opcion.clave}-imagen`}
+                  foto={opcion.imagen}
+                  respaldo={valores.imagen}
+                  nombre={valores.nombre}
+                  marca={valores.marca}
+                  de={
+                    [opcion.sabor.trim(), opcion.tamano.trim()].filter(Boolean).join(" · ") ||
+                    `la opción ${i + 1}`
+                  }
+                  ayuda="Solo si es distinta de la del producto."
+                  chica
+                  error={errores[`opciones.${opcion.clave}.imagen`]}
+                  fallo={fallos[`opciones.${opcion.clave}.imagen`]}
+                  sinGuardar={
+                    opcion.imagen !==
+                    (base?.opciones.find((o) => o.id === opcion.id)?.imagen ?? null)
+                  }
+                  onCambiar={(imagen) => cambiarOpcion(opcion.clave, { imagen })}
+                  onFallo={alFallar(`opciones.${opcion.clave}.imagen`)}
+                  onSubiendo={alSubir}
+                  subir={subir}
+                />
+              }
+              onCambiar={(datos) => cambiarOpcion(opcion.clave, datos)}
+              onSacar={
+                opcion.id === null
+                  ? () =>
+                      cambiar(
+                        (antes) => ({
+                          ...antes,
+                          opciones: antes.opciones.filter((o) => o.clave !== opcion.clave),
+                        }),
+                        // Sus errores se van con ella.
+                        Object.keys(errores).filter((r) => r.startsWith(`opciones.${opcion.clave}.`)),
+                      )
+                  : undefined
+              }
+            />
+          ))}
 
-        {valores.opciones.length < MAXIMO_OPCIONES && (
-          <button
-            type="button"
-            onClick={(evento) => {
-              // La opción nueva aparece donde estaba este botón.
-              frenarDobleToque(evento);
-              const clave = `n${siguiente}`;
-              setSiguiente(siguiente + 1);
-              cambiar(
-                (antes) => ({
-                  ...antes,
-                  opciones: [...antes.opciones, opcionNueva(clave, antes.opciones.at(-1))],
-                }),
-                ["opciones"],
-              );
-            }}
-            className={BOTON_SECUNDARIO}
-          >
-            <Plus aria-hidden className="text-texto-suave" />
-            Agregar opción
-          </button>
-        )}
+          {valores.opciones.length < MAXIMO_OPCIONES && (
+            <button
+              type="button"
+              onClick={(evento) => {
+                // La opción nueva aparece donde estaba este botón.
+                frenarDobleToque(evento);
+                const clave = `n${siguiente}`;
+                setSiguiente(siguiente + 1);
+                cambiar(
+                  (antes) => ({
+                    ...antes,
+                    opciones: [...antes.opciones, opcionNueva(clave, antes.opciones.at(-1))],
+                  }),
+                  ["opciones"],
+                );
+              }}
+              className={BOTON_SECUNDARIO}
+            >
+              <Plus aria-hidden className="text-texto-suave" />
+              Agregar opción
+            </button>
+          )}
+        </section>
 
         <Avisos destino={resultado} hay={!!aviso || guardado} esperando={esperando}>
           {avisos}

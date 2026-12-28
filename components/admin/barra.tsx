@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MarcaDeEspera, PESTANA_REPETIDA, useIr } from "@/components/admin/ir";
 import { FOCO } from "@/components/layout/foco";
+import { Wordmark } from "@/components/marca/wordmark";
 import { cn } from "@/lib/utils";
 
 export type Pestana = {
@@ -32,8 +33,12 @@ export function Barra({ pestanas, salir }: BarraProps) {
       {yendo && <MarcaDeEspera />}
       <div className="mx-auto flex h-14 max-w-3xl items-center gap-1 px-4">
         {/* Más chico en un teléfono angosto: así entra en un renglón con los dos links. */}
-        <p className="mr-auto font-titulo text-lg font-bold tracking-tight whitespace-nowrap text-barra-texto min-[360px]:text-xl">
-          33 Suplementos
+        <p className="mr-auto [--acento:var(--barra-acento)] [--texto:var(--barra-texto)]">
+          <Wordmark
+            className="gap-1.5 min-[360px]:gap-2"
+            cubo="h-7 min-[360px]:h-9"
+            palabra="h-[0.9375rem] min-[360px]:h-[1.125rem]"
+          />
         </p>
         <Link href="/" className={ACCION}>
           Ver tienda
