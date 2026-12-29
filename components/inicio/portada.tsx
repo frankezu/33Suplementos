@@ -1,15 +1,18 @@
+import { LogosPortada } from "@/components/inicio/logos-portada";
 import { BotonLink } from "@/components/layout/boton-link";
 import { Alfombra } from "@/components/marca/alfombra";
 import { Cubo } from "@/components/marca/cubo";
+import type { Marca } from "@/lib/marcas";
 
 type PortadaProps = {
   titulo: { fuerte: string; fino: string };
+  marcas: Marca[];
   texto: string;
   boton: { texto: string; href: string };
 };
 
-/** Bloque principal del inicio: el mensaje, un botón y el logo en grande. */
-export function Portada({ titulo, texto, boton }: PortadaProps) {
+/** Bloque principal del inicio: el mensaje con las marcas, un botón y el logo en grande. */
+export function Portada({ titulo, marcas, texto, boton }: PortadaProps) {
   return (
     <section className="relative isolate franja iluminado overflow-clip bg-panel [--foco:50%_78%] [--techo:var(--panel)] lg:[--foco:72%_52%]">
       <div className="grid gap-x-10 gap-y-9 pt-8 pb-9 lg:grid-cols-[minmax(0,1fr)_auto] lg:py-20">
@@ -20,6 +23,7 @@ export function Portada({ titulo, texto, boton }: PortadaProps) {
             {titulo.fuerte}{" "}
             <span className="block font-light text-acento">{titulo.fino}</span>
           </h1>
+          <LogosPortada marcas={marcas} />
           <p className="text-lg text-balance sm:text-xl">{texto}</p>
           <BotonLink href={boton.href}>{boton.texto}</BotonLink>
         </div>

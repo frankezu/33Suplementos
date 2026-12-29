@@ -23,12 +23,12 @@ from (values
   (2,  'Star Nutrition', 'Premium',  'Whey Protein',         'Proteína', 'Proteína de suero. Texto de prueba.',                  true),
   (3,  'ENA Sport',      'True Made', 'Whey Protein',        'Proteína', 'Proteína de suero. Texto de prueba.',                  true),
   (4,  'ENA Sport',      null,       'Complete Protein',     'Proteína', 'Proteína. Texto de prueba.',                           true),
-  (5,  'Xtrenght',       null,       'Whey Protein',         'Proteína', 'Proteína de suero. Texto de prueba.',                  true),
+  (5,  'Xtrenght',       null,       'Whey Protein',         'Proteína', 'Proteína de suero. Texto de prueba.',                  false),
   (6,  'Body Advance',   null,       'Whey Protein',         'Proteína', 'Proteína de suero. Texto de prueba.',                  false),
   (7,  'Star Nutrition', null,       'Creatina Monohidrato', 'Creatina', 'Creatina monohidrato. Texto de prueba.',               true),
   (8,  'ENA Sport',      null,       'Creatina Micronizada', 'Creatina', 'Creatina monohidrato micronizada. Texto de prueba.',   true),
   (9,  'Gold Nutrition', null,       'Creatina Monohidrato', 'Creatina', 'Creatina monohidrato. Texto de prueba.',               true),
-  (10, 'Gentech',        null,       'Creatina Monohidrato', 'Creatina', 'Creatina monohidrato. Texto de prueba.',               true),
+  (10, 'Gentech',        null,       'Creatina Monohidrato', 'Creatina', 'Creatina monohidrato. Texto de prueba.',               false),
   (11, 'Star Nutrition', null,       'Pump V8',              'Pre-entreno', 'Pre-entreno en polvo. Texto de prueba.',             true)
 ) as d (orden, marca, submarca, nombre, categoria, descripcion, activo)
 join marcas m on m.nombre = d.marca

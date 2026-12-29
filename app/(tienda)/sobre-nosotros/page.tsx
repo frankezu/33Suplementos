@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import { BotonLink, CLASES_WHATSAPP } from "@/components/layout/boton-link";
 import { Pagina } from "@/components/layout/pagina";
+import { ListaMarcas } from "@/components/marca/lista-marcas";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
-import { getCatalogo, getConfig } from "@/lib/catalogo";
+import { getConfig } from "@/lib/catalogo";
+import { MARCAS } from "@/lib/marcas";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Sobre nosotros" };
 export const revalidate = 300;
 
 export default async function SobreNosotros() {
-  const [variantes, config] = await Promise.all([getCatalogo(), getConfig()]);
-  const marcas = [...new Set(variantes.map((v) => v.marca))];
+  const config = await getConfig();
   const linkConsulta = linkWhatsApp(config.whatsappTienda, textoConsulta());
   return (
     <Pagina titulo={{ fuerte: "Sobre", fino: "nosotros" }}>
@@ -39,18 +40,18 @@ export default async function SobreNosotros() {
             )}
           </div>
         </div>
-        {marcas.length > 0 && (
-          <section className="papel px-5 py-7 shadow-panel sm:px-8 lg:py-8">
-            <h2 className="font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca text-balance">
-              Laburamos con las mejores marcas del mercado:
-            </h2>
-            <ul className="mt-5 flex flex-col gap-4 font-titulo text-2xl font-bold tracking-tight sm:text-3xl">
-              {marcas.map((marca) => (
-                <li key={marca}>{marca}</li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <section className="papel px-5 py-7 shadow-panel sm:px-8 lg:py-8">
+          <h2 className="font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca text-balance">
+            Laburamos con las mejores marcas del mercado:
+          </h2>
+          <div className="mt-6">
+            <ListaMarcas marcas={MARCAS} />
+          </div>
+          <p className="mt-7 text-lg text-pretty">
+            <strong>Próximamente</strong>, más marcas y más productos para potenciar tu
+            entrenamiento y tu recuperación.
+          </p>
+        </section>
       </div>
     </Pagina>
   );

@@ -9,6 +9,7 @@ import { agruparPorCategoria } from "@/lib/catalogo/categorias";
 import { imagenEnvase, tipoEnvase } from "@/lib/catalogo/envase";
 import type { Variante } from "@/lib/catalogo/variante";
 import { linkMaps } from "@/lib/maps";
+import { MARCAS } from "@/lib/marcas";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 
 export const revalidate = 300;
@@ -26,6 +27,7 @@ export default async function Inicio() {
     <div>
       <Portada
         titulo={{ fuerte: "Las mejores marcas", fino: "del país, en Allen" }}
+        marcas={MARCAS}
         texto="Comprá hoy y retirá mañana mismo, así de sencillo."
         boton={{ texto: "Ir a comprar", href: "/productos" }}
       />
