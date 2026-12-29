@@ -43,6 +43,7 @@
   --repisa-canto: var(--paleta-violeta-claro);
   --nicho: var(--paleta-lila-clara);
   --whatsapp: #25d366;
+  --whatsapp-canto: color-mix(in oklab, var(--whatsapp) 50%, white);
   /* Fuera de la paleta de la marca: solo la etiqueta de descuento. */
   --oferta: #dc2626;
   /* Rojo de los avisos sobre papel: más oscuro, para que se lea en letra chica. */
@@ -73,6 +74,8 @@
   --cancelado-hondo: color-mix(in oklab, var(--cancelado) 34%, var(--fondo));
   /* Se redondea solo lo que se toca (botones, campos). Los bloques van rectos. */
   --radius: 0.5rem;
+  /* La letra de lo que se lee. */
+  --letra-texto: var(--fuente-titulo);
 
   /* 3. Variables de shadcn, apuntando a los tokens por uso */
   --background: var(--fondo);
@@ -128,6 +131,10 @@ html:has(.panel-admin) {
   --cancelado-hondo: #fde8e6;
   --whatsapp: #12804a;
 }
+/* La letra se carga en el marco del panel: más arriba todavía no existe. */
+.panel-admin {
+  --letra-texto: var(--fuente-panel);
+}
 
 @theme inline {
   /* Clases por uso: bg-fondo, bg-panel, bg-accion, bg-whatsapp, text-texto, text-texto-suave */
@@ -164,13 +171,15 @@ html:has(.panel-admin) {
   --color-pagado-hondo: var(--pagado-hondo);
   --color-cancelado-hondo: var(--cancelado-hondo);
 
-  /* Fuentes: font-marca (Unbounded) para los títulos, con tracking-marca; font-titulo (Space
-     Grotesk) para productos, precios y preguntas, y font-texto (Inter). Se cargan en app/layout.tsx */
+  /* Fuentes, dos en la tienda: font-marca (Unbounded) para los títulos, con tracking-marca, los
+     botones (letra-boton) y los links para moverse por la tienda (letra-menu); Space Grotesk para
+     todo lo demás. font-titulo y font-texto son la misma, salvo en el panel, que lee en Inter. Se
+     cargan en app/layout.tsx, y la del panel, en app/admin/layout.tsx */
   --font-marca: var(--fuente-marca);
   --tracking-marca: -0.035em;
   --font-titulo: var(--fuente-titulo);
-  --font-texto: var(--fuente-texto);
-  --font-sans: var(--fuente-texto);
+  --font-texto: var(--letra-texto);
+  --font-sans: var(--letra-texto);
   --font-heading: var(--fuente-titulo);
 
   /* Sombra base: shadow-base */
@@ -321,6 +330,76 @@ html:has(.panel-admin) {
   background-image:
     linear-gradient(to bottom, transparent 30%, rgb(5 3 14 / 0.16)),
     linear-gradient(to right, transparent 55%, rgb(5 3 14 / 0.1));
+}
+
+/* Letra de todos los botones y opciones. Menos apretada que en los títulos: en chico, las palabras
+   se pegan. */
+@utility letra-boton {
+  font-family: var(--fuente-marca);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  word-spacing: 0.12em;
+}
+
+/* La de los títulos, más liviana: links del menú, del pie y para volver, preguntas, "Quitar" y "Fuera
+   de stock". Un link subrayado va en Space Grotesk, como el texto que lo rodea. */
+@utility letra-menu {
+  font-family: var(--fuente-marca);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  word-spacing: 0.12em;
+}
+
+/* Botón grande: una caja con la tapa violeta, como el cubo del logo. La tapa va sobre un borde
+   transparente, así ocupa su lugar y también se toca. Se hunde al apretarlo. */
+@utility cubo-boton {
+  --tapa: 0.8125rem;
+  position: relative;
+  border-top: var(--tapa) solid transparent;
+  background-clip: padding-box;
+  /* La sombra sigue la forma de la caja; con shadow-boton se vería el rectángulo entero. */
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 0.3));
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    /* Medio píxel encima del frente, para que no quede una línea entre los dos. */
+    bottom: calc(100% - 0.5px);
+    height: var(--tapa);
+    background-color: var(--acento);
+    clip-path: polygon(1rem 0, calc(100% - 1rem) 0, 100% 100%, 0 100%);
+  }
+  &:active:not(:disabled) {
+    translate: 0 2px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 120ms ease-out;
+  }
+}
+
+/* Los demás botones: el canto de los estantes, más claro que el frente. Lleno (repisa-boton, que
+   va con `frente` si es de color; --canto cambia el color) es una acción o lo elegido. En contorno
+   (contorno-boton; --contorno), lo que se puede elegir. Miden lo mismo: nada se corre al tocar. Lo
+   que no se puede usar no se hunde, también si es una opción agotada o el "+" en el máximo. */
+@utility repisa-boton {
+  border-top: 0.25rem solid var(--canto, var(--repisa-canto));
+  &:active:not(:disabled, [aria-disabled="true"], :has(:disabled)) {
+    translate: 0 1px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 120ms ease-out;
+  }
+}
+
+@utility contorno-boton {
+  border: 1px solid var(--contorno, color-mix(in oklab, var(--texto-suave) 80%, transparent));
+  border-top-width: 0.25rem;
+  &:active:not(:disabled, [aria-disabled="true"], :has(:disabled)) {
+    translate: 0 1px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: translate 120ms ease-out;
+  }
 }
 
 /* Sombra de lo que está apoyado en una repisa. */

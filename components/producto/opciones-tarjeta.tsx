@@ -17,6 +17,11 @@ type OpcionesTarjetaProps = {
 
 const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-accion";
 
+/** La misma letra que las opciones en la página del producto. En el celular más angosto se achica:
+    si el nombre pasa a otro renglón, al agregar se corre lo de abajo. */
+const TAMANO = "text-[clamp(0.6875rem,3.3vw,0.75rem)] sm:text-[0.8125rem]";
+const ETIQUETA = `letra-boton ${TAMANO}`;
+
 const PEDIDO = {
   sabor: "Elegí el sabor",
   tamaño: "Elegí el tamaño",
@@ -53,13 +58,13 @@ export function OpcionesTarjeta(props: OpcionesTarjetaProps) {
       <ul className="mt-2 flex flex-col gap-2">
         {p.opciones.map((o) => {
           const cantidad = cantidades[o.id] ?? 0;
-          const sinStock = o.stock === 0 && <span className="text-sm font-normal">Sin stock</span>;
+          const sinStock = o.stock === 0 && <span className={`letra-menu ${TAMANO}`}>Fuera de stock</span>;
           return (
             // El alto mínimo es el del contador: al agregar, lo de abajo no se corre bajo el dedo.
             <li key={o.id} className="flex min-h-16 flex-col justify-between gap-0.5">
               {cantidad > 0 && (
                 <p className="flex flex-wrap justify-between gap-x-2 px-0.5 text-sm leading-tight font-medium sm:text-base">
-                  {o.etiqueta} {sinStock}
+                  <span className={ETIQUETA}>{o.etiqueta}</span> {sinStock}
                 </p>
               )}
               <AgregarOContar
@@ -78,9 +83,9 @@ export function OpcionesTarjeta(props: OpcionesTarjetaProps) {
                     onClick={(e) => {
                       if (o.stock > 0) agregar(e);
                     }}
-                    className={`relative flex flex-1 flex-wrap content-center items-center justify-between gap-x-2 border border-texto-suave/80 px-2 py-1.5 text-left text-sm leading-tight font-medium not-aria-disabled:hover:border-accion not-aria-disabled:hover:bg-nicho aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:text-texto-suave sm:px-3 sm:text-base ${FOCO}`}
+                    className={`relative flex flex-1 flex-wrap content-center items-center justify-between gap-x-2 contorno-boton px-1.5 py-0.5 text-left text-sm leading-tight font-medium not-aria-disabled:hover:[--contorno:var(--accion)] not-aria-disabled:hover:bg-nicho aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:text-texto-suave sm:px-3 sm:py-1.5 sm:text-base ${FOCO}`}
                   >
-                    <span>
+                    <span className={ETIQUETA}>
                       <span className="sr-only">Agregar </span>
                       {o.etiqueta}
                     </span>

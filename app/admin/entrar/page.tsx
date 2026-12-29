@@ -15,7 +15,7 @@ export default async function Entrar() {
     <main className="mx-auto flex w-full max-w-sm flex-col gap-6 px-4 py-12">
       <div className="flex flex-col gap-6">
         <p>
-          <Wordmark className="gap-2.5" cubo="h-10" palabra="h-[1.3125rem]" />
+          <Wordmark className="gap-2.5" cubo="h-10" palabra="h-[1.6875rem]" />
         </p>
         <h1 className="font-titulo text-2xl font-bold tracking-tight">Entrar al panel</h1>
       </div>

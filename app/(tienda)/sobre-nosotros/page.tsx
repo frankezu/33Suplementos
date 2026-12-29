@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { BotonLink, CLASES_BOTON } from "@/components/layout/boton-link";
+import { BotonLink, CLASES_WHATSAPP } from "@/components/layout/boton-link";
 import { Pagina } from "@/components/layout/pagina";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
-import { cn } from "@/lib/utils";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Sobre nosotros" };
@@ -26,14 +25,14 @@ export default async function SobreNosotros() {
               ¿No sabés cuál llevar? Mandanos un WhatsApp y te damos una mano, sin vueltas.
             </p>
           )}
-          <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
-            <BotonLink href="/productos">Ver productos</BotonLink>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+            <BotonLink href="/productos">Ir a comprar</BotonLink>
             {linkConsulta && (
               <a
                 href={linkConsulta}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(CLASES_BOTON, "bg-whatsapp text-tinta hover:bg-whatsapp/90 [&_svg]:size-5")}
+                className={CLASES_WHATSAPP}
               >
                 <IconoWhatsApp /> Escribinos
               </a>
@@ -42,7 +41,9 @@ export default async function SobreNosotros() {
         </div>
         {marcas.length > 0 && (
           <section className="papel px-5 py-7 shadow-panel sm:px-8 lg:py-8">
-            <h2 className="text-lg">Laburamos con las mejores marcas del mercado:</h2>
+            <h2 className="font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca text-balance">
+              Laburamos con las mejores marcas del mercado:
+            </h2>
             <ul className="mt-5 flex flex-col gap-4 font-titulo text-2xl font-bold tracking-tight sm:text-3xl">
               {marcas.map((marca) => (
                 <li key={marca}>{marca}</li>

@@ -78,7 +78,8 @@ export function Header(p: HeaderProps) {
           <Wordmark
             className="gap-2.5 lg:gap-3.5"
             cubo="h-10 lg:h-12"
-            palabra="h-[1.3125rem] lg:h-[1.71875rem]"
+            // Crece con la pantalla: en la más angosta, más grande empujaría el carrito.
+            palabra="h-[clamp(1.3125rem,10vw-0.6875rem,1.6875rem)] lg:h-[2.3125rem]"
           />
         </LinkInicio>
         {!simple && (
@@ -87,7 +88,7 @@ export function Header(p: HeaderProps) {
               <Link
                 key={l.href}
                 href={l.href}
-                className={`flex h-11 items-center text-texto-suave hover:text-texto ${FOCO}`}
+                className={`letra-menu flex h-11 items-center text-sm text-texto-suave hover:text-texto ${FOCO}`}
               >
                 {l.texto}
               </Link>
@@ -126,7 +127,7 @@ export function Header(p: HeaderProps) {
             className="absolute inset-x-0 top-full bg-fondo px-4 py-2 shadow-base lg:hidden"
           >
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} className={`flex h-12 items-center text-lg ${FOCO}`}>
+              <Link key={l.href} href={l.href} className={`letra-menu flex h-12 items-center ${FOCO}`}>
                 {l.texto}
               </Link>
             ))}
@@ -149,7 +150,7 @@ function Categorias({ categorias, enProductos, activa }: HeaderProps) {
 
   const estilo = (marcada: boolean) =>
     cn(
-      "flex h-11 items-center border-y-3 border-transparent font-medium whitespace-nowrap outline-none",
+      "flex h-11 items-center border-y-3 border-transparent whitespace-nowrap outline-none",
       "focus-visible:ring-3 focus-visible:ring-texto-suave focus-visible:ring-inset",
       // Sin negrita: cambia el ancho y corre a las de al lado.
       marcada ? "border-b-repisa-canto text-texto" : "text-texto-suave hover:text-texto",
@@ -161,7 +162,7 @@ function Categorias({ categorias, enProductos, activa }: HeaderProps) {
       <div className="mx-auto max-w-6xl px-4">
         <ul
           ref={lista}
-          className="relative flex gap-4 overflow-x-auto text-sm [scrollbar-width:none] sm:gap-7 sm:text-base"
+          className="letra-menu relative flex gap-4 overflow-x-auto text-[clamp(0.6875rem,3.3vw,0.8125rem)] [scrollbar-width:none] sm:gap-7 sm:text-sm"
         >
           <li>
             <Link

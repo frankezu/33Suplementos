@@ -19,9 +19,9 @@ export const BASE =
   "flex h-12 items-center justify-center gap-2 rounded-lg px-5 font-bold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-offset-2 [&_svg]:size-5 [&_svg]:shrink-0";
 
 export const COLORES = {
-  boton: "bg-accion text-tiza hover:bg-accion-fuerte focus-visible:ring-accion",
-  link: "border-2 border-accion text-accion-fuerte hover:bg-nicho focus-visible:ring-accion",
-  sinStock: "bg-nicho text-texto-suave",
+  boton: "repisa-boton frente letra-boton bg-accion text-tiza hover:bg-accion-fuerte focus-visible:ring-accion",
+  link: "contorno-boton letra-boton [--contorno:var(--accion)] text-accion-fuerte hover:bg-nicho focus-visible:ring-accion",
+  sinStock: "letra-menu bg-nicho font-normal text-texto/65",
 };
 
 export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
@@ -35,11 +35,8 @@ export function BotonAgregar({ ref, ...p }: BotonAgregarProps) {
   }
 
   if (p.sinStock) {
-    return (
-      <button disabled className={cn(BASE, COLORES.sinStock, p.className)}>
-        Sin stock
-      </button>
-    );
+    // Ocupa el lugar del botón, pero es un texto: no hay nada para tocar.
+    return <p className={cn(BASE, COLORES.sinStock, p.className)}>Fuera de stock</p>;
   }
   if (p.agregado) {
     return (

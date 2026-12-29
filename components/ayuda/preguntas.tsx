@@ -12,7 +12,7 @@ export function Preguntas({ preguntas, enlaces }: PreguntasProps) {
     <div className="flex flex-col gap-3">
       {preguntas.map(({ pregunta, respuesta }) => (
         <details key={pregunta} className="group papel shadow-fila">
-          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 font-titulo text-xl leading-tight font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-texto-suave sm:px-8 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 letra-menu leading-snug outline-none sm:text-lg focus-visible:ring-3 focus-visible:ring-texto-suave sm:px-8 [&::-webkit-details-marker]:hidden">
             {pregunta}
             <ChevronDown
               aria-hidden

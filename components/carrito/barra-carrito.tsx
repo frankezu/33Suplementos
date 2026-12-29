@@ -22,7 +22,7 @@ export function BarraCarrito({ cantidad }: BarraCarritoProps) {
           </p>
           <Link
             href="/carrito"
-            className="flex h-11 items-center rounded-lg bg-texto px-3 font-bold whitespace-nowrap text-fondo outline-none hover:bg-nicho focus-visible:ring-3 focus-visible:ring-texto-suave"
+            className="repisa-boton letra-boton flex h-11 items-center rounded-lg bg-texto px-3 text-[0.8125rem] whitespace-nowrap text-fondo outline-none hover:bg-nicho focus-visible:ring-3 focus-visible:ring-texto-suave"
           >
             Ver carrito
           </Link>

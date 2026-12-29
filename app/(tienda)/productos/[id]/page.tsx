@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
-import { agruparPorProducto } from "@/lib/catalogo/productos";
+import { agruparPorProducto, disponibles } from "@/lib/catalogo/productos";
 import { linkGuia } from "@/lib/guia";
 import { linkMaps } from "@/lib/maps";
-import { linkWhatsApp, textoConsultaProducto } from "@/lib/whatsapp";
+import { linkWhatsApp, textoConsultaProducto, textoConsultaStock } from "@/lib/whatsapp";
 import { Ficha } from "./ficha";
 
 export const revalidate = 300;
@@ -38,6 +38,7 @@ export default async function PaginaProducto(props: Props) {
     getConfig(),
   ]);
   const { descuentoTransferencia: pct } = config;
+  const agotado = disponibles(producto).length === 0;
   return (
     <div className="franja claro flex-1">
       <Ficha
@@ -50,7 +51,10 @@ export default async function PaginaProducto(props: Props) {
           direccion: config.direccionRetiro,
           linkMapa: linkMaps(config.direccionRetiro, config.linkMapa),
         }}
-        linkConsulta={linkWhatsApp(config.whatsappTienda, textoConsultaProducto(nombre))}
+        linkConsulta={linkWhatsApp(
+          config.whatsappTienda,
+          agotado ? textoConsultaStock(nombre) : textoConsultaProducto(nombre),
+        )}
       />
     </div>
   );

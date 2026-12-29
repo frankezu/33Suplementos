@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CLASES_BOTON } from "@/components/layout/boton-link";
+import { CLASES_CUBO } from "@/components/layout/boton-link";
 import { Campo } from "@/components/ui/campo";
 import type { ErroresCliente } from "@/lib/errores-cliente";
 import type { Cliente } from "@/lib/validaciones";
@@ -93,7 +93,7 @@ export function CheckoutForm({ enviando, bloqueado, error, onEnviar }: CheckoutF
       <button
         type="submit"
         disabled={enviando || bloqueado}
-        className={`mt-2 ${CLASES_BOTON} sm:w-full`}
+        className={`mt-2 ${CLASES_CUBO} sm:w-full`}
       >
         {enviando ? "Enviando…" : "Confirmar pedido"}
       </button>

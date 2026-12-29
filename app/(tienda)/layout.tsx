@@ -35,7 +35,7 @@ export default async function TiendaLayout({ children }: { children: React.React
       {/* Para teclado y lector de pantalla: aparece solo al recibir el foco. */}
       <a
         href="#contenido"
-        className="sr-only rounded-lg bg-texto font-bold text-fondo outline-none focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-40 focus:flex focus:h-11 focus:items-center focus:px-4 focus-visible:ring-3 focus-visible:ring-texto-suave"
+        className="sr-only letra-boton rounded-lg bg-texto text-[0.8125rem] text-fondo outline-none focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-40 focus:flex focus:h-11 focus:items-center focus:px-4 focus-visible:ring-3 focus-visible:ring-texto-suave"
       >
         Saltar al contenido
       </a>

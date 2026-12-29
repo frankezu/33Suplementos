@@ -51,7 +51,7 @@ export function Carrito(props: CarritoProps) {
     return (
       <div className="flex flex-col items-start gap-7">
         <p className="text-lg">Tu carrito está vacío.</p>
-        <BotonLink href="/productos">Ver productos</BotonLink>
+        <BotonLink href="/productos">Ir a comprar</BotonLink>
       </div>
     );
   }

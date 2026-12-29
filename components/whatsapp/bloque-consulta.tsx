@@ -1,9 +1,9 @@
-import { CLASES_BOTON } from "@/components/layout/boton-link";
-import { cn } from "@/lib/utils";
+import { CLASES_WHATSAPP_LARGO } from "@/components/layout/boton-link";
 import { IconoWhatsApp } from "./icono";
 
 type BloqueConsultaProps = {
-  titulo: string;
+  /** La primera parte, si hay, va en letra fina, como en el inicio. */
+  titulo: { fino?: string; fuerte: string };
   texto: string;
   /** Null si la tienda no tiene WhatsApp cargado: sin botón. */
   href: string | null;
@@ -14,7 +14,8 @@ export function BloqueConsulta({ titulo, texto, href }: BloqueConsultaProps) {
   return (
     <section className="placa flex flex-col items-start gap-4 px-5 py-7 shadow-panel sm:px-8 lg:py-8">
       <h2 className="font-marca text-[clamp(1.4rem,2.1vw,1.8rem)] leading-[1.12] font-bold tracking-marca text-balance">
-        {titulo}
+        {titulo.fino && <span className="font-light text-acento">{titulo.fino} </span>}
+        {titulo.fuerte}
       </h2>
       <p className="text-lg">{texto}</p>
       {href && (
@@ -22,10 +23,7 @@ export function BloqueConsulta({ titulo, texto, href }: BloqueConsultaProps) {
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(
-            CLASES_BOTON,
-            "mt-2 bg-whatsapp px-4 hover:bg-whatsapp/90 sm:px-10 [&_svg]:size-5",
-          )}
+          className={`mt-2 ${CLASES_WHATSAPP_LARGO}`}
         >
           <IconoWhatsApp /> Escribinos por WhatsApp
         </a>

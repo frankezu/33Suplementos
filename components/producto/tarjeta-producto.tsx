@@ -28,24 +28,28 @@ type TarjetaProductoProps = {
   cantidades: Record<number, number>;
   onAgregar: (id: number) => void;
   onCambiar: (id: number, cantidad: number) => void;
-  /** Para pedir aviso si está agotado. Null si la tienda no tiene WhatsApp cargado. */
-  linkAviso: string | null;
+  /** Para consultar si está agotado. Null si la tienda no tiene WhatsApp cargado. */
+  linkStock: string | null;
   /** Se ve apenas se abre la página: se carga sin esperar. */
   arriba?: boolean;
 };
 
 /** Por encima del link, que ocupa toda la tarjeta. */
-const BOTON = "relative mt-3 h-11 px-2 text-sm sm:text-base";
+const BOTON = "relative mt-3 h-11";
 
-/** El verde de los botones de WhatsApp: no compite con "Agregar". */
-const AVISO = "bg-whatsapp text-tinta hover:bg-whatsapp/90 focus-visible:ring-accion";
+/** La letra de la marca es más ancha: así entra "Elegir tamaño" en un celular chico. */
+const LETRA = "px-1 whitespace-normal text-[clamp(0.75rem,3.35vw,0.8125rem)] leading-tight sm:text-[0.9375rem]";
+
+/** Comparte el lugar del botón con el ícono de WhatsApp: entra en un renglón desde 360 px. */
+const AGOTADO =
+  "h-11 min-w-0 flex-1 px-0 text-center text-[clamp(0.6875rem,3vw,0.8125rem)] leading-tight whitespace-normal md:text-[0.9375rem]";
 
 /**
  * Tarjeta de la lista: toda la tarjeta lleva a la página del producto, menos el botón, que
  * agrega sin salir. Si hay varias opciones, se eligen y se cuentan en la misma tarjeta.
  */
 export function TarjetaProducto(props: TarjetaProductoProps) {
-  const { producto: p, href, cantidades, onAgregar, onCambiar, linkAviso, arriba } = props;
+  const { producto: p, href, cantidades, onAgregar, onCambiar, linkStock, arriba } = props;
   const [eligiendo, setEligiendo] = useState(false);
   const tarjeta = useRef<HTMLElement>(null);
   const boton = useRef<HTMLButtonElement>(null);
@@ -123,9 +127,10 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
             className={cn(sinStock && "opacity-60")}
           />
           {descuento && <Descuento {...descuento} className="absolute top-0 left-0" />}
-          {sinStock && (
+          {/* Sin nada en el carrito lo dice lo que va en el lugar del botón. */}
+          {enCarrito && (
             <span className="absolute top-0 left-0 bg-panel px-2 py-1 font-titulo leading-none font-bold text-tiza">
-              Sin stock
+              Fuera de stock
             </span>
           )}
         </div>
@@ -173,7 +178,7 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
                 : `Elegir ${p.eleccion} de ${p.marca} ${nombre}`
             }
             onClick={abrir}
-            className={cn(BASE, unidades > 0 ? COLORES.link : COLORES.boton, BOTON)}
+            className={cn(BASE, unidades > 0 ? COLORES.link : COLORES.boton, BOTON, LETRA)}
           >
             {unidades > 0 ? `${unidades} en el carrito` : `Elegir ${p.eleccion}`}
           </button>
@@ -188,25 +193,34 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
             className="relative mt-3 justify-between"
           >
             {(ref, agregar) =>
-              sinStock && linkAviso ? (
-                <a
-                  ref={ref}
-                  href={linkAviso}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Avisame por WhatsApp cuando vuelva ${p.marca} ${nombre}`}
-                  className={cn(BASE, AVISO, BOTON)}
-                >
-                  <IconoWhatsApp /> Avisame
-                </a>
+              sinStock ? (
+                // El texto no se toca: deja pasar el toque al link de la tarjeta. El ícono, sí.
+                <div className="mt-3 flex">
+                  <p className={cn(BASE, COLORES.sinStock, AGOTADO, linkStock && "rounded-r-none")}>
+                    Fuera de stock
+                  </p>
+                  {linkStock && (
+                    <a
+                      ref={ref}
+                      href={linkStock}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Consultar por WhatsApp"
+                      aria-label={`Consultar por WhatsApp por ${p.marca} ${nombre}`}
+                      className="relative flex w-9 shrink-0 items-center justify-center rounded-r-lg bg-accion/15 text-accion-fuerte outline-none after:absolute after:inset-y-0 after:-right-2.5 after:-left-1 hover:bg-accion/25 focus-visible:ring-3 focus-visible:ring-accion sm:w-11 [&_svg]:size-5"
+                    >
+                      <IconoWhatsApp />
+                    </a>
+                  )}
+                </div>
               ) : (
                 <BotonAgregar
                   ref={ref}
                   producto={completo}
-                  sinStock={sinStock}
+                  sinStock={false}
                   agregado={false}
                   onAgregar={agregar}
-                  className={BOTON}
+                  className={cn(BOTON, LETRA)}
                 />
               )
             }

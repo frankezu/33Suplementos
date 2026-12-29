@@ -53,7 +53,7 @@ export function FichaProducto(props: FichaProductoProps) {
       {/* Link común: con el de Next, a veces se perdía el #categoría y quedaba arriba de todo. */}
       <a
         href={volver.href}
-        className={`inline-flex h-11 items-center gap-2 text-texto-suave hover:text-texto [&_svg]:size-5 ${FOCO}`}
+        className={`letra-menu inline-flex h-11 items-center gap-2 text-sm text-texto-suave hover:text-texto [&_svg]:size-5 ${FOCO}`}
       >
         <ArrowLeft aria-hidden /> {volver.texto}
       </a>
@@ -107,7 +107,7 @@ export function FichaProducto(props: FichaProductoProps) {
               {p.opciones.map((o) => (
                 <label
                   key={o.id}
-                  className="flex min-h-12 cursor-pointer items-center rounded-lg border border-texto-suave/80 px-4 font-medium has-checked:border-accion has-checked:bg-accion has-checked:text-tiza has-focus-visible:ring-3 has-focus-visible:ring-texto-suave has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:text-texto-suave hover:not-has-disabled:border-texto"
+                  className="contorno-boton letra-boton flex min-h-12 cursor-pointer items-center rounded-lg px-3.5 text-[0.8125rem] leading-tight has-checked:border-accion has-checked:border-t-repisa-canto has-checked:bg-accion has-checked:text-tiza has-focus-visible:ring-3 has-focus-visible:ring-texto-suave has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:text-texto-suave hover:not-has-disabled:[--contorno:var(--texto)] sm:px-4 sm:text-[0.9375rem]"
                 >
                   <input
                     type="radio"
@@ -119,7 +119,7 @@ export function FichaProducto(props: FichaProductoProps) {
                     className="sr-only"
                   />
                   {o.etiqueta}
-                  {o.stock === 0 && <span className="ml-1.5 font-normal">(sin stock)</span>}
+                  {o.stock === 0 && <span className="ml-1.5 font-normal">(fuera de stock)</span>}
                 </label>
               ))}
             </fieldset>
@@ -132,7 +132,10 @@ export function FichaProducto(props: FichaProductoProps) {
                   <span className="sr-only">Precio normal:</span>
                   <s className="text-texto-suave">{formatearPesos(elegida.precio)}</s>
                   {elegida.porcentajeOferta !== null && (
-                    <Descuento porcentaje={elegida.porcentajeOferta} className="text-base" />
+                    <Descuento
+                      porcentaje={elegida.porcentajeOferta}
+                      className="text-base leading-none"
+                    />
                   )}
                   <span className="sr-only">Precio de oferta:</span>
                 </span>
@@ -146,9 +149,12 @@ export function FichaProducto(props: FichaProductoProps) {
                 {textoScoops(elegida.scoops)}
               </p>
             )}
-            <p aria-live="polite" className="mt-4 font-bold">
-              {textoStock(elegida.stock)}
-            </p>
+            {/* Agotado, ya lo dice lo que va en el lugar del botón. */}
+            {elegida.stock > 0 && (
+              <p aria-live="polite" className="mt-4 font-bold">
+                {textoStock(elegida.stock)}
+              </p>
+            )}
             {beneficio && <p className="mt-1">{beneficio}</p>}
           </div>
 
@@ -160,7 +166,7 @@ export function FichaProducto(props: FichaProductoProps) {
               sinStock={elegida.stock === 0}
               agregado={enCarrito.includes(elegida.id)}
               onAgregar={() => onAgregar(elegida.id)}
-              className="h-14 px-10 text-lg enabled:shadow-boton"
+              className="h-14 px-10 text-[1.0625rem] enabled:shadow-boton"
             />
             {linkConsulta && (
               <a

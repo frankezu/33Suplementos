@@ -32,12 +32,12 @@ export function Barra({ pestanas, salir }: BarraProps) {
     <header className="sticky top-0 z-30 bg-barra">
       {yendo && <MarcaDeEspera />}
       <div className="mx-auto flex h-14 max-w-3xl items-center gap-1 px-4">
-        {/* Más chico en un teléfono angosto: así entra en un renglón con los dos links. */}
+        {/* Crece con la pantalla: así entra en un renglón con los dos links. */}
         <p className="mr-auto [--acento:var(--barra-acento)] [--texto:var(--barra-texto)]">
           <Wordmark
             className="gap-1.5 min-[360px]:gap-2"
             cubo="h-7 min-[360px]:h-9"
-            palabra="h-[0.9375rem] min-[360px]:h-[1.125rem]"
+            palabra="h-[0.9375rem] min-[360px]:h-[clamp(1.125rem,13.8vw-2rem,1.53125rem)]"
           />
         </p>
         <Link href="/" className={ACCION}>

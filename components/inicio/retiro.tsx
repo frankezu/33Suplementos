@@ -1,4 +1,5 @@
 import { MapPin } from "lucide-react";
+import { CLASES_REPISA, CLASES_WHATSAPP } from "@/components/layout/boton-link";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
 
 type RetiroProps = {
@@ -27,7 +28,7 @@ export function Retiro({ lugar, direccion, linkMapa, linkWhatsApp }: RetiroProps
               <MapPin aria-hidden /> Ver en Google Maps
             </>
           }
-          classNameBoton="bg-texto hover:bg-nicho"
+          classNameBoton={CLASES_REPISA}
         />
       )}
       {linkWhatsApp && (
@@ -41,7 +42,7 @@ export function Retiro({ lugar, direccion, linkMapa, linkWhatsApp }: RetiroProps
               <IconoWhatsApp /> Escribinos
             </>
           }
-          classNameBoton="bg-whatsapp hover:bg-whatsapp/90"
+          classNameBoton={CLASES_WHATSAPP}
         />
       )}
     </div>
@@ -72,7 +73,7 @@ function Bloque({ fino, fuerte, texto, href, boton, classNameBoton }: BloqueProp
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className={`mt-7 flex h-14 w-full items-center justify-center gap-2 rounded-lg px-8 text-lg font-bold text-fondo shadow-boton outline-none focus-visible:ring-3 focus-visible:ring-texto-suave sm:w-fit [&_svg]:size-5 ${classNameBoton}`}
+          className={`mt-7 ${classNameBoton}`}
         >
           {boton}
         </a>

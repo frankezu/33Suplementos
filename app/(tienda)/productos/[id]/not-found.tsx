@@ -7,7 +7,7 @@ export default function ProductoNoEncontrado() {
       titulo={{ fuerte: "No encontramos", fino: "ese producto" }}
       bajada="Puede que ya no lo vendamos o que el link esté mal."
     >
-      <BotonLink href="/productos">Ver productos</BotonLink>
+      <BotonLink href="/productos">Ir a comprar</BotonLink>
     </Pagina>
   );
 }

@@ -58,7 +58,7 @@ function ConsultaParaElegir({ link }: { link: string | null }) {
   if (!link) return null;
   return (
     <BloqueConsulta
-      titulo="¿No sabés cuál llevar?"
+      titulo={{ fino: "¿No sabés", fuerte: "cuál llevar?" }}
       texto="Contanos qué buscás y te damos una mano."
       href={link}
     />
@@ -68,7 +68,7 @@ function ConsultaParaElegir({ link }: { link: string | null }) {
 function SinProductos({ link }: { link: string | null }) {
   return (
     <BloqueConsulta
-      titulo="Estamos reponiendo"
+      titulo={{ fuerte: "Estamos reponiendo" }}
       texto={link ? "Escribinos y te contamos qué hay." : "Volvé a pasar en unos días."}
       href={link}
     />

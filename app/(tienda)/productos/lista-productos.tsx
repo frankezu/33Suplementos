@@ -3,13 +3,13 @@
 import { useCarrito } from "@/components/carrito/use-carrito";
 import { TarjetaProducto } from "@/components/producto/tarjeta-producto";
 import { nombreConSubmarca, type Producto } from "@/lib/catalogo/productos";
-import { linkWhatsApp, textoAviso } from "@/lib/whatsapp";
+import { linkWhatsApp, textoConsultaStock } from "@/lib/whatsapp";
 
 type ListaProductosProps = {
   productos: Producto[];
   /** Es la primera categoría: su primera fila se ve apenas se abre la página. */
   primera: boolean;
-  /** Para pedir aviso de lo agotado. Vacío si la tienda no lo tiene cargado. */
+  /** Para consultar por lo agotado. Vacío si la tienda no lo tiene cargado. */
   whatsapp: string;
 };
 
@@ -30,7 +30,10 @@ export function ListaProductos({ productos, primera, whatsapp }: ListaProductosP
             cantidades={cantidades}
             onAgregar={(id) => agregar(id)}
             onCambiar={cambiarCantidad}
-            linkAviso={linkWhatsApp(whatsapp, textoAviso(`${p.marca} ${nombreConSubmarca(p)}`))}
+            linkStock={linkWhatsApp(
+              whatsapp,
+              textoConsultaStock(`${p.marca} ${nombreConSubmarca(p)}`),
+            )}
             arriba={primera && i < POR_FILA}
           />
         </li>

@@ -31,7 +31,7 @@ function Lista({ items }: { items: string[] }) {
 
 export function GuiaSuplemento(props: GuiaSuplementoProps) {
   const { guia, estudios, guias, hrefProductos, leyenda, enlaces } = props;
-  const verProductos = `Ver ${guia.nombre.toLowerCase()}`;
+  const textoComprar = `Comprar ${guia.nombre.toLowerCase()}`;
   return (
     <div className="flex flex-col gap-14 lg:gap-16">
       <div className="flex flex-col gap-8 lg:gap-10">
@@ -41,7 +41,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
               key={href}
               href={href}
               aria-current={actual ? "page" : undefined}
-              className="flex h-11 items-center rounded-lg border border-texto-suave/80 px-4 font-medium outline-none hover:border-texto focus-visible:ring-3 focus-visible:ring-texto-suave aria-[current=page]:border-accion aria-[current=page]:bg-accion aria-[current=page]:text-tiza"
+              className="contorno-boton letra-boton flex h-11 items-center rounded-lg px-3.5 text-[0.8125rem] outline-none hover:[--contorno:var(--texto)] focus-visible:ring-3 focus-visible:ring-texto-suave aria-[current=page]:border-accion aria-[current=page]:border-t-repisa-canto aria-[current=page]:bg-accion aria-[current=page]:text-tiza sm:px-4 sm:text-[0.9375rem]"
             >
               {nombre}
             </Link>
@@ -58,7 +58,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
               </p>
             ))}
             <BotonLink href={hrefProductos} className="mt-3">
-              {verProductos}
+              {textoComprar}
             </BotonLink>
           </div>
           <section className="flex flex-col gap-4 self-start placa px-5 py-6 shadow-panel sm:px-8 sm:py-8">
@@ -101,7 +101,7 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
         <TituloSeccion fuerte="Dudas" fino="comunes" chico />
         <Preguntas preguntas={guia.dudas} enlaces={enlaces} />
         <BotonLink href={hrefProductos} className="mt-3 sm:self-start">
-          {verProductos}
+          {textoComprar}
         </BotonLink>
       </section>
 

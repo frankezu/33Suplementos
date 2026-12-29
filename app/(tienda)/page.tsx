@@ -27,7 +27,7 @@ export default async function Inicio() {
       <Portada
         titulo={{ fuerte: "Las mejores marcas", fino: "del país, en Allen" }}
         texto="Comprá hoy y retirá mañana mismo, así de sencillo."
-        boton={{ texto: "Ver productos", href: "/productos" }}
+        boton={{ texto: "Ir a comprar", href: "/productos" }}
       />
       {variantes.length > 0 && (
         <section className="franja claro">

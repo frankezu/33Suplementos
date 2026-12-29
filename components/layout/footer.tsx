@@ -28,7 +28,7 @@ function LinkPagina({ href, children }: { href: string; children: React.ReactNod
   return (
     <Link
       href={href}
-      className={`flex min-h-11 w-fit items-center underline-offset-4 hover:underline lg:min-h-7 ${FOCO}`}
+      className={`letra-menu flex min-h-11 w-fit items-center text-[0.8125rem] underline-offset-4 hover:underline lg:min-h-7 ${FOCO}`}
     >
       {children}
     </Link>
@@ -66,7 +66,7 @@ function BotonContacto({ href, children }: { href: string; children: React.React
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex h-11 items-center gap-2 border px-4 font-medium hover:bg-panel [&_svg]:size-5 ${FOCO}`}
+      className={`contorno-boton letra-boton flex h-11 items-center gap-2 px-3.5 text-[0.8125rem] hover:bg-panel [&_svg]:size-5 ${FOCO}`}
     >
       {children}
     </a>
@@ -95,7 +95,12 @@ export function Footer(p: FooterProps) {
           <LinkInicio
             className={`-mt-3 flex min-h-11 w-fit items-center ${FOCO}`}
           >
-            <Wordmark className="gap-2.5" cubo="h-9" palabra="h-[1.1875rem]" />
+            {/* Más chico cuando las tres columnas son angostas. */}
+            <Wordmark
+              className="gap-2.5"
+              cubo="h-9"
+              palabra="h-[1.53125rem] sm:max-md:h-[1.1875rem]"
+            />
           </LinkInicio>
           <p className="mt-1 mb-3 text-texto-suave">© {anio} Todos los derechos reservados.</p>
           <LinkPagina href="/guia/creatina">Guía de suplementos</LinkPagina>

@@ -43,7 +43,7 @@ export function LineaCarrito(p: LineaCarritoProps) {
           />
           <button
             type="button"
-            className={`-mr-2 flex h-11 items-center gap-1.5 px-2 text-sm text-texto-suave hover:text-texto [&_svg]:size-4 ${FOCO}`}
+            className={`-mr-2 letra-menu flex h-11 items-center gap-1.5 px-2 text-[0.8125rem] text-texto-suave hover:text-texto [&_svg]:size-4 ${FOCO}`}
             aria-label={`Quitar ${p.titulo}`}
             onClick={p.onQuitar}
           >

@@ -1,5 +1,6 @@
 import { Download } from "lucide-react";
 import type { ReactNode } from "react";
+import { CLASES_WHATSAPP_LARGO } from "@/components/layout/boton-link";
 import { Pagina } from "@/components/layout/pagina";
 import { BotonCopiar } from "@/components/pedido/boton-copiar";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
@@ -38,7 +39,7 @@ function Dato({ etiqueta, valor, grande = false, largo = false, children }: Dato
     ? "font-titulo text-5xl leading-tight font-bold tracking-tight"
     : `font-bold ${largo ? "text-sm leading-7 sm:text-lg" : "text-lg"}`;
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-2 sm:gap-3">
       <div className="min-w-0">
         <dt className="text-sm">{etiqueta}</dt>
         <dd className={`wrap-anywhere select-all ${letra}`}>{valor}</dd>
@@ -83,7 +84,7 @@ function Compra({ lineas, descuento, total, onDescargar }: CompraProps) {
         <button
           type="button"
           onClick={onDescargar}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-lg border-2 border-texto px-3 py-2 text-sm font-bold outline-none hover:bg-estante focus-visible:ring-3 focus-visible:ring-texto-suave sm:text-base"
+          className="contorno-boton letra-boton flex min-h-12 items-center justify-center gap-2 rounded-lg px-3 py-2 text-[0.8125rem] leading-tight outline-none hover:bg-estante focus-visible:ring-3 focus-visible:ring-texto-suave sm:text-[0.9375rem]"
         >
           <Download aria-hidden className="size-5 shrink-0" />
           Descargar comprobante del pedido
@@ -140,9 +141,9 @@ export function Confirmacion(p: ConfirmacionProps) {
                 href={p.linkEntrega}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-14 items-center justify-center gap-2 rounded-lg bg-whatsapp px-3 py-2 text-center font-bold sm:text-lg text-fondo shadow-boton outline-none hover:bg-whatsapp/90 focus-visible:ring-3 focus-visible:ring-texto-suave"
+                className={`${CLASES_WHATSAPP_LARGO} sm:w-full`}
               >
-                <IconoWhatsApp className="size-5 shrink-0" />
+                <IconoWhatsApp />
                 Coordinar entrega por WhatsApp
               </a>
             )}
