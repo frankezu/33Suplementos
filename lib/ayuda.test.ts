@@ -34,6 +34,13 @@ describe("preguntasFrecuentes", () => {
     expect(texto({ ...config, descuentoTransferencia: 0 })).not.toContain("descuento");
   });
 
+  test("el efectivo va después de la transferencia y sin destacar", () => {
+    const [{ respuesta }] = preguntasFrecuentes(config);
+    expect(respuesta).toContain("efectivo al retirar");
+    expect(respuesta.indexOf("efectivo")).toBeGreaterThan(respuesta.indexOf("transferencia"));
+    expect(respuesta).not.toMatch(/\*\*[^*]*efectivo[^*]*\*\*/);
+  });
+
   test("sin lugar ni dirección → no quedan huecos en el texto", () => {
     const vacio = texto({ ...config, lugarRetiro: "", direccionRetiro: "" });
     expect(vacio).toContain("[en el gimnasio](lugar).");

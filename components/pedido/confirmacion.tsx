@@ -105,7 +105,10 @@ export function Confirmacion(p: ConfirmacionProps) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-10">
         <section className={`${BLOQUE} papel`}>
           <h2 className={TITULO}>Datos para transferir</h2>
-          <p>Podés transferir ahora o en el momento de la entrega.</p>
+          <div className="flex flex-col gap-1">
+            <p>Podés transferir ahora o en el momento de la entrega.</p>
+            <p className="text-sm">También aceptamos efectivo al retirar.</p>
+          </div>
           <dl className="flex flex-col gap-4 border-t-2 border-current pt-5">
             <Dato etiqueta="Monto" valor={formatearPesos(p.total)} grande />
             <Dato etiqueta="Alias" valor={p.alias}>

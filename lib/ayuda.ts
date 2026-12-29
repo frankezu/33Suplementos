@@ -54,9 +54,9 @@ export function preguntasFrecuentes(
     {
       pregunta: "¿Cómo puedo pagar?",
       respuesta:
-        "Por **transferencia bancaria**, al confirmar el pedido o **en el momento de la entrega**. No aceptamos efectivo." +
+        "Por **transferencia bancaria**, al confirmar el pedido o **en el momento de la entrega**." +
         (pct > 0 ? ` Tenés **${pct} % de descuento**, que ya ves aplicado en el carrito.` : "") +
-        " Más adelante vas a poder pagar con débito y crédito por Mercado Pago.",
+        " También aceptamos efectivo al retirar. Más adelante vas a poder pagar con débito y crédito por Mercado Pago.",
     },
     {
       pregunta: "¿Dónde retiro mi compra?",
@@ -65,7 +65,7 @@ export function preguntasFrecuentes(
     {
       pregunta: "¿Cuándo puedo retirar?",
       respuesta:
-        "**Al día siguiente, seguro.** Si comprás temprano, a veces también **el mismo día**. [Coordiná con nosotros por WhatsApp](whatsapp) el día y la hora.",
+        "**Comprás hoy y retirás mañana.** Si hacés el pedido temprano, puede estar **el mismo día**. [Coordiná con nosotros por WhatsApp](whatsapp) el día y la hora.",
     },
     {
       pregunta: "¿Hacen envíos?",
