@@ -33,7 +33,6 @@ pnpm-debug.log*
 
 # variables de entorno (claves de Mercado Pago, Google, etc.)
 .env*
-!.env.example
 
 # credenciales de la service account de Google
 service-account*.json
