@@ -46,7 +46,7 @@ export default async function Inicio() {
           </div>
         </section>
       )}
-      <section className="franja iluminado bg-fondo [--foco:50%_60%] [--fuerza:34%]">
+      <section className="franja iluminado bg-fondo [--foco:50%_60%] [--fuerza:60%]">
         <div className="flex flex-col gap-7 py-14 lg:py-20">
           <TituloSeccion
             fuerte="Cómo"
@@ -56,7 +56,7 @@ export default async function Inicio() {
           <Pasos momentos={PASOS} />
         </div>
       </section>
-      <div className="franja iluminado bg-panel [--foco:28%_40%] [--fuerza:48%]">
+      <div className="franja iluminado bg-panel [--foco:28%_40%] [--fuerza:70%]">
         <div className="py-16 lg:py-20">
           <Retiro
             lugar={config.lugarRetiro}

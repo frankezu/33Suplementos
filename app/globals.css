@@ -34,9 +34,8 @@
   --panel: var(--paleta-uva);
   --accion: var(--paleta-violeta);
   --accion-fuerte: var(--paleta-violeta-oscuro);
-  /* La luz que llega al fondo de cada franja, y la penumbra de los bordes. */
+  /* La luz que llega al fondo de cada franja. */
   --luz: var(--paleta-uva-luz);
-  --penumbra: rgb(5 3 14 / 0.35);
   /* La góndola: fondo del estante, frente y canto de la repisa, y el fondo claro de las fotos. */
   --estante: var(--paleta-tinta);
   --repisa: var(--paleta-violeta);
@@ -275,18 +274,50 @@ html:has(.panel-admin) {
   padding-inline: calc(50vw - 50%);
 }
 
-/* Luz sobre un fondo: un foco (--foco: dónde cae; --fuerza: cuánta) y penumbra hacia los bordes
-   y abajo. --techo: color con el que empieza arriba, para seguir sin corte lo que tiene encima. */
+/* Luz sobre un fondo: un foco (--foco: dónde cae; --fuerza: cuánta) y sombra hacia los bordes.
+   --techo: color con el que empieza arriba, para seguir sin corte lo que tiene encima.
+   La sombra está hecha de grano: dos capas de puntos oscuros que se juntan al alejarse del foco
+   (--sombra-x y --sombra-y: a qué distancia). Van detrás del contenido y delante de las S. Como solo
+   oscurecen, el texto claro que tienen encima se lee igual. */
 @utility iluminado {
+  position: relative;
+  isolation: isolate;
   background-image:
     linear-gradient(to bottom, var(--techo, transparent), transparent 40%),
     radial-gradient(
       ellipse 46rem 24rem at var(--foco, 50% 45%),
-      color-mix(in oklab, var(--luz) var(--fuerza, 62%), transparent),
+      color-mix(in oklab, var(--luz) var(--fuerza, 82%), transparent),
       transparent 100%
-    ),
-    linear-gradient(to bottom, transparent 45%, var(--penumbra)),
-    radial-gradient(ellipse 75% 130% at 50% 0%, transparent 60%, var(--penumbra));
+    );
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    /* Del archivo se usa solo la forma de los puntos: el color es el del fondo de cada capa. */
+    mask-image: url("../components/marca/grano.webp");
+  }
+  &::before {
+    background-image: radial-gradient(
+      ellipse var(--sombra-x, 44rem) var(--sombra-y, 26rem) at var(--foco, 50% 45%),
+      transparent 20%,
+      rgb(5 3 14 / 0.37) 50%,
+      rgb(5 3 14 / 0.62) 85%
+    );
+    mask-size: 170px;
+  }
+  /* La de afuera, con otra medida: los puntos no coinciden y se van cerrando. */
+  &::after {
+    background-image: radial-gradient(
+      ellipse var(--sombra-x, 44rem) var(--sombra-y, 26rem) at var(--foco, 50% 45%),
+      transparent 48%,
+      rgb(5 3 14 / 0.48) 80%,
+      rgb(5 3 14 / 0.8) 115%
+    );
+    mask-size: 210px;
+  }
 }
 
 /* Superficies: cada una trae su fondo y sus textos, y lo de adentro los toma solo.

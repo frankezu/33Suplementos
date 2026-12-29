@@ -15,7 +15,7 @@ type PaginaProps = {
 export function Pagina({ titulo, bajada, children }: PaginaProps) {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="relative isolate franja iluminado overflow-clip bg-panel [--foco:62%_60%] [--penumbra:rgb(5_3_14/0.16)] [--techo:var(--panel)]">
+      <header className="relative isolate franja iluminado overflow-clip bg-panel [--foco:62%_60%] [--fuerza:58%] [--sombra-x:19rem] [--sombra-y:9rem] [--techo:var(--panel)] lg:[--fuerza:82%] lg:[--sombra-x:38rem] lg:[--sombra-y:15rem]">
         <Alfombra donde="titulo" />
         <div className="flex flex-col gap-5 pt-8 pb-9 lg:pt-14 lg:pb-14">
           {/* El margen, como en la portada. */}
