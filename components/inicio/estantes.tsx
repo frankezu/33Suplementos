@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import type { TipoEnvase } from "@/lib/catalogo/envase";
 
 type Estante = {
@@ -12,27 +13,30 @@ type Estante = {
 
 /** Ancho máximo de cada envase. Con el alto propio, cada categoría tiene su silueta. */
 const ANCHO: Record<TipoEnvase, string> = {
-  frasco: "max-w-11 lg:max-w-16",
-  tarro: "max-w-11 lg:max-w-20",
-  pote: "max-w-10 lg:max-w-14",
-  doypack: "max-w-10 lg:max-w-15",
+  frasco: "max-w-11 sm:max-w-16",
+  tarro: "max-w-14 sm:max-w-18 lg:max-w-20",
+  pote: "max-w-13 sm:max-w-15 lg:max-w-14",
+  doypack: "max-w-13 sm:max-w-16 lg:max-w-15",
 };
 
-/** Un estante por categoría, más ancho cuantos más productos tiene. */
+/**
+ * Un estante por categoría. En la computadora van unidos, como una góndola: cada uno es más ancho
+ * cuantos más productos tiene, y la tapa se angosta solo en las dos puntas.
+ */
 export function Estantes({ estantes }: { estantes: Estante[] }) {
   return (
-    <ul className="flex flex-wrap gap-y-10 lg:gap-x-1">
+    <ul className="relative isolate flex flex-wrap gap-y-10 lg:after:absolute lg:after:inset-x-0 lg:after:bottom-0 lg:after:-z-10 lg:after:h-16 lg:after:shadow-repisa">
       {estantes.map(({ nombre, href, envases }) => (
         <li
           key={href}
-          style={{ flexGrow: envases.length }}
-          className="w-full lg:w-auto lg:min-w-64 lg:basis-0"
+          style={{ flexGrow: envases.length, "--envases": envases.length } as CSSProperties}
+          className="w-full lg:w-auto lg:min-w-64 lg:basis-0 lg:not-first:[--punta-izq:0px] lg:not-last:[--punta-der:0px]"
         >
           <Link
             href={href}
-            className="group flex h-full flex-col justify-end outline-none focus-visible:ring-3 focus-visible:ring-texto-suave"
+            className="group flex h-full flex-col justify-end outline-none"
           >
-            <span aria-hidden className="relative z-10 flex items-end gap-1 px-3 lg:apoyo lg:justify-center">
+            <span aria-hidden className="relative z-10 flex items-end justify-center gap-1 px-3">
               {envases.map(({ tipo, src, ancho, alto }, i) => (
                 <Image
                   key={i}
@@ -45,7 +49,7 @@ export function Estantes({ estantes }: { estantes: Estante[] }) {
                 />
               ))}
             </span>
-            <span className="flex min-h-16 items-center justify-between gap-4 border-t-[7px] border-repisa-canto bg-repisa frente px-4 font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca text-tiza shadow-repisa group-hover:bg-accion-fuerte">
+            <span className="flex min-h-13 items-center justify-between gap-4 bg-repisa caja-estante px-4 font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca text-tiza outline-tiza group-hover:bg-accion-fuerte group-focus-visible:outline-3 group-focus-visible:-outline-offset-6 lg:min-h-16">
               {nombre}
               <ArrowRight
                 aria-hidden

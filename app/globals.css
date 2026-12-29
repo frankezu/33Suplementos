@@ -433,7 +433,43 @@ html:has(.panel-admin) {
   }
 }
 
-/* Sombra de lo que está apoyado en una repisa. */
-@utility apoyo {
-  background-image: radial-gradient(ellipse 54% 46% at 50% 100%, rgb(5 3 14 / 0.45), transparent);
+/* Estante del inicio: una caja, como la del cubo. La tapa se ve desde arriba y los envases van parados
+   en el medio. --envases: cuántos lleva, para que la sombra tenga su ancho. --punta-izq y --punta-der:
+   cuánto se angosta la tapa de cada lado; en 0, sigue de largo con el estante de al lado. */
+@utility caja-estante {
+  --tapa: 1.1875rem;
+  position: relative;
+  margin-top: 0.625rem;
+  background-image:
+    linear-gradient(to bottom, transparent 30%, rgb(5 3 14 / 0.16)),
+    linear-gradient(to right, transparent 55%, rgb(5 3 14 / 0.1));
+  box-shadow: var(--shadow-repisa);
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    /* Medio píxel encima del frente, para que no quede una línea entre los dos. */
+    bottom: calc(100% - 0.5px);
+    height: var(--tapa);
+    background-color: var(--repisa-canto);
+    background-image: radial-gradient(closest-side, rgb(5 3 14 / 0.42) 55%, transparent);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: min(94%, var(--envases, 5) * var(--sombra-envase, 3.75rem)) 1.125rem;
+    clip-path: polygon(
+      var(--punta-izq, 1rem) 0,
+      calc(100% - var(--punta-der, 1rem)) 0,
+      100% 100%,
+      0 100%
+    );
+  }
+  @variant sm {
+    --sombra-envase: 4.75rem;
+  }
+  /* Los estantes van unidos: la luz no se pierde en cada uno y la de abajo es una sola sombra, la de la lista. */
+  @variant lg {
+    --sombra-envase: 5rem;
+    background-image: linear-gradient(to bottom, transparent 30%, rgb(5 3 14 / 0.16));
+    box-shadow: none;
+  }
 }
