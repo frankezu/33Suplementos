@@ -1,11 +1,25 @@
 import { expect, test } from "vitest";
 import { mailCambioDeTienda, mailCodigo } from "./mail";
 
-test("el código va separado de a 4, en el asunto y en el texto", () => {
+test("el código va seguido, en el asunto y en el texto", () => {
   const { asunto, html } = mailCodigo("01234567");
-  expect(asunto).toBe("0123 4567 es tu código para entrar");
-  expect(html).toContain("0123 4567");
-  expect(html).toContain("Vence en 10 minutos. Si no lo pediste, no hagas nada.");
+  expect(asunto).toBe("01234567 es tu código para entrar");
+  expect(html).toContain("Tu código de verificación");
+  expect(html).toContain(">01234567<");
+  expect(html).toContain("Vence en 10 minutos.");
+  expect(html).toContain("Si no lo pediste, no hagas nada.");
+});
+
+test("los mails del panel no llevan el pie de los clientes", () => {
+  const mails = [
+    mailCodigo("01234567"),
+    mailCambioDeTienda({ cuenta: CUENTA, whatsapp: null, quien: QUIEN }),
+  ];
+  for (const { html } of mails) {
+    expect(html).toContain("Panel de 33 Suplementos.");
+    expect(html).not.toContain("No respondas");
+    expect(html).not.toContain("<a ");
+  }
 });
 
 const CUENTA = {
@@ -59,5 +73,5 @@ test("dice qué hacer si no fue nadie de confianza", () => {
 test("un dato vacío se dice", () => {
   const cuenta = { alias: "", cvu: "1", titular: "" };
   const { html } = mailCambioDeTienda({ cuenta, whatsapp: null, quien: QUIEN });
-  expect(html).toContain("Alias: <strong>sin cargar</strong>");
+  expect(html).toMatch(/>Alias<.*>sin cargar</);
 });

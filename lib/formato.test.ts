@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatearFecha, formatearFechaCercana, formatearPesos } from "./formato";
+import { formatearDni, formatearFecha, formatearFechaCercana, formatearPesos } from "./formato";
 
 test.each([
   [900, "$900"],
@@ -8,6 +8,14 @@ test.each([
   [1250000, "$1.250.000"],
 ])("formatearPesos(%i) → %s", (monto, texto) => {
   expect(formatearPesos(monto)).toBe(texto);
+});
+
+test.each([
+  ["12345678", "12.345.678"],
+  ["1234567", "1.234.567"],
+  ["01234567", "01.234.567"],
+])("formatearDni(%j) → %s", (dni, texto) => {
+  expect(formatearDni(dni)).toBe(texto);
 });
 
 test("la fecha sale en hora argentina, no la del servidor", () => {

@@ -5,6 +5,11 @@ export function formatearPesos(monto: number): string {
   return `$${numero.format(monto)}`;
 }
 
+/** "12345678" → "12.345.678" */
+export function formatearDni(dni: string): string {
+  return dni.replace(/\B(?=(\d{3})+$)/g, ".");
+}
+
 const fecha = new Intl.DateTimeFormat("es-AR", {
   day: "numeric",
   month: "short",

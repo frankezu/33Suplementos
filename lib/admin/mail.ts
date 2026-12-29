@@ -1,14 +1,32 @@
 import "server-only";
 import type { Cuenta } from "@/lib/admin/validaciones";
 import { textoTelefono } from "@/lib/contacto";
-import { escapar, type Mail } from "@/lib/mail";
+import type { Mail } from "@/lib/mail";
+import {
+  codigoGrande,
+  datos,
+  encabezado,
+  escapar,
+  parrafo,
+  plantilla,
+} from "@/lib/plantilla-mail";
+
+const PIE = "Panel de 33 Suplementos.";
 
 /** El código para entrar al panel. Va en el asunto para verlo sin abrir el mail. */
 export function mailCodigo(codigo: string): Mail {
-  const legible = `${codigo.slice(0, 4)} ${codigo.slice(4)}`;
   return {
-    asunto: `${legible} es tu código para entrar`,
-    html: `<h1>${legible}</h1>\n<p>Vence en 10 minutos. Si no lo pediste, no hagas nada.</p>`,
+    asunto: `${codigo} es tu código para entrar`,
+    html: plantilla({
+      previa: "Vence en 10 minutos.",
+      cuerpo: [
+        encabezado("Tu código de verificación"),
+        codigoGrande(codigo),
+        parrafo("<strong>Vence en 10 minutos.</strong>"),
+        parrafo("Si no lo pediste, no hagas nada.", "suave"),
+      ].join("\n"),
+      pie: PIE,
+    }),
   };
 }
 
@@ -21,43 +39,47 @@ export function mailCambioDeTienda(p: {
   whatsapp: string | null;
   quien: string;
 }): Mail {
-  const lista = (filas: string[][]) =>
-    `<ul>${filas
-      .map(
-        ([etiqueta, valor]) =>
-          `<li>${etiqueta}: <strong>${escapar(valor || "sin cargar")}</strong></li>`,
-      )
-      .join("")}</ul>`;
   const { cuenta, whatsapp } = p;
+  const asunto = cuenta
+    ? `Cambiaron los datos para transferir${whatsapp ? " y el WhatsApp de la tienda" : ""}`
+    : "Cambió el WhatsApp de la tienda";
+  const oSinCargar = (valor: string) => valor || "sin cargar";
 
-  const html: string[] = [];
+  const cuerpo = [encabezado(asunto)];
   if (cuenta) {
-    html.push(
-      "<p>Desde ahora los clientes de 33 Suplementos transfieren a esta cuenta:</p>",
-      lista([
-        ["Alias", cuenta.alias],
-        ["CVU", cuenta.cvu],
-        ["Titular", cuenta.titular],
-      ]),
+    cuerpo.push(
+      parrafo("Desde ahora los clientes de 33 Suplementos transfieren a esta cuenta:"),
+      datos(
+        [
+          ["Alias", oSinCargar(cuenta.alias)],
+          ["CVU", oSinCargar(cuenta.cvu)],
+          ["Titular", oSinCargar(cuenta.titular)],
+        ],
+        { caja: true },
+      ),
     );
   }
   if (whatsapp) {
-    html.push(
-      "<p>Desde ahora los clientes de 33 Suplementos escriben a este número:</p>",
-      lista([["WhatsApp", textoTelefono(whatsapp)]]),
+    cuerpo.push(
+      parrafo("Desde ahora los clientes de 33 Suplementos escriben a este número:"),
+      datos([["WhatsApp", textoTelefono(whatsapp)]], { caja: true }),
     );
   }
-  html.push(
-    `<p>Lo cambió ${escapar(p.quien)}.</p>`,
-    "<p>Si no fue nadie de confianza, corregilo en el panel, en Ajustes, y avisale enseguida a " +
-      "quien administra la página: hay que cerrar todas las sesiones, porque quien lo cambió " +
-      "puede seguir adentro.</p>",
+  cuerpo.push(
+    parrafo(`Lo cambió ${escapar(p.quien)}.`),
+    parrafo(
+      "Si no fue nadie de confianza, corregilo en el panel, en Ajustes, y avisale enseguida a " +
+        "quien administra la página: hay que cerrar todas las sesiones, porque quien lo cambió " +
+        "puede seguir adentro.",
+    ),
   );
 
   return {
-    asunto: cuenta
-      ? `Cambiaron los datos para transferir${whatsapp ? " y el WhatsApp de la tienda" : ""}`
-      : "Cambió el WhatsApp de la tienda",
-    html: html.join("\n"),
+    asunto,
+    html: plantilla({
+      previa: `Lo cambió ${p.quien}.`,
+      cuerpo: cuerpo.join("\n"),
+      pie: PIE,
+    }),
   };
 }

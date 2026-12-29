@@ -138,8 +138,8 @@ test("crea pedido con descuento de config y manda 2 mails", async () => {
 
   const mails = new Map(enviarMail.mock.calls.map(([m]) => [m.para, m]));
   expect([...mails.keys()].sort()).toEqual(["aviso@example.com", "cliente@example.com"]);
-  expect(mails.get("aviso@example.com").html).toContain("12345678");
-  expect(mails.get("cliente@example.com").html).not.toContain("12345678");
+  expect(mails.get("aviso@example.com").html).toContain("12.345.678");
+  expect(mails.get("cliente@example.com").html).not.toMatch(/12\.?345\.?678/);
 });
 
 test("precio enviado por el cliente se ignora", async () => {

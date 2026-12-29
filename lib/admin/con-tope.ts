@@ -2,13 +2,16 @@ import "server-only";
 
 const MAIL_SIN_RESPUESTA_MS = 5000;
 
-/** El envío de un mail no se puede cortar, pero se deja de esperarlo. */
-export function conTope(envio: Promise<void>): Promise<void> {
+/** Un envío o una lectura no siempre se puede cortar, pero se deja de esperar. */
+export function conTope<T>(
+  promesa: Promise<T>,
+  { ms = MAIL_SIN_RESPUESTA_MS, codigo = "mail sin respuesta" } = {},
+): Promise<T> {
   return new Promise((resolver, rechazar) => {
     const reloj = setTimeout(
-      () => rechazar(Object.assign(new Error("Mail sin respuesta"), { code: "mail sin respuesta" })),
-      MAIL_SIN_RESPUESTA_MS,
+      () => rechazar(Object.assign(new Error(codigo), { code: codigo })),
+      ms,
     );
-    envio.then(resolver, rechazar).finally(() => clearTimeout(reloj));
+    promesa.then(resolver, rechazar).finally(() => clearTimeout(reloj));
   });
 }

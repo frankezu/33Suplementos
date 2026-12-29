@@ -191,7 +191,7 @@ describe("descuentoDe", () => {
 });
 
 test.each([
-  [0, "Sin stock"],
+  [0, "Fuera de stock"],
   [1, "Queda 1 unidad"],
   [6, "Quedan 6 unidades"],
 ])("stock %i → %s", (stock, esperado) => {

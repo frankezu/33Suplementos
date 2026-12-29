@@ -97,7 +97,7 @@ describe("pedirCodigo", () => {
   test("manda 8 números y guarda solo el hash", async () => {
     await pedirCodigo(" Dueno@Example.com ");
     const { para, html } = enviarMail.mock.calls[0][0];
-    const codigo = html.match(/\d{4} \d{4}/)[0].replace(" ", "");
+    const codigo = html.match(/>(\d{8})</)[1];
     expect(para).toBe("dueno@example.com");
     expect(rpc).toHaveBeenCalledWith("pedir_codigo", {
       p_mail: "dueno@example.com",

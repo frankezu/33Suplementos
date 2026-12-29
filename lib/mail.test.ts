@@ -8,7 +8,7 @@ vi.mock("resend", () => ({
   },
 }));
 
-import { enviarMail, mailAviso, mailCliente, mailPago, type DatosMail } from "./mail";
+import { enviarMail, mailAviso, mailCliente, mailPago, type DatosMail, type DatosPago } from "./mail";
 
 const variante: Variante = {
   id: 1,
@@ -70,10 +70,16 @@ const conNombre = (nombre: string): DatosMail => ({
   cliente: { ...datos.cliente, nombre },
 });
 
+const FOTO = "https://base.example.com/storage/v1/object/public/productos/whey.png";
+const conFoto: DatosMail = {
+  ...datos,
+  lineas: [{ ...datos.lineas[0], variante: { ...variante, imagen: FOTO } }],
+};
+
 describe("mailCliente", () => {
   test("mailCliente no contiene el DNI", () => {
     const { asunto, html } = mailCliente(datos);
-    expect(asunto + html).not.toContain("12345678");
+    expect(asunto + html).not.toMatch(/12\.?345\.?678/);
     expect(asunto + html).not.toContain("DNI");
   });
 
@@ -115,6 +121,27 @@ describe("mailCliente", () => {
     expect(html).not.toContain("CVU");
     expect(html).toContain("Alias");
   });
+
+  test("primero la cuenta y el comprobante, después la compra", () => {
+    const { html } = mailCliente(datos);
+    const orden = [
+      "alias.de.prueba",
+      "Enviar comprobante por WhatsApp",
+      "Tu compra",
+      "Retiro en el gimnasio",
+    ].map((texto) => html.indexOf(texto));
+    expect(orden).toEqual([...orden].sort((a, b) => a - b));
+    expect(orden[0]).toBeGreaterThan(-1);
+  });
+
+  test("sin alias, CVU ni titular no queda una caja vacía ni una frase cortada", () => {
+    const { html } = mailCliente({
+      ...datos,
+      config: { ...datos.config, alias: "", cvu: "", titular: "" },
+    });
+    expect(html).not.toContain("a esta cuenta");
+    expect(html).toContain("$103.500");
+  });
 });
 
 describe("mailAviso", () => {
@@ -124,39 +151,51 @@ describe("mailAviso", () => {
     for (const texto of [
       "Cliente de Prueba",
       "cliente@example.com",
-      "12345678",
-      "5491111111111",
+      "12.345.678",
+      "+54 9 11 1111-1111",
       "Variantes de este pedido: #1 ×2, #10 ×1",
       "$103.500",
     ]) {
       expect(html).toContain(texto);
     }
   });
+
+  test("no pide escribir por WhatsApp ni lleva links", () => {
+    const { html } = mailAviso(datos);
+    expect(html).not.toContain("<a ");
+    expect(html).not.toContain("wa.me");
+    expect(html).not.toContain("No respondas");
+    expect(html).toContain("Aviso para la tienda.");
+  });
 });
 
-describe("mailPago", () => {
-  const pago = {
-    pedidoId: 12,
-    nombre: "Cliente de Prueba",
-    lineas: [{ titulo: "Star Nutrition Creatina 300 g", cantidad: 2, subtotal: 50000 }],
-    subtotal: 50000,
-    descuento: 5000,
-    total: 45000,
-    config: datos.config,
-  };
+const pago: DatosPago = {
+  pedidoId: 12,
+  nombre: "Cliente de Prueba",
+  lineas: [
+    { titulo: "Star Nutrition Creatina 300 g", cantidad: 2, subtotal: 50000, imagen: null },
+  ],
+  subtotal: 50000,
+  descuento: 5000,
+  total: 45000,
+  config: datos.config,
+};
 
+describe("mailPago", () => {
   test("confirma el monto, la compra y el retiro, con el link para coordinar", () => {
     const { asunto, html } = mailPago(pago);
     expect(asunto).toBe("Recibimos tu pago del pedido #12");
     for (const texto of [
       "Hola, Cliente de Prueba.",
-      "Ya confirmamos tu transferencia de <strong>$45.000</strong>.",
-      "Star Nutrition Creatina 300 g ×2: $50.000",
+      "Ya confirmamos tu transferencia de <strong>$45.000</strong> del pedido #12.",
+      "Star Nutrition Creatina 300 g",
+      "Cantidad: 2",
+      "$50.000",
       "-$5.000",
       "Gimnasio de prueba",
       "Dirección de prueba 123",
       "https://wa.me/5491100000000?text=",
-      "el día y la hora",
+      "Coordinar entrega por WhatsApp",
     ]) {
       expect(html).toContain(texto);
     }
@@ -176,14 +215,15 @@ describe("mailPago", () => {
     });
     expect(html).not.toContain("<a ");
     expect(html).not.toContain("Lugar");
-    expect(html).not.toContain("<ul></ul>");
+    expect(html).not.toContain("Retiro en el gimnasio");
+    expect(html).toContain("Coordiná con nosotros por WhatsApp el día y la hora.");
   });
 
   test("escapa el nombre y los productos", () => {
     const { html } = mailPago({
       ...pago,
       nombre: "<b>Ana</b>",
-      lineas: [{ titulo: "<i>Whey</i>", cantidad: 1, subtotal: 50000 }],
+      lineas: [{ titulo: "<i>Whey</i>", cantidad: 1, subtotal: 50000, imagen: null }],
     });
     expect(html).toContain("&lt;b&gt;Ana&lt;/b&gt;");
     expect(html).toContain("&lt;i&gt;Whey&lt;/i&gt;");
@@ -197,6 +237,35 @@ test.each([
   const { html } = plantilla(conNombre(`<script>alert("1")</script>`));
   expect(html).not.toContain("<script>");
   expect(html).toContain("&lt;script&gt;alert(&quot;1&quot;)&lt;/script&gt;");
+});
+
+describe.each([
+  ["mailCliente", (config: DatosMail["config"]) => mailCliente({ ...datos, config })],
+  ["mailPago", (config: DatosMail["config"]) => mailPago({ ...pago, config })],
+])("%s", (_, armar) => {
+  test("el pie pide no responder y el link ya dice el pedido", () => {
+    const { html } = armar(datos.config);
+    expect(html).toContain("No respondas a este correo.");
+    expect(html).toContain(encodeURIComponent("consulta sobre mi pedido #12"));
+  });
+
+  test("sin WhatsApp no hay links ni botones", () => {
+    const { html } = armar({ ...datos.config, whatsappTienda: "" });
+    expect(html).toContain("No respondas a este correo.");
+    expect(html).not.toContain("<a ");
+    expect(html).not.toContain("Adjuntá");
+    expect(html).not.toContain("escribinos");
+  });
+});
+
+test.each([
+  ["mailCliente", () => mailCliente(conFoto)],
+  ["mailAviso", () => mailAviso(conFoto)],
+])("%s lleva la foto de cada producto", (_, armar) => {
+  vi.stubEnv("SITE_URL", "https://tienda.example.com");
+  vi.stubEnv("SUPABASE_URL", "https://base.example.com");
+  expect(armar().html).toContain(encodeURIComponent(FOTO));
+  vi.unstubAllEnvs();
 });
 
 describe("enviarMail", () => {

@@ -2,11 +2,29 @@ import "server-only";
 import { Resend } from "resend";
 import { titulo } from "@/lib/catalogo/variante";
 import type { ConfigTienda } from "@/lib/config";
+import { completarNumero, textoTelefono } from "@/lib/contacto";
 import { variableDeEntorno } from "@/lib/entorno";
-import { formatearPesos } from "@/lib/formato";
+import { formatearDni, formatearPesos } from "@/lib/formato";
 import type { Linea } from "@/lib/pedidos/calculo";
+import {
+  botonWhatsApp,
+  datos,
+  detalleCompra,
+  encabezado,
+  escapar,
+  parrafo,
+  pieCliente,
+  plantilla,
+  seccion,
+  type Compra,
+} from "@/lib/plantilla-mail";
 import type { Cliente } from "@/lib/validaciones";
-import { linkWhatsApp, textoComprobante, textoEntrega } from "@/lib/whatsapp";
+import {
+  linkWhatsApp,
+  textoComprobante,
+  textoConsultaPedido,
+  textoEntrega,
+} from "@/lib/whatsapp";
 
 export type DatosMail = {
   pedidoId: number;
@@ -18,13 +36,6 @@ export type DatosMail = {
   config: ConfigTienda;
 };
 
-type Compra = {
-  lineas: { titulo: string; cantidad: number; subtotal: number }[];
-  subtotal: number;
-  descuento: number;
-  total: number;
-};
-
 export type DatosPago = Compra & {
   pedidoId: number;
   nombre: string;
@@ -33,113 +44,114 @@ export type DatosPago = Compra & {
 
 export type Mail = { asunto: string; html: string };
 
-const ENTIDADES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&#39;",
-};
-
-export function escapar(texto: string): string {
-  return texto.replace(/[&<>"']/g, (caracter) => ENTIDADES[caracter]);
-}
-
-/** Lista "Etiqueta: valor", sin los datos vacíos. */
-function datos(filas: [etiqueta: string, valor: string][]): string {
-  const items = filas
-    .filter(([, valor]) => valor)
-    .map(([etiqueta, valor]) => `<li>${etiqueta}: <strong>${escapar(valor)}</strong></li>`);
-  return items.length > 0 ? `<ul>${items.join("")}</ul>` : "";
-}
-
 const compra = (d: DatosMail): Compra => ({
   ...d,
-  lineas: d.lineas.map((l) => ({ ...l, titulo: titulo(l.variante) })),
+  lineas: d.lineas.map((l) => ({
+    titulo: titulo(l.variante),
+    cantidad: l.cantidad,
+    subtotal: l.subtotal,
+    imagen: l.variante.imagen,
+  })),
 });
 
-function detalle({ lineas, subtotal, descuento, total }: Compra): string {
-  const items = lineas.map(
-    (l) => `<li>${escapar(l.titulo)} ×${l.cantidad}: ${formatearPesos(l.subtotal)}</li>`,
-  );
-  const totales = [
-    descuento > 0 && `Subtotal: ${formatearPesos(subtotal)}`,
-    descuento > 0 && `Descuento por transferencia: -${formatearPesos(descuento)}`,
-    `<strong>Total: ${formatearPesos(total)}</strong>`,
-  ].filter(Boolean);
-  return `<ul>${items.join("")}</ul><p>${totales.join("<br>")}</p>`;
-}
+const COORDINAR = "Coordiná con nosotros por WhatsApp el día y la hora.";
 
-const retiro = (config: DatosPago["config"]) => [
-  "<h2>Retiro en el gimnasio</h2>",
+const lugar = (config: DatosPago["config"]) =>
   datos([
     ["Lugar", config.lugarRetiro],
     ["Dirección", config.direccionRetiro],
-  ]),
-];
+  ]);
+
+const pie = (config: DatosPago["config"], pedidoId: number) =>
+  pieCliente(config.whatsappTienda, textoConsultaPedido(pedidoId));
 
 /** Aviso interno de pedido nuevo. Es el único mail que lleva el DNI. */
 export function mailAviso(d: DatosMail): Mail {
+  const asunto = `Pedido #${d.pedidoId} por ${formatearPesos(d.total)}`;
   const variantes = d.lineas.map((l) => `#${l.variante.id} ×${l.cantidad}`).join(", ");
   return {
-    asunto: `Pedido #${d.pedidoId} por ${formatearPesos(d.total)}`,
-    html: [
-      `<h1>Pedido #${d.pedidoId}</h1>`,
-      datos([
-        ["Nombre", d.cliente.nombre],
-        ["Mail", d.cliente.mail],
-        ["WhatsApp", d.cliente.whatsapp],
-        ["DNI", d.cliente.dni],
-      ]),
-      detalle(compra(d)),
-      `<p>Variantes de este pedido: ${variantes}</p>`,
-      "<p>Falta verificar la transferencia.</p>",
-    ].join("\n"),
+    asunto,
+    html: plantilla({
+      previa: "Falta verificar la transferencia.",
+      cuerpo: [
+        encabezado(asunto),
+        parrafo("Falta verificar la transferencia."),
+        datos(
+          [
+            ["Nombre", d.cliente.nombre],
+            ["Mail", d.cliente.mail],
+            ["WhatsApp", textoTelefono(completarNumero(d.cliente.whatsapp))],
+            ["DNI", formatearDni(d.cliente.dni)],
+          ],
+          { caja: true },
+        ),
+        detalleCompra("Compra", compra(d)),
+        parrafo(`Variantes de este pedido: ${variantes}`, "suave"),
+      ].join("\n"),
+      pie: "Aviso para la tienda.",
+    }),
   };
 }
 
 /** Confirmación para el cliente con los datos de pago y retiro. Nunca lleva el DNI. */
 export function mailCliente(d: DatosMail): Mail {
-  const link = linkWhatsApp(d.config.whatsappTienda, textoComprobante(d.pedidoId, d.total));
+  const { config, pedidoId } = d;
+  const total = formatearPesos(d.total);
+  const link = linkWhatsApp(config.whatsappTienda, textoComprobante(pedidoId, d.total));
+  const cuenta = datos(
+    [
+      ["Alias", config.alias],
+      ["CVU", config.cvu],
+      ["Titular", config.titular],
+    ],
+    { caja: true },
+  );
   return {
-    asunto: `Tu pedido #${d.pedidoId} en 33 Suplementos`,
-    html: [
-      `<h1>Pedido #${d.pedidoId}</h1>`,
-      `<p>Hola, ${escapar(d.cliente.nombre)}. Recibimos tu pedido.</p>`,
-      detalle(compra(d)),
-      "<h2>Cómo pagar</h2>",
-      `<p>Transferí <strong>${formatearPesos(d.total)}</strong> a esta cuenta:</p>`,
-      datos([
-        ["Alias", d.config.alias],
-        ["CVU", d.config.cvu],
-        ["Titular", d.config.titular],
-      ]),
-      link && `<p><a href="${escapar(link)}">Enviar comprobante por WhatsApp</a><br>Adjuntá la foto o el PDF del comprobante en el chat.</p>`,
-      ...retiro(d.config),
-      "<p>Coordiná con nosotros por WhatsApp el día y la hora.</p>",
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    asunto: `Tu pedido #${pedidoId} en 33 Suplementos`,
+    html: plantilla({
+      previa: `Falta el pago: transferí ${total}.`,
+      cuerpo: [
+        encabezado(`Recibimos tu pedido #${pedidoId}`),
+        parrafo(
+          `Hola, ${escapar(d.cliente.nombre)}. Para completarlo, transferí <strong>${total}</strong>${cuenta ? " a esta cuenta:" : "."}`,
+        ),
+        cuenta,
+        link && botonWhatsApp(link, "Enviar comprobante por WhatsApp"),
+        link && parrafo("Adjuntá la foto o el PDF del comprobante en el chat.", "chico"),
+        detalleCompra("Tu compra", compra(d)),
+        seccion("Retiro en el gimnasio"),
+        lugar(config),
+        parrafo(COORDINAR),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      pie: pie(config, pedidoId),
+    }),
   };
 }
 
 /** Para el cliente, cuando la tienda ya vio la transferencia. Nunca lleva el DNI. */
 export function mailPago(d: DatosPago): Mail {
-  const link = linkWhatsApp(d.config.whatsappTienda, textoEntrega(d.pedidoId, d.total));
-  const coordinar = link
-    ? `<a href="${escapar(link)}">Coordiná con nosotros por WhatsApp</a>`
-    : "Coordiná con nosotros por WhatsApp";
+  const { config, pedidoId } = d;
+  const link = linkWhatsApp(config.whatsappTienda, textoEntrega(pedidoId, d.total));
+  const donde = lugar(config);
   return {
-    asunto: `Recibimos tu pago del pedido #${d.pedidoId}`,
-    html: [
-      `<h1>Pedido #${d.pedidoId}</h1>`,
-      `<p>Hola, ${escapar(d.nombre)}. Ya confirmamos tu transferencia de <strong>${formatearPesos(d.total)}</strong>.</p>`,
-      detalle(d),
-      ...retiro(d.config),
-      `<p>${coordinar} el día y la hora.</p>`,
-    ]
-      .filter(Boolean)
-      .join("\n"),
+    asunto: `Recibimos tu pago del pedido #${pedidoId}`,
+    html: plantilla({
+      previa: "Ya podés coordinar el retiro.",
+      cuerpo: [
+        encabezado("Recibimos tu pago"),
+        parrafo(
+          `Hola, ${escapar(d.nombre)}. Ya confirmamos tu transferencia de <strong>${formatearPesos(d.total)}</strong> del pedido #${pedidoId}.`,
+        ),
+        link ? botonWhatsApp(link, "Coordinar entrega por WhatsApp") : parrafo(COORDINAR),
+        donde && seccion("Retiro en el gimnasio") + donde,
+        detalleCompra("Tu compra", d),
+      ]
+        .filter(Boolean)
+        .join("\n"),
+      pie: pie(config, pedidoId),
+    }),
   };
 }
 

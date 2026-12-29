@@ -133,7 +133,7 @@ export function opcionInicial({ opciones }: Producto): Opcion {
 }
 
 export function textoStock(stock: number): string {
-  if (stock === 0) return "Sin stock";
+  if (stock === 0) return "Fuera de stock";
   return stock === 1 ? "Queda 1 unidad" : `Quedan ${stock} unidades`;
 }
 

@@ -2,11 +2,12 @@ import { expect, test } from "vitest";
 import {
   linkWhatsApp,
   textoAlCliente,
-  textoAviso,
   textoAyudaElegir,
   textoComprobante,
   textoConsulta,
+  textoConsultaPedido,
   textoConsultaProducto,
+  textoConsultaStock,
   textoEntrega,
 } from "./whatsapp";
 
@@ -34,9 +35,13 @@ test("textoConsultaProducto nombra el producto", () => {
   );
 });
 
-test("textoAviso pide que avisen cuando vuelva el producto", () => {
-  expect(textoAviso("Star Nutrition Pump V8")).toBe(
-    "Hola, ¿me avisan cuando vuelva Star Nutrition Pump V8?",
+test("textoConsultaPedido dice el número", () => {
+  expect(textoConsultaPedido(12)).toBe("Hola, tengo una consulta sobre mi pedido #12.");
+});
+
+test("textoConsultaStock pregunta por el producto, sin dar por hecho que vuelve", () => {
+  expect(textoConsultaStock("Star Nutrition Pump V8")).toBe(
+    "Hola, quería consultar por el stock de Star Nutrition Pump V8.",
   );
 });
 

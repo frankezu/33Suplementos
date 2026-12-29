@@ -21,9 +21,14 @@ export function textoConsultaProducto(producto: string): string {
   return `Hola, tengo una consulta sobre ${producto}.`;
 }
 
-/** Para un producto agotado. */
-export function textoAviso(producto: string): string {
-  return `Hola, ¿me avisan cuando vuelva ${producto}?`;
+/** Desde el pie de los mails de un pedido. */
+export function textoConsultaPedido(pedidoId: number): string {
+  return `Hola, tengo una consulta sobre mi pedido #${pedidoId}.`;
+}
+
+/** Para un producto agotado. No da por hecho que vuelve: la tienda puede ofrecer otro. */
+export function textoConsultaStock(producto: string): string {
+  return `Hola, quería consultar por el stock de ${producto}.`;
 }
 
 export function textoEntrega(pedidoId: number, total: number): string {
