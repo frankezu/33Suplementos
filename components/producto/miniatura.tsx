@@ -20,7 +20,14 @@ type MiniaturaProps = {
 export function Miniatura(props: MiniaturaProps) {
   const { foto, nombre, marca, sizes = "96px", arriba, className } = props;
   return (
-    <span className={cn("relative flex aspect-square justify-center bg-texto-suave/25", className)}>
+    <span
+      className={cn(
+        "relative flex aspect-square justify-center bg-texto-suave/25",
+        className,
+        // El fondo lila es solo del pote: a una foto la tiñe.
+        foto && "bg-transparent",
+      )}
+    >
       {foto ? (
         <Foto src={foto} alt="" sizes={sizes} arriba={arriba} className="p-1.5" />
       ) : (

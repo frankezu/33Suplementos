@@ -95,7 +95,7 @@ export function SubirFoto({
           foto={FOTO_DE_SUPABASE.test(vista) ? vista : null}
           nombre={nombre}
           marca={marca}
-          // El fondo claro de las fotos, como en la tienda: la foto se mezcla con él.
+          // El fondo del pote: las fotos van sobre blanco, como en la tienda.
           className={cn("shrink-0 bg-nicho", chica ? "w-16" : "w-24")}
         />
         <div className="relative flex min-w-0 flex-1 flex-wrap gap-x-2">

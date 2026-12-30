@@ -36,7 +36,7 @@
   --accion-fuerte: var(--paleta-violeta-oscuro);
   /* La luz que llega al fondo de cada franja. */
   --luz: var(--paleta-uva-luz);
-  /* La góndola: fondo del estante, frente y canto de la repisa, y el fondo claro de las fotos. */
+  /* La góndola: fondo del estante, frente y canto de la repisa, y el fondo claro del pote. */
   --estante: var(--paleta-tinta);
   --repisa: var(--paleta-violeta);
   --repisa-canto: var(--paleta-violeta-claro);

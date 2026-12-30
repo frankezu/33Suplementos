@@ -87,7 +87,7 @@ export function Galeria({ fotos, opcionId, nombre }: GaleriaProps) {
               i === actual ? "border-repisa" : "border-texto-suave/25 hover:border-texto-suave/60",
             )}
           >
-            <Miniatura foto={foto} className="bg-transparent" />
+            <Miniatura foto={foto} />
           </button>
         ))}
       </div>

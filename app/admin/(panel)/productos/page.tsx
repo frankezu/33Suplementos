@@ -69,7 +69,7 @@ function Producto({ producto }: { producto: ProductoAdmin }) {
           nombre={producto.nombre}
           marca={producto.marca}
           sizes="64px"
-          // El fondo claro de las fotos, como en la tienda: la foto se mezcla con él.
+          // El fondo del pote: las fotos van sobre blanco, como en la tienda.
           className="row-span-2 w-16 self-start bg-nicho"
         />
         <div className="row-span-2">
