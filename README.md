@@ -1,17 +1,7 @@
-# 33 Suplementos
+<p align="center">
+  <img src=".github/portada.webp" alt="33 Suplementos" width="100%">
+</p>
 
-Tienda online de suplementos.
+<h3 align="center">Proteína · Creatina · Pre-entreno</h3>
 
-## Stack
-
-Next.js 16 (App Router) · TypeScript · Node 24 · Tailwind CSS v4 · shadcn/ui · Zod · Vitest · Supabase · Resend · Netlify
-
-## Desarrollo
-
-```bash
-npm install
-# Crear .env.local con las variables de entorno. No se sube al repo.
-npm run dev                  # http://localhost:3000
-npm test                     # tests unitarios
-npm run lint
-```
+<p align="center">Tu tienda online de suplementos.</p>
