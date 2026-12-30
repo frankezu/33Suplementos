@@ -18,6 +18,7 @@ import { BotonAgregar } from "./boton-agregar";
 import { Descuento } from "./descuento";
 import { Envase } from "./envase";
 import { Foto } from "./foto";
+import { Galeria } from "./galeria";
 
 type FichaProductoProps = {
   producto: Producto;
@@ -38,14 +39,16 @@ type FichaProductoProps = {
 
 const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-texto-suave";
 
-/** Página de un producto. La imagen, el precio y el botón son los de la opción elegida. */
+/** Página de un producto. Las fotos, el precio y el botón son los de la opción elegida. */
 export function FichaProducto(props: FichaProductoProps) {
   const { producto: p, volver, beneficio, guia, retiro, linkConsulta, enCarrito, onAgregar } = props;
   const [elegidaId, setElegidaId] = useState(() => opcionInicial(p).id);
   const elegida = p.opciones.find((o) => o.id === elegidaId) ?? opcionInicial(p);
   const marca = [p.marca, p.submarca].filter(Boolean).join(" ");
   const conOpciones = p.opciones.length > 1;
-  const fotoConFondo = elegida.imagen !== null && !esSinFondo(elegida.imagen);
+  const nombre = `${marca} ${p.nombre}`;
+  const foto = elegida.fotos[0] ?? null;
+  const fotoConFondo = foto !== null && !esSinFondo(foto);
   const lugar = retiro.lugar || retiro.direccion;
 
   return (
@@ -59,38 +62,42 @@ export function FichaProducto(props: FichaProductoProps) {
       </a>
 
       <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
-        {/* Parado en su propio pedazo de repisa. Una foto con fondo ocupa el recuadro entero. */}
-        <div
-          className={`border-b-[14px] border-repisa shadow-panel ${fotoConFondo ? "papel" : "placa px-6 pt-8 lg:pt-10"}`}
-        >
-          <div className={`relative ${fotoConFondo ? "aspect-square" : "h-80 sm:h-[30rem]"}`}>
-            {!elegida.imagen ? (
-              <Envase
-                marca={p.marca}
-                nombre={nombreConSubmarca(p)}
-                arriba
-                className="mx-auto h-full max-w-full drop-shadow-envase"
-              />
-            ) : fotoConFondo ? (
-              <Foto
-                src={elegida.imagen}
-                alt={`${marca} ${p.nombre}`}
-                sizes="(min-width: 1024px) 528px, 100vw"
-                arriba
-                className="p-3 lg:p-4"
-              />
-            ) : (
-              <Image
-                src={elegida.imagen}
-                alt={`${marca} ${p.nombre}`}
-                fill
-                preload
-                sizes="(min-width: 1024px) 480px, 90vw"
-                className="object-contain object-bottom drop-shadow-envase"
-              />
-            )}
+        {elegida.fotos.length > 1 ? (
+          <Galeria fotos={elegida.fotos} opcionId={elegida.id} nombre={nombre} />
+        ) : (
+          // Parado en su propio pedazo de repisa. Una foto con fondo ocupa el recuadro entero.
+          <div
+            className={`border-b-[14px] border-repisa shadow-panel ${fotoConFondo ? "papel" : "placa px-6 pt-8 lg:pt-10"}`}
+          >
+            <div className={`relative ${fotoConFondo ? "aspect-square" : "h-80 sm:h-[30rem]"}`}>
+              {!foto ? (
+                <Envase
+                  marca={p.marca}
+                  nombre={nombreConSubmarca(p)}
+                  arriba
+                  className="mx-auto h-full max-w-full drop-shadow-envase"
+                />
+              ) : fotoConFondo ? (
+                <Foto
+                  src={foto}
+                  alt={nombre}
+                  sizes="(min-width: 1024px) 528px, 100vw"
+                  arriba
+                  className="p-3 lg:p-4"
+                />
+              ) : (
+                <Image
+                  src={foto}
+                  alt={nombre}
+                  fill
+                  preload
+                  sizes="(min-width: 1024px) 480px, 90vw"
+                  className="object-contain object-bottom drop-shadow-envase"
+                />
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex flex-col items-start gap-7">
           <div>

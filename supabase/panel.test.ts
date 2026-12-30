@@ -109,6 +109,9 @@ const guardar = (producto: object, opciones: object[]) =>
     JSON.stringify(opciones),
   ]);
 
+const fotosDe = (id: number) =>
+  valor<string[]>("select fotos from productos where id = $1", [id]);
+
 describe("guardar_producto", () => {
   test("crea el producto y reusa la marca aunque cambien las mayúsculas", async () => {
     const id = await guardar({ ...PRODUCTO, id: null, marca: "ena sport" }, [
@@ -235,6 +238,36 @@ describe("guardar_producto", () => {
     );
     expect(await contar("marcas")).toBe(6);
     expect(await contar("productos")).toBe(11);
+  });
+
+  test("guarda las fotos extra en su orden, y las reemplaza al volver a guardar", async () => {
+    await guardar({ ...PRODUCTO, fotos: ["b", "a", "c"] }, [OPCION]);
+    expect(await fotosDe(1)).toEqual(["b", "a", "c"]);
+    await guardar({ ...PRODUCTO, fotos: ["c"] }, [OPCION]);
+    expect(await fotosDe(1)).toEqual(["c"]);
+    await guardar({ ...PRODUCTO, fotos: [] }, [OPCION]);
+    expect(await fotosDe(1)).toEqual([]);
+  });
+
+  test("la versión anterior del panel no envía fotos: no se tocan", async () => {
+    await guardar({ ...PRODUCTO, fotos: ["a"] }, [OPCION]);
+    await guardar(PRODUCTO, [OPCION]);
+    expect(await fotosDe(1)).toEqual(["a"]);
+  });
+
+  test("un producto nuevo guarda sus fotos extra, o queda sin ninguna", async () => {
+    const nuevo = { ...PRODUCTO, id: null };
+    const opciones = [{ ...OPCION, id: null }];
+    const con = await guardar({ ...nuevo, nombre: "Con fotos", fotos: ["a"] }, opciones);
+    const sin = await guardar({ ...nuevo, nombre: "Sin fotos" }, opciones);
+    expect(await fotosDe(con)).toEqual(["a"]);
+    expect(await fotosDe(sin)).toEqual([]);
+  });
+
+  test("más de 4 fotos extra se rechazan", async () => {
+    await expect(
+      guardar({ ...PRODUCTO, fotos: ["a", "b", "c", "d", "e"] }, [OPCION]),
+    ).rejects.toMatchObject({ code: "23514" });
   });
 });
 

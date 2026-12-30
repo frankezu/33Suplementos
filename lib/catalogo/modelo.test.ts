@@ -55,6 +55,7 @@ describe("filaAVariante", () => {
       stock: 6,
       visible: true,
       imagen: `${FOTOS}/producto.jpg`,
+      fotosExtra: [],
       descripcion: "Texto de prueba.",
       gramos: 1000,
       gramosScoop: 30,
@@ -97,6 +98,20 @@ describe("filaAVariante", () => {
   // El editor de Supabase puede guardar un texto vacío en lugar de NULL.
   test.each([null, "", "  "])("variante sin imagen (%j) usa la del producto", (imagen) => {
     expect(filaAVariante(fila({ imagen }))?.imagen).toBe(`${FOTOS}/producto.jpg`);
+  });
+
+  test.each([
+    ["sin la columna", undefined, []],
+    ["null", null, []],
+    ["algo que no es una lista", "foto", []],
+    [
+      "se saltea lo que no es una foto de la tienda",
+      ["https://example.com/a.jpg", "", null, 7, `${FOTOS}/b.jpg`],
+      [`${FOTOS}/b.jpg`],
+    ],
+    ["en su orden", [`${FOTOS}/b.jpg`, `${FOTOS}/a.jpg`], [`${FOTOS}/b.jpg`, `${FOTOS}/a.jpg`]],
+  ])("fotos extra: %s", (_, fotos, esperadas) => {
+    expect(filaAVariante(fila({}, { fotos }))?.fotosExtra).toEqual(esperadas);
   });
 
   test("variante con imagen reemplaza la del producto", () => {

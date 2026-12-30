@@ -18,6 +18,7 @@ export function versionDe(p: Omit<ProductoValidado, "id">): string {
     p.categoriaId,
     p.descripcion,
     p.imagen,
+    p.fotos,
     p.gramosScoop,
     p.activo,
     opciones,

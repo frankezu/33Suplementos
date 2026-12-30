@@ -18,6 +18,8 @@ export type Variante = {
   stock: number;
   visible: boolean;
   imagen: string | null;
+  /** Las del producto que se ven solo en su página, después de `imagen`. */
+  fotosExtra: string[];
   descripcion: string;
   /** Contenido neto. Null si no está cargado. */
   gramos: number | null;

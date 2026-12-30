@@ -13,6 +13,14 @@ export const FOTO_DE_SUPABASE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v
 /** Una foto de otro sitio cuenta como "sin foto". */
 const foto = textoOpcional.transform((url) => (url && FOTO_DE_SUPABASE.test(url) ? url : null));
 
+// Una foto mala, o una base sin la columna, no puede ocultar el producto ni las demás.
+const fotosExtra = z
+  .array(z.unknown())
+  .catch([])
+  .transform((fotos) =>
+    fotos.flatMap((url) => (typeof url === "string" && FOTO_DE_SUPABASE.test(url) ? url : [])),
+  );
+
 // Un dato inválido, o una base sin estas columnas, solo oculta el precio por scoop.
 const gramosOpcionales = z.number().positive().nullable().catch(null);
 
@@ -32,6 +40,7 @@ const filaSchema = z.object({
     nombre: z.string(),
     descripcion: z.string(),
     imagen: foto,
+    fotos: fotosExtra,
     activo: z.boolean(),
     gramos_scoop: gramosOpcionales,
     marcas: z.object({ nombre: z.string() }),
@@ -68,6 +77,7 @@ export function filaAVariante(fila: unknown): Variante | null {
     stock: variante.stock,
     visible: variante.activo && producto.activo,
     imagen: variante.imagen ?? producto.imagen,
+    fotosExtra: producto.fotos,
     descripcion: producto.descripcion,
     gramos: variante.gramos,
     gramosScoop: producto.gramos_scoop ?? producto.categorias.gramos_scoop,

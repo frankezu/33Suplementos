@@ -22,6 +22,9 @@ export const SIN_CAMBIOS = "Sin cambios.";
 
 export const MAXIMO_OPCIONES = 50;
 
+/** Además de la principal. Es el mismo tope que tiene la base. */
+export const MAXIMO_FOTOS = 4;
+
 /** La base guarda `integer`: con este tope ningún número se pasa. */
 const MAXIMO_NUMERO = 99_999_999;
 
@@ -49,6 +52,7 @@ export const entradaSchema = z.object({
   categoriaId: z.string(),
   descripcion: z.string(),
   imagen: z.string().nullable(),
+  fotos: z.array(z.string()),
   gramosScoop: z.string(),
   activo: z.boolean(),
   opciones: z.array(
@@ -112,6 +116,9 @@ export const productoSchema = entradaSchema.transform((entrada, contexto) => {
   if (!Number.isSafeInteger(categoriaId) || categoriaId <= 0) error(["categoriaId"], COMPLETA);
   const descripcion = texto(entrada.descripcion, 1000, ["descripcion"]);
   const imagen = foto(entrada.imagen, ["imagen"]);
+  const fotos = [...new Set(entrada.fotos.map((url) => url.trim()).filter(Boolean))];
+  if (fotos.length > MAXIMO_FOTOS) error(["fotos"], `Podés cargar hasta ${MAXIMO_FOTOS} fotos más.`);
+  for (const url of fotos) foto(url, ["fotos"]);
   const gramosScoop = numero(entrada.gramosScoop, leerDecimal, ["gramosScoop"], SCOOP);
 
   if (entrada.opciones.length === 0) error(["opciones"], "Agregá al menos una opción.");
@@ -167,6 +174,7 @@ export const productoSchema = entradaSchema.transform((entrada, contexto) => {
     categoriaId,
     descripcion,
     imagen,
+    fotos,
     gramosScoop,
     activo: entrada.activo,
     opciones,

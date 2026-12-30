@@ -4,6 +4,8 @@ import type { ProductoAdmin } from "./productos";
 import { productoSchema } from "./validaciones";
 import { versionDe, yaEstaGuardado } from "./version";
 
+const FOTOS = "https://abc.supabase.co/storage/v1/object/public/productos/";
+
 const OPCION = {
   id: 12,
   sabor: "Chocolate",
@@ -25,6 +27,7 @@ const PRODUCTO: ProductoAdmin = {
   categoria: "Proteína",
   descripcion: "",
   imagen: null,
+  fotos: [FOTOS + "b.webp", FOTOS + "a.webp"],
   gramosScoop: 32.5,
   activo: true,
   opciones: [OPCION, { ...OPCION, id: 13, sabor: "Vainilla" }],
@@ -43,6 +46,8 @@ describe("versionDe", () => {
     ["la categoría", { ...PRODUCTO, categoriaId: 2 }],
     ["la descripción", { ...PRODUCTO, descripcion: "Otra" }],
     ["la foto", { ...PRODUCTO, imagen: "otra" }],
+    ["una foto extra", { ...PRODUCTO, fotos: [...PRODUCTO.fotos, "otra"] }],
+    ["el orden de las fotos extra", { ...PRODUCTO, fotos: PRODUCTO.fotos.toReversed() }],
     ["el scoop", { ...PRODUCTO, gramosScoop: null }],
     ["si se ve", { ...PRODUCTO, activo: false }],
     ["el sabor", conOpcion({ sabor: "Frutilla" })],

@@ -36,6 +36,7 @@ const PRODUCTO = {
   categoriaId: "1",
   descripcion: "",
   imagen: null as string | null,
+  fotos: [] as string[],
   gramosScoop: "",
   activo: true,
   opciones: [OPCION],
@@ -67,6 +68,7 @@ describe("productoSchema", () => {
       // La columna no admite NULL.
       descripcion: "",
       imagen: null,
+      fotos: [],
       gramosScoop: 32.5,
       activo: true,
       opciones: [
@@ -82,6 +84,18 @@ describe("productoSchema", () => {
           activo: true,
         },
       ],
+    });
+  });
+
+  test("fotos extra: hasta 4, sin repetir y solo de la tienda", () => {
+    const url = (n: number) => FOTO.replace("whey", `whey-${n}`);
+    expect(validar({ fotos: [url(2), ` ${url(1)} `, url(2)] }).fotos).toEqual([url(2), url(1)]);
+    expect(errores({ fotos: [1, 2, 3, 4].map(url) })).toEqual({});
+    expect(errores({ fotos: [1, 2, 3, 4, 5].map(url) })).toEqual({
+      fotos: "Podés cargar hasta 4 fotos más.",
+    });
+    expect(errores({ fotos: [url(1), "https://example.com/a.jpg"] })).toEqual({
+      fotos: "Subí la foto desde acá.",
     });
   });
 

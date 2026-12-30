@@ -44,6 +44,7 @@ const CAMPOS_PRODUCTO = [
   "descripcion",
   "gramosScoop",
   "imagen",
+  "fotos",
 ];
 
 /** Un mensaje por campo; las opciones van por su clave: `opciones.o12.precio`. */
@@ -94,6 +95,7 @@ export function aValores(producto: ProductoAdmin | null) {
     categoriaId: producto ? String(producto.categoriaId) : "",
     descripcion: producto?.descripcion ?? "",
     imagen: producto?.imagen ?? null,
+    fotos: producto?.fotos ?? [],
     gramosScoop: decimal(producto?.gramosScoop ?? null),
     activo: producto?.activo ?? true,
     opciones: producto
@@ -115,6 +117,14 @@ export function aValores(producto: ProductoAdmin | null) {
 }
 
 export type Valores = ReturnType<typeof aValores>;
+
+/** La foto cambia de lugar con la anterior. La primera, o una que ya no está, deja todo igual. */
+export function adelantar(fotos: string[], foto: string): string[] {
+  const lugar = fotos.indexOf(foto);
+  if (lugar < 1) return fotos;
+  const otras = fotos.filter((_, i) => i !== lugar);
+  return [...otras.slice(0, lugar - 1), foto, ...otras.slice(lugar - 1)];
+}
 
 /** `opciones.0.precio` → `opciones.o12.precio`: el lugar puede cambiar, la clave no. */
 export function porClave(campos: Errores, opciones: OpcionEnForm[]): Errores {
@@ -155,7 +165,7 @@ export function fallosTrasGuardar(
 ): Errores {
   return Object.fromEntries(
     Object.entries(fallos).flatMap(([ruta, mensaje]) => {
-      if (ruta === "imagen") return [[ruta, mensaje]];
+      if (ruta === "imagen" || ruta === "fotos") return [[ruta, mensaje]];
       const opcion = antes.find(({ clave }) => ruta === `opciones.${clave}.imagen`);
       const guardada =
         opcion &&

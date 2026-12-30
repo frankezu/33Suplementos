@@ -88,6 +88,7 @@ describe("listarProductos", () => {
         descripcion: "",
         // Tal como está en la base, aunque la tienda no la muestre.
         imagen: "https://example.com/foto.png",
+        fotos: [],
         gramosScoop: null,
         activo: true,
         opciones: [
@@ -107,6 +108,16 @@ describe("listarProductos", () => {
     ]);
     expect(from).toHaveBeenCalledWith("productos");
     expect(eq).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    ["sin la columna", undefined, []],
+    ["null", null, []],
+    ["un texto", "foto", []],
+    ["en su orden, sin lo que no es texto", ["b", null, "https://example.com/a.png"], ["b", "https://example.com/a.png"]],
+  ])("fotos extra: %s", async (_, fotos, esperadas) => {
+    responder([producto(1, { fotos })]);
+    expect((await listarProductos())[0].fotos).toEqual(esperadas);
   });
 
   test("incluye los ocultos y ordena por categoría, marca, línea y nombre", async () => {
@@ -192,6 +203,7 @@ describe("guardarProducto", () => {
     categoriaId: 1,
     descripcion: "",
     imagen: null,
+    fotos: ["b", "a"],
     gramosScoop: 32.5,
     activo: true,
     opciones: [
@@ -221,6 +233,7 @@ describe("guardarProducto", () => {
         categoria_id: 1,
         descripcion: "",
         imagen: null,
+        fotos: ["b", "a"],
         gramos_scoop: 32.5,
         activo: true,
       },

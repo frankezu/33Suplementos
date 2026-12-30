@@ -30,6 +30,8 @@ export type ProductoAdmin = {
   categoria: string;
   descripcion: string;
   imagen: string | null;
+  /** Las que se ven en su página después de `imagen`, en orden. */
+  fotos: string[];
   gramosScoop: number | null;
   activo: boolean;
   opciones: OpcionAdmin[];
@@ -52,6 +54,12 @@ const gramosOpcionales = z.number().positive().nullable().catch(null);
 // La foto va tal como está en la base: es lo que se edita.
 const imagen = z.string().nullable().catch(null);
 
+// Sin la columna, o con algo que no es texto, el producto se lee igual.
+const fotos = z
+  .array(z.unknown())
+  .catch([])
+  .transform((lista) => lista.filter((foto) => typeof foto === "string"));
+
 const opcionSchema = z.object({
   id: z.int().positive(),
   sabor: textoOpcional,
@@ -71,6 +79,7 @@ const productoSchema = z.object({
   categoria_id: z.int().positive(),
   descripcion: z.string().catch(""),
   imagen,
+  fotos,
   gramos_scoop: gramosOpcionales,
   activo: z.boolean(),
   marcas: z.object({ nombre: z.string() }),
@@ -121,6 +130,7 @@ function aProducto(fila: unknown) {
       categoria: producto.categorias.nombre,
       descripcion: producto.descripcion,
       imagen: producto.imagen,
+      fotos: producto.fotos,
       gramosScoop: producto.gramos_scoop,
       activo: producto.activo,
       opciones,

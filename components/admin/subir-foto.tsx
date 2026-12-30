@@ -2,19 +2,14 @@
 
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { achicarFoto } from "@/components/admin/achicar-foto";
 import { BOTON_CANCELAR, BOTON_LIVIANO } from "@/components/admin/clases";
 import { EntrarEnOtraPestana } from "@/components/admin/guardado";
-import { llamar } from "@/components/admin/llamar";
+import { mandarFoto, type SubirFotoAccion } from "@/components/admin/mandar-foto";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Miniatura } from "@/components/producto/miniatura";
-import type { Resultado } from "@/lib/admin/accion";
-import { FOTO_ILEGIBLE, FOTO_PESADA, MAXIMO_BYTES } from "@/lib/admin/medidas";
-import { SIN_SESION, SIN_SESION_FOTO } from "@/lib/admin/sin-sesion";
+import { SIN_SESION_FOTO } from "@/lib/admin/sin-sesion";
 import { FOTO_DE_SUPABASE } from "@/lib/catalogo/modelo";
 import { cn } from "@/lib/utils";
-
-export type SubirFotoAccion = (datos: FormData) => Promise<Resultado<{ url: string }>>;
 
 type SubirFotoProps = {
   id: string;
@@ -69,23 +64,6 @@ export function SubirFoto({
     .filter(Boolean)
     .join(" ");
 
-  async function mandar(archivo: File): Promise<string | null> {
-    const chica = await achicarFoto(archivo).catch(() => null);
-    if (!chica) return FOTO_ILEGIBLE;
-    // Pasado el límite de Next, el error que llega no dice la causa.
-    if (chica.size > MAXIMO_BYTES) return FOTO_PESADA;
-    const datos = new FormData();
-    datos.append("foto", chica);
-    const respuesta = await llamar(() => subir(datos));
-    if (!respuesta.ok) {
-      if (respuesta.error === SIN_SESION) return SIN_SESION_FOTO;
-      return respuesta.campos?.foto ?? respuesta.error;
-    }
-    onCambiar(respuesta.datos.url);
-    setLista(true);
-    return null;
-  }
-
   async function alElegir(evento: React.ChangeEvent<HTMLInputElement>) {
     const campo = evento.currentTarget;
     const archivo = campo.files?.[0];
@@ -97,8 +75,10 @@ export function SubirFoto({
     setSubiendo(true);
     onSubiendo(true);
     try {
-      const motivo = await mandar(archivo);
-      if (motivo) onFallo(motivo);
+      const resultado = await mandarFoto(archivo, subir);
+      if ("motivo" in resultado) return onFallo(resultado.motivo);
+      onCambiar(resultado.url);
+      setLista(true);
     } finally {
       setSubiendo(false);
       onSubiendo(false);

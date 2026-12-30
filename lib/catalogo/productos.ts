@@ -8,6 +8,8 @@ export type Opcion = Pick<
   "id" | "tamano" | "precio" | "precioOferta" | "stock" | "imagen"
 > & {
   etiqueta: string;
+  /** Las de su página: la suya primero, después las extra del producto. Vacía si no hay ninguna. */
+  fotos: string[];
   porcentajeOferta: number | null;
   /** Null si no se puede calcular. */
   scoops: Scoops | null;
@@ -80,6 +82,7 @@ function aProducto(variantes: Variante[]): Producto {
       precioOferta: v.precioOferta,
       stock: v.stock,
       imagen: v.imagen,
+      fotos: [...new Set([v.imagen, ...v.fotosExtra])].filter((foto) => foto !== null),
       etiqueta:
         unir([mismoSabor ? null : v.sabor, mismoTamano ? null : v.tamano], " ") ||
         `Opción ${i + 1}`,

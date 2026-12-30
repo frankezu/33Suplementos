@@ -15,13 +15,16 @@ import {
 } from "@/components/admin/clases";
 import { Avisos, EntrarEnOtraPestana, Pregunta, useEnfocar } from "@/components/admin/guardado";
 import { llamar } from "@/components/admin/llamar";
+import type { SubirFotoAccion } from "@/components/admin/mandar-foto";
+import { MasFotos } from "@/components/admin/mas-fotos";
 import { Casilla, Opcion } from "@/components/admin/opcion";
-import { SubirFoto, type SubirFotoAccion } from "@/components/admin/subir-foto";
+import { SubirFoto } from "@/components/admin/subir-foto";
 import { frenarDobleToque } from "@/components/carrito/frenar-doble-toque";
 import { Campo, CLASES_CAMPO_SUELTO, describirCampo, MarcoCampo } from "@/components/ui/campo";
 import type { Resultado } from "@/lib/admin/accion";
 import { borrarBorrador, guardarBorrador, hayCambios, leerBorrador } from "@/lib/admin/borrador";
 import {
+  adelantar,
   aValores,
   avisoDeFotos,
   avisoVisible,
@@ -160,6 +163,10 @@ export function FormularioProducto({
       }),
       Object.keys(datos).map((campo) => `opciones.${clave}.${campo}`),
     );
+
+  /** Sobre las que haya en ese momento: mientras una sube, otra se puede eliminar o mover. */
+  const cambiarFotos = (cambio: (fotos: string[]) => string[]) =>
+    cambiar((antes) => ({ ...antes, fotos: cambio(antes.fotos) }), ["fotos"]);
 
   const alFallar = (ruta: string) => (mensaje: string | null) =>
     setFallos((antes) => (mensaje === null ? sinError(antes, ruta) : { ...antes, [ruta]: mensaje }));
@@ -308,6 +315,21 @@ export function FormularioProducto({
             sinGuardar={valores.imagen !== (base?.imagen ?? null)}
             onCambiar={(imagen) => cambiarProducto({ imagen })}
             onFallo={alFallar("imagen")}
+            onSubiendo={alSubir}
+            subir={subir}
+          />
+          <MasFotos
+            id="fotos"
+            fotos={valores.fotos}
+            nombre={valores.nombre}
+            marca={valores.marca}
+            error={errores.fotos}
+            fallo={fallos.fotos}
+            sinGuardar={valores.fotos.join() !== (base?.fotos ?? []).join()}
+            onAgregar={(foto) => cambiarFotos((fotos) => [...fotos, foto])}
+            onEliminar={(foto) => cambiarFotos((fotos) => fotos.filter((f) => f !== foto))}
+            onAdelantar={(foto) => cambiarFotos((fotos) => adelantar(fotos, foto))}
+            onFallo={alFallar("fotos")}
             onSubiendo={alSubir}
             subir={subir}
           />

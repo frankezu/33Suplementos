@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  adelantar,
   antesDeGuardar,
   aValores,
   avisoDeFotos,
@@ -31,6 +32,7 @@ const PRODUCTO: ProductoAdmin = {
   categoria: "Proteína",
   descripcion: "Texto de prueba.\nDos renglones.",
   imagen: "https://abc.supabase.co/storage/v1/object/public/productos/whey.webp",
+  fotos: ["https://abc.supabase.co/storage/v1/object/public/productos/dorso.webp"],
   gramosScoop: 32.5,
   activo: false,
   opciones: [
@@ -85,6 +87,7 @@ describe("aValores", () => {
     expect(aValores(null)).toMatchObject({
       id: null,
       activo: true,
+      fotos: [],
       opciones: [{ id: null, precio: "", stock: "", activo: true }],
     });
   });
@@ -121,6 +124,7 @@ describe("errores", () => {
       {
         id: "a",
         imagen: "b",
+        fotos: "b",
         opciones: "c",
         "opciones.0.imagen": "d",
         // El stock de una opción guardada no tiene campo.
@@ -136,6 +140,13 @@ describe("errores", () => {
       "f",
     ]);
   });
+});
+
+test("adelantar cambia la foto de lugar con la anterior", () => {
+  expect(adelantar(["a", "b", "c"], "c")).toEqual(["a", "c", "b"]);
+  expect(adelantar(["a", "b"], "a")).toEqual(["a", "b"]);
+  // Se eliminó mientras tanto.
+  expect(adelantar(["a", "b"], "z")).toEqual(["a", "b"]);
 });
 
 test("una opción nueva no repite la clave de una recuperada, aunque se haya sacado otra", () => {
@@ -161,6 +172,7 @@ describe("fotos que no se subieron", () => {
     ];
     const fallos = {
       imagen: "a",
+      fotos: "a",
       "opciones.n0.imagen": "b",
       "opciones.n1.imagen": "c",
       "opciones.o12.imagen": "d",
@@ -169,6 +181,7 @@ describe("fotos que no se subieron", () => {
     };
     expect(fallosTrasGuardar(fallos, antes, despues)).toEqual({
       imagen: "a",
+      fotos: "a",
       "opciones.o21.imagen": "b",
       "opciones.o20.imagen": "c",
       "opciones.o12.imagen": "d",

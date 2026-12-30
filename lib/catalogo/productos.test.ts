@@ -27,6 +27,7 @@ const v = (datos: Partial<Variante>): Variante => ({
   stock: 5,
   visible: true,
   imagen: null,
+  fotosExtra: [],
   descripcion: "",
   gramos: null,
   gramosScoop: null,
@@ -37,6 +38,16 @@ const etiquetas = (variantes: Variante[]) =>
   agruparPorProducto(variantes)[0].opciones.map((o) => o.etiqueta);
 
 describe("agruparPorProducto", () => {
+  test("las fotos de cada opción: la suya primero, después las extra, sin repetir", () => {
+    const [{ opciones }] = agruparPorProducto([
+      v({ id: 1, imagen: "a", fotosExtra: ["x", "a", "y"] }),
+      v({ id: 2, sabor: "Vainilla", imagen: "b", fotosExtra: ["x", "a", "y"] }),
+      v({ id: 3, sabor: "Frutilla", imagen: null, fotosExtra: ["x"] }),
+      v({ id: 4, sabor: "Banana", imagen: null }),
+    ]);
+    expect(opciones.map((o) => o.fotos)).toEqual([["a", "x", "y"], ["b", "x", "a", "y"], ["x"], []]);
+  });
+
   test("junta las variantes de cada producto y conserva el orden", () => {
     const productos = agruparPorProducto([
       v({ id: 1, productoId: 7 }),

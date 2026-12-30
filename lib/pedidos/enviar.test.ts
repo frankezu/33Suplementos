@@ -24,6 +24,7 @@ const variante = (id: number, nombre: string, stock: number): Variante => ({
   stock,
   visible: true,
   imagen: null,
+  fotosExtra: [],
   descripcion: "",
   gramos: null,
   gramosScoop: null,

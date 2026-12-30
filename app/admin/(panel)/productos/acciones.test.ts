@@ -56,6 +56,7 @@ describe("guardarProductoAdmin", () => {
     categoriaId: "1",
     descripcion: "",
     imagen: null,
+    fotos: [],
     gramosScoop: "",
     activo: true,
     version: null,

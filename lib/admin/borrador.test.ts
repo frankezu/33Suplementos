@@ -13,6 +13,7 @@ const PRODUCTO: ProductoConVersion = {
   categoria: "Proteína",
   descripcion: "",
   imagen: null,
+  fotos: ["a"],
   gramosScoop: null,
   activo: true,
   opciones: [
@@ -33,6 +34,7 @@ const PRODUCTO: ProductoConVersion = {
 const escrito = {
   ...aValores(PRODUCTO),
   descripcion: "A medio escribir",
+  fotos: ["b", "a"],
   opciones: [...aValores(PRODUCTO).opciones, { ...opcionNueva("n1"), precio: "50.0" }],
 };
 

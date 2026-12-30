@@ -19,6 +19,7 @@ function variante(cambios: Partial<Variante> = {}): Variante {
     stock: 6,
     visible: true,
     imagen: null,
+    fotosExtra: [],
     descripcion: "",
     gramos: null,
     gramosScoop: null,

@@ -96,6 +96,17 @@ test("un formulario viejo no vuelve atrás el precio que se cambió desde otro l
   });
 });
 
+test("las fotos extra se guardan en su orden, y un formulario viejo no las pisa", async () => {
+  const foto = (nombre: string) =>
+    `https://abc.supabase.co/storage/v1/object/public/productos/${nombre}.webp`;
+  const viejo = await abrir();
+  const fotos = [foto("dorso"), foto("abierto")];
+  expect(await guardar({ ...enForm(viejo), fotos })).toMatchObject({ fotos });
+
+  expect(await guardarProductoAdmin({ ...enForm(viejo), fotos: [foto("otra")] })).toEqual(CAMBIADO);
+  expect((await abrir()).fotos).toEqual(fotos);
+});
+
 test("una venta en el medio no molesta, y el stock no se pisa", async () => {
   const abierto = await abrir();
   const opcion = abierto.opciones[0];
