@@ -17,7 +17,7 @@ import { formatearPesos } from "@/lib/formato";
 import { BotonAgregar } from "./boton-agregar";
 import { Descuento } from "./descuento";
 import { Envase } from "./envase";
-import { Foto } from "./foto";
+import { FotoConLupa } from "./foto-con-lupa";
 import { Galeria } from "./galeria";
 
 type FichaProductoProps = {
@@ -78,13 +78,7 @@ export function FichaProducto(props: FichaProductoProps) {
                   className="mx-auto h-full max-w-full drop-shadow-envase"
                 />
               ) : fotoConFondo ? (
-                <Foto
-                  src={foto}
-                  alt={nombre}
-                  sizes="(min-width: 1024px) 528px, 100vw"
-                  arriba
-                  className="p-3 lg:p-4"
-                />
+                <FotoConLupa src={foto} alt={nombre} arriba />
               ) : (
                 <Image
                   src={foto}

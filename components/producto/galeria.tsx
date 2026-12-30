@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { fotoALaVista } from "@/lib/galeria";
 import { cn } from "@/lib/utils";
-import { Foto } from "./foto";
+import { FotoConLupa } from "./foto-con-lupa";
 import { Miniatura } from "./miniatura";
 
 type GaleriaProps = {
@@ -49,12 +49,10 @@ export function Galeria({ fotos, opcionId, nombre }: GaleriaProps) {
           {fotos.map((foto, i) => (
             // Por lugar y no por dirección: al cambiar de sabor queda la anterior hasta que carga.
             <div key={i} className="relative h-full w-full shrink-0 snap-center snap-always">
-              <Foto
+              <FotoConLupa
                 src={foto}
                 alt={`${nombre}, foto ${i + 1} de ${fotos.length}`}
-                sizes="(min-width: 1024px) 528px, 100vw"
                 arriba={i === 0}
-                className="p-3 lg:p-4"
               />
             </div>
           ))}
