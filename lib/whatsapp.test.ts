@@ -9,6 +9,7 @@ import {
   textoConsultaProducto,
   textoConsultaStock,
   textoEntrega,
+  textoCompraSinCodigo,
 } from "./whatsapp";
 
 test("linkWhatsApp limpia el número y codifica el texto", () => {
@@ -65,3 +66,10 @@ test.each(["Juan", "Juan Pérez", "  Juan   Pérez "])(
     );
   },
 );
+
+test("sin el código, la compra se pide por WhatsApp con los productos ya escritos", () => {
+  expect(textoCompraSinCodigo(["1 × Creatina 300 g", "2 × Whey 1 kg"])).toBe(
+    "Hola, quiero hacer un pedido y no me llega el código: 1 × Creatina 300 g, 2 × Whey 1 kg.",
+  );
+  expect(textoCompraSinCodigo([])).toBe("Hola, quiero hacer un pedido y no me llega el código.");
+});

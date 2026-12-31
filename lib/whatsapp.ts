@@ -31,6 +31,17 @@ export function textoConsultaStock(producto: string): string {
   return `Hola, quería consultar por el stock de ${producto}.`;
 }
 
+/** Para quien no recibe el código: la venta sigue por WhatsApp. */
+export function textoCompraSinCodigo(productos: string[]): string {
+  const lista = productos.length > 0 ? `: ${productos.join(", ")}` : "";
+  return `Hola, quiero hacer un pedido y no me llega el código${lista}.`;
+}
+
+/** Lo mismo desde "Mi cuenta", sin comprar. */
+export function textoSinCodigo(): string {
+  return "Hola, no me llega el código para ver mis pedidos.";
+}
+
 export function textoEntrega(pedidoId: number, total: number): string {
   return `Hola, quiero coordinar la entrega del pedido #${pedidoId} por ${formatearPesos(total)}.`;
 }

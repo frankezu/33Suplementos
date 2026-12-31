@@ -2,27 +2,34 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { CheckoutForm } from "@/components/carrito/checkout-form";
+import type { Envio, ErrorCompra, Revision } from "@/components/carrito/checkout-form";
 import { LineaCarrito } from "@/components/carrito/linea-carrito";
 import { ResumenCompra } from "@/components/carrito/resumen-compra";
 import { useCarrito } from "@/components/carrito/use-carrito";
 import { BotonLink } from "@/components/layout/boton-link";
 import { titulo, type Variante } from "@/lib/catalogo/variante";
-import { erroresCliente, type ErroresCliente } from "@/lib/errores-cliente";
+import { erroresCliente } from "@/lib/errores-cliente";
+import { borrarBorrador } from "@/lib/pedidos/borrador";
 import { calcularPedido } from "@/lib/pedidos/calculo";
 import {
   conPrecios,
   enviarPedido,
   mensajeDeError,
+  revisarPedido,
   type CambioDePrecio,
+  type ErrorEnvio,
 } from "@/lib/pedidos/enviar";
 import { siguienteIntento, type Intento } from "@/lib/pedidos/intento";
 import { guardarUltimoPedido } from "@/lib/pedidos/ultimo";
 import type { Cliente, ItemCarrito } from "@/lib/validaciones";
+import { linkWhatsApp, textoCompraSinCodigo } from "@/lib/whatsapp";
+import { DatosCompra } from "./datos-compra";
 
 type CarritoProps = {
   variantes: Variante[];
   descuentoPct: number;
+  /** Vacío si la tienda no tiene uno cargado. */
+  whatsapp: string;
 };
 
 /**
@@ -33,7 +40,7 @@ export function Carrito(props: CarritoProps) {
   const router = useRouter();
   const { items, cargado, quitar, cambiarCantidad, vaciar } = useCarrito();
   const [estado, setEstado] = useState<"editando" | "enviando" | "confirmado">("editando");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorCompra | null>(null);
   const [cambio, setCambio] = useState<CambioDePrecio | null>(null);
   const variantes = cambio ? conPrecios(props.variantes, cambio.precios) : props.variantes;
   const descuentoPct = cambio?.descuentoPct ?? props.descuentoPct;
@@ -80,7 +87,32 @@ export function Carrito(props: CarritoProps) {
     cambio();
   }
 
-  async function enviar(cliente: Cliente): Promise<ErroresCliente> {
+  /** Muestra lo que rechazó el servidor. Devuelve los errores de cada campo, que van en su lugar. */
+  function rechazar(rechazo: ErrorEnvio, paso: "revisar" | "confirmar") {
+    if (rechazo.error === "datos_invalidos") {
+      const errores = erroresCliente(rechazo.campos);
+      if (Object.keys(errores).length > 0) return errores;
+    }
+    if (rechazo.error === "precio_cambiado") setCambio(rechazo);
+    setError({
+      texto: mensajeDeError(rechazo, variantes, paso),
+      whatsapp: rechazo.error === "demasiados_pedidos",
+    });
+    return {};
+  }
+
+  const totalVisto = pedido.ok ? pedido.total : undefined;
+
+  async function revisar(cliente: Cliente): Promise<Revision> {
+    setError(null);
+    const resultado = await revisarPedido({ items, cliente, totalVisto });
+    if ("error" in resultado) {
+      return { paso: "frenar", errores: rechazar(resultado, "revisar") };
+    }
+    return { paso: resultado.verificado ? "verificado" : "seguir", errores: {} };
+  }
+
+  async function enviar(cliente: Cliente): Promise<Envio> {
     setError(null);
     setEstado("enviando");
     intento.current = siguienteIntento(intento.current, { items, cliente });
@@ -88,25 +120,25 @@ export function Carrito(props: CarritoProps) {
       items,
       cliente,
       intento: intento.current.id,
-      totalVisto: pedido.ok ? pedido.total : undefined,
+      totalVisto,
     });
 
     if ("pedidoId" in resultado) {
       guardarUltimoPedido(resultado);
       setEstado("confirmado");
       vaciar();
+      borrarBorrador();
       router.push("/gracias");
-      return {};
+      return { errores: {} };
     }
 
+    // El próximo toque es una compra nueva.
+    if (resultado.error === "pedido_cancelado") intento.current = null;
     setEstado("editando");
-    if (resultado.error === "datos_invalidos") {
-      const errores = erroresCliente(resultado.campos);
-      if (Object.keys(errores).length > 0) return errores;
-    }
-    if (resultado.error === "precio_cambiado") setCambio(resultado);
-    setError(mensajeDeError(resultado, variantes));
-    return {};
+    return {
+      errores: rechazar(resultado, "confirmar"),
+      faltaIngresar: resultado.error === "falta_ingresar",
+    };
   }
 
   return (
@@ -140,14 +172,24 @@ export function Carrito(props: CarritoProps) {
             />
           </div>
         )}
-        <CheckoutForm
+        <DatosCompra
           enviando={estado === "enviando"}
           bloqueado={invalidos.size > 0}
           error={
             invalidos.size > 0
-              ? mensajeDeError({ error: "items_invalidos", ids: [...invalidos] }, variantes)
+              ? {
+                  texto: mensajeDeError(
+                    { error: "items_invalidos", ids: [...invalidos] },
+                    variantes,
+                  ),
+                }
               : error
           }
+          linkWhatsApp={linkWhatsApp(
+            props.whatsapp,
+            textoCompraSinCodigo(items.map((i) => `${i.cantidad} × ${nombre(i.id)}`)),
+          )}
+          onRevisar={revisar}
           onEnviar={enviar}
         />
       </div>

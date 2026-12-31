@@ -1,21 +1,34 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Variante } from "@/lib/catalogo/variante";
 
-const { getVariantesPorId, getConfig, crearPedido, buscarPedido, enviarMail, tareas } = vi.hoisted(
-  () => ({
-    getVariantesPorId: vi.fn(),
-    getConfig: vi.fn(),
-    crearPedido: vi.fn(),
-    buscarPedido: vi.fn(),
-    enviarMail: vi.fn(),
-    /** Lo que quedó para después de responder. */
-    tareas: [] as (() => Promise<void>)[],
-  }),
-);
+const {
+  getVariantesPorId,
+  getConfig,
+  crearPedido,
+  buscarPedido,
+  enviarMail,
+  leerCliente,
+  renovarCliente,
+  permitir,
+  tareas,
+} = vi.hoisted(() => ({
+  getVariantesPorId: vi.fn(),
+  getConfig: vi.fn(),
+  crearPedido: vi.fn(),
+  buscarPedido: vi.fn(),
+  enviarMail: vi.fn(),
+  leerCliente: vi.fn(),
+  renovarCliente: vi.fn(),
+  permitir: vi.fn(),
+  /** Lo que quedó para después de responder. */
+  tareas: [] as (() => Promise<void>)[],
+}));
 
 // Se simulan solo los servicios externos; validación, cálculo y plantillas son los reales.
 vi.mock("@/lib/catalogo", () => ({ getVariantesPorId, getConfig }));
 vi.mock("@/lib/pedidos/repositorio", () => ({ crearPedido, buscarPedido }));
+vi.mock("@/lib/cuenta/sesion", () => ({ leerCliente, renovarCliente }));
+vi.mock("@/lib/limites", () => ({ permitir }));
 vi.mock("next/server", () => ({ after: (tarea: () => Promise<void>) => tareas.push(tarea) }));
 vi.mock("@/lib/mail", async (original) => ({
   ...(await original<typeof import("@/lib/mail")>()),
@@ -91,6 +104,8 @@ beforeEach(() => {
   crearPedido.mockResolvedValue(12);
   buscarPedido.mockResolvedValue(null);
   enviarMail.mockResolvedValue(undefined);
+  leerCliente.mockResolvedValue("cliente@example.com");
+  permitir.mockResolvedValue(true);
 });
 
 afterEach(() => {
@@ -276,6 +291,14 @@ test("reintento de un pedido ya guardado → devuelve ese, sin repetirlo ni mand
   expect(enviarMail).not.toHaveBeenCalled();
 });
 
+test("reintento de un pedido que se canceló en el medio → 409, no lo confirma", async () => {
+  buscarPedido.mockResolvedValue("cancelado");
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente, intento });
+  expect(respuesta.status).toBe(409);
+  expect(await respuesta.json()).toEqual({ error: "pedido_cancelado" });
+  expect(crearPedido).not.toHaveBeenCalled();
+});
+
 test("no se puede saber si el pedido ya existe → 503, no arriesga un duplicado", async () => {
   buscarPedido.mockRejectedValue(new Error("caído"));
   const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente, intento });
@@ -325,4 +348,115 @@ test("reintento de un pedido ya guardado: no importa que después cambie el prec
   });
   expect(respuesta.status).toBe(200);
   expect(await respuesta.json()).toMatchObject({ pedidoId: 7, total: 36000 });
+});
+
+test.each([null, "otro@example.com"])("con la sesión %j no guarda ni envía mails", async (sesion) => {
+  leerCliente.mockResolvedValue(sesion);
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente });
+  expect(respuesta.status).toBe(401);
+  expect(await respuesta.json()).toEqual({ error: "falta_ingresar" });
+  expect(crearPedido).not.toHaveBeenCalled();
+  expect(enviarMail).not.toHaveBeenCalled();
+  expect(permitir).not.toHaveBeenCalled();
+});
+
+test("sin stock o con otro precio lo dice antes que la falta de ingreso", async () => {
+  leerCliente.mockResolvedValue(null);
+  const otroPrecio = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente, totalVisto: 36000 });
+  expect(otroPrecio.status).toBe(409);
+  getVariantesPorId.mockResolvedValue([{ ...variante, stock: 0 }]);
+  const sinStock = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente });
+  expect(sinStock.status).toBe(409);
+});
+
+test("reintentar un pedido ya guardado lo confirma, sin sesión y sin contar para el tope", async () => {
+  leerCliente.mockResolvedValue(null);
+  buscarPedido.mockResolvedValue({ pedidoId: 7, total: 36000, descuento: 4000, lineas: [] });
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente, intento });
+  expect(respuesta.status).toBe(200);
+  expect(await respuesta.json()).toMatchObject({ pedidoId: 7 });
+  expect(permitir).not.toHaveBeenCalled();
+});
+
+test("el sexto pedido del día no se guarda", async () => {
+  permitir.mockResolvedValue(false);
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente });
+  expect(permitir).toHaveBeenCalledExactlyOnceWith("pedido", "cliente@example.com", 5, 1440);
+  expect(respuesta.status).toBe(429);
+  expect(await respuesta.json()).toEqual({ error: "demasiados_pedidos" });
+  expect(crearPedido).not.toHaveBeenCalled();
+});
+
+test("si no se puede revisar el tope, responde 503 y no guarda", async () => {
+  permitir.mockRejectedValue(new Error("caído"));
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente });
+  expect(respuesta.status).toBe(503);
+  expect(crearPedido).not.toHaveBeenCalled();
+});
+
+test.each([
+  [null, false],
+  ["otro@example.com", false],
+  ["cliente@example.com", true],
+])("soloRevisar con la sesión %j no guarda ni cuenta para el tope", async (sesion, verificado) => {
+  leerCliente.mockResolvedValue(sesion);
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente, soloRevisar: true });
+  expect(respuesta.status).toBe(200);
+  expect(await respuesta.json()).toEqual({ revisado: true, verificado });
+  expect(crearPedido).not.toHaveBeenCalled();
+  expect(permitir).not.toHaveBeenCalled();
+  expect(tareas).toEqual([]);
+});
+
+test("soloRevisar también dice los datos mal, la falta de stock y el cambio de precio", async () => {
+  leerCliente.mockResolvedValue(null);
+  const revisar = async (cambios: object) =>
+    (await pedir({ items: [{ id: 1, cantidad: 1 }], cliente, soloRevisar: true, ...cambios })).status;
+  expect(await revisar({ cliente: { ...cliente, dni: "1" } })).toBe(400);
+  expect(await revisar({ totalVisto: 36000 })).toBe(409);
+  getVariantesPorId.mockResolvedValue([{ ...variante, stock: 0 }]);
+  expect(await revisar({})).toBe(409);
+});
+
+const { mail: _mail, ...sinMail } = cliente;
+
+test("sin mail, usa el de la sesión y lo demás como vino", async () => {
+  const respuesta = await pedir({
+    items: [{ id: 1, cantidad: 1 }],
+    cliente: { ...sinMail, nombre: "Otro Nombre" },
+  });
+  expect(respuesta.status).toBe(200);
+  expect(crearPedido.mock.calls[0][0].cliente).toEqual({
+    nombre: "Otro Nombre",
+    mail: "cliente@example.com",
+    whatsapp: "5491100000000",
+    dni: "12345678",
+  });
+  expect(enviarMail.mock.calls.map(([m]) => m.para)).toContain("cliente@example.com");
+});
+
+test("sin mail y sin sesión da 401 y no guarda", async () => {
+  leerCliente.mockResolvedValue(null);
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente: sinMail });
+  expect(respuesta.status).toBe(401);
+  expect(await respuesta.json()).toEqual({ error: "falta_ingresar" });
+  expect(crearPedido).not.toHaveBeenCalled();
+});
+
+test("si no se puede leer la sesión, responde 503 y no guarda", async () => {
+  leerCliente.mockRejectedValue(new Error("caído"));
+  const respuesta = await pedir({ items: [{ id: 1, cantidad: 1 }], cliente });
+  expect(respuesta.status).toBe(503);
+  expect(await respuesta.json()).toEqual({ error: "no_disponible" });
+  expect(crearPedido).not.toHaveBeenCalled();
+});
+
+test("al comprar se renueva la sesión; al revisar o sin sesión, no", async () => {
+  await pedir({ items: [{ id: 1, cantidad: 1 }], cliente, soloRevisar: true });
+  leerCliente.mockResolvedValue(null);
+  await pedir({ items: [{ id: 1, cantidad: 1 }], cliente });
+  expect(renovarCliente).not.toHaveBeenCalled();
+  leerCliente.mockResolvedValue("cliente@example.com");
+  await pedir({ items: [{ id: 1, cantidad: 1 }], cliente });
+  expect(renovarCliente).toHaveBeenCalledOnce();
 });

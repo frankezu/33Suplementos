@@ -1,6 +1,6 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import type { Variante } from "@/lib/catalogo/variante";
-import { conPrecios, enviarPedido, mensajeDeError } from "./enviar";
+import { conPrecios, enviarPedido, mensajeDeError, revisarPedido } from "./enviar";
 
 const compra = {
   items: [{ id: 1, cantidad: 3 }],
@@ -123,4 +123,65 @@ test("conPrecios cambia solo el precio de los productos avisados", () => {
   const [uno, dos] = conPrecios(variantes, cambio.precios);
   expect(uno).toEqual({ ...variantes[0], precioVigente: 25000 });
   expect(dos).toEqual(variantes[1]);
+});
+
+describe("revisarPedido", () => {
+  const { intento: _intento, ...sinIntento } = compra;
+
+  test("pide solo revisar y devuelve si el mail ya está verificado", async () => {
+    const fetch = vi.fn(async () => Response.json({ revisado: true, verificado: false }));
+    vi.stubGlobal("fetch", fetch);
+    expect(await revisarPedido(sinIntento)).toEqual({ revisado: true, verificado: false });
+    const [, opciones] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(JSON.parse(String(opciones.body))).toEqual({ ...sinIntento, soloRevisar: true });
+  });
+
+  test("un rechazo llega con sus datos, y sin red da sin_conexion", async () => {
+    vi.stubGlobal("fetch", async () => Response.json(cambio, { status: 409 }));
+    expect(await revisarPedido(sinIntento)).toEqual(cambio);
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    expect(await revisarPedido(sinIntento)).toEqual({ error: "sin_conexion" });
+  });
+});
+
+test.each(["falta_ingresar", "demasiados_pedidos"])("el rechazo %s es nuestro", async (error) => {
+  vi.stubGlobal("fetch", async () => Response.json({ error }, { status: 401 }));
+  expect(await enviarPedido(compra)).toEqual({ error });
+});
+
+test("demasiados pedidos en un día: ofrece WhatsApp", () => {
+  expect(mensajeDeError({ error: "demasiados_pedidos" }, variantes)).toBe(
+    "Ya hiciste 5 pedidos hoy. Escribinos por WhatsApp y te ayudamos.",
+  );
+});
+
+test("el pedido se canceló en el medio: ofrece hacer otro", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ error: "pedido_cancelado" }, { status: 409 }));
+  const respuesta = await enviarPedido(compra);
+  expect(respuesta).toEqual({ error: "pedido_cancelado" });
+  expect(mensajeDeError({ error: "pedido_cancelado" }, variantes)).toBe(
+    "Ese pedido está cancelado. Para hacer uno nuevo, tocá “Confirmar pedido” otra vez.",
+  );
+});
+
+test("falta ingresar: pide verificar el mail otra vez", () => {
+  expect(mensajeDeError({ error: "falta_ingresar" }, variantes)).toBe(
+    "Volvé a verificar tu mail para confirmar.",
+  );
+});
+
+// Al revisar todavía no hay pedido ni botón "Confirmar pedido".
+test.each([
+  [{ error: "sin_conexion" }, "Se cortó la conexión y no enviamos el código. Probá de nuevo."],
+  [
+    { ...cambio, total: 60300 },
+    "Lo sentimos, el precio cambió. Ahora el total es $60.300. Si estás de acuerdo, tocá “Enviar código” de nuevo.",
+  ],
+  [{ error: "no_disponible" }, "No pudimos revisar tu pedido. Probá de nuevo en unos minutos."],
+] as const)("al revisar, %j lo dice sin nombrar el pedido", (error, texto) => {
+  expect(mensajeDeError(error as Parameters<typeof mensajeDeError>[0], variantes, "revisar")).toBe(
+    texto,
+  );
 });

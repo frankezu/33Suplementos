@@ -51,3 +51,8 @@ export function textoTelefono(numero: string): string {
   const area = local.slice(0, largoArea);
   return `+54 ${movil && "9 "}${area} ${local.slice(largoArea, -4)}-${local.slice(-4)}`;
 }
+
+/** Un número guardado, como lo escribiría su dueño en el formulario: "11 1234-5678". */
+export function telefonoParaEditar(numero: string): string {
+  return textoTelefono(completarNumero(numero)).replace(/^\+54 9 /, "");
+}

@@ -106,6 +106,7 @@ test("buscarPedido devuelve el pedido guardado con ese intento", async () => {
     data: {
       id: 7,
       creado_en: "2026-12-24T20:15:00.000Z",
+      estado: "pendiente de pago",
       descuento: 9000,
       total: 81000,
       pedido_items: [
@@ -135,6 +136,11 @@ test("buscarPedido devuelve el pedido guardado con ese intento", async () => {
   });
   expect(from).toHaveBeenCalledWith("pedidos");
   expect(eq).toHaveBeenCalledExactlyOnceWith("intento", intento);
+});
+
+test("buscarPedido: si ese pedido ya se canceló, lo dice", async () => {
+  maybeSingle.mockResolvedValue({ data: { id: 7, estado: "cancelado" }, error: null });
+  expect(await buscarPedido(intento)).toBe("cancelado");
 });
 
 test("buscarPedido: intento nuevo → null", async () => {

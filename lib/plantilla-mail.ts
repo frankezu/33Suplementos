@@ -23,7 +23,7 @@ export type Compra = {
 
 // La paleta de `app/globals.css`, que un mail no puede leer: si cambia, hay que rehacerlos. `suave`
 // es solo de los mails.
-const COLORES = {
+export const COLORES = {
   uva: "#1a1333",
   tinta: "#0f0b1e",
   suave: "#4a4266",

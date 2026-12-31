@@ -8,6 +8,11 @@ export function guardarUltimoPedido(pedido: PedidoConfirmado): void {
   almacen.guardar(JSON.stringify(pedido));
 }
 
+/** Al cancelarlo: la página de gracias ya no muestra los datos para transferir. */
+export function olvidarUltimoPedido(pedidoId: number): void {
+  if (leerUltimoPedido(almacen.leer())?.pedidoId === pedidoId) almacen.guardar("null");
+}
+
 /** Texto guardado, o null si en esta pestaña no se hizo ningún pedido. */
 export function textoUltimoPedido(): string | null {
   return almacen.leer();

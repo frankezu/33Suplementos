@@ -10,7 +10,11 @@ export default async function PaginaCarrito() {
   const [variantes, config] = await Promise.all([getCatalogo(), getConfig()]);
   return (
     <Pagina titulo={{ fuerte: "Tu", fino: "carrito" }}>
-      <Carrito variantes={variantes} descuentoPct={config.descuentoTransferencia} />
+      <Carrito
+        variantes={variantes}
+        descuentoPct={config.descuentoTransferencia}
+        whatsapp={config.whatsappTienda}
+      />
     </Pagina>
   );
 }

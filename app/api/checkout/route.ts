@@ -3,7 +3,9 @@ import { getConfig, getVariantesPorId } from "@/lib/catalogo";
 import { titulo } from "@/lib/catalogo/variante";
 import { tieneDatosDePago, type ConfigTienda } from "@/lib/config";
 import { variableDeEntorno } from "@/lib/entorno";
+import { leerCliente, renovarCliente } from "@/lib/cuenta/sesion";
 import { enviarMail, mailAviso, mailCliente, type DatosMail } from "@/lib/mail";
+import { permitir } from "@/lib/limites";
 import { calcularPedido, resumenPedido } from "@/lib/pedidos/calculo";
 import { buscarPedido, crearPedido, type PedidoGuardado } from "@/lib/pedidos/repositorio";
 import { checkoutSchema } from "@/lib/validaciones";
@@ -24,7 +26,18 @@ export type ErrorCheckout =
       descuentoPct: number;
       precios: { id: number; precio: number }[];
     }
+  /** No hay una cuenta iniciada, o es de otro mail. */
+  | { error: "falta_ingresar" }
+  | { error: "demasiados_pedidos" }
+  /** El reintento de una compra que ya se guardó y después se canceló. */
+  | { error: "pedido_cancelado" }
   | { error: "no_disponible" };
+
+/** Respuesta 200 con `soloRevisar`: la compra se puede hacer. `verificado`: ya entró con ese mail. */
+export type CompraRevisada = { revisado: true; verificado: boolean };
+
+const PEDIDOS_POR_DIA = 5;
+const DIA_MINUTOS = 24 * 60;
 
 const responderError = (cuerpo: ErrorCheckout, status: number) =>
   Response.json(cuerpo, { status });
@@ -44,7 +57,7 @@ export async function POST(req: Request): Promise<Response> {
     const campos = [...new Set(entrada.error.issues.map((i) => i.path.join(".")).filter(Boolean))];
     return responderError({ error: "datos_invalidos", campos }, 400);
   }
-  const { items, cliente, intento, totalVisto } = entrada.data;
+  const { items, intento, totalVisto, soloRevisar } = entrada.data;
 
   let variantes, config, guardado;
   try {
@@ -57,6 +70,7 @@ export async function POST(req: Request): Promise<Response> {
     return noDisponible("no se pudo leer la base", error);
   }
 
+  if (guardado === "cancelado") return responderError({ error: "pedido_cancelado" }, 409);
   // Es un reintento y el pedido ya estaba: vale lo que se guardó, aunque cambie el precio o el stock.
   if (guardado) return confirmar(guardado, config);
 
@@ -77,8 +91,26 @@ export async function POST(req: Request): Promise<Response> {
     return responderError({ error: "precio_cambiado", total, descuentoPct, precios }, 409);
   }
 
+  // Recién acá: primero se dice si falta stock o cambió el precio.
+  let sesion;
+  try {
+    sesion = await leerCliente();
+  } catch (error) {
+    return noDisponible("no se pudo leer la sesión", error);
+  }
+  const mail = entrada.data.cliente.mail ?? sesion;
+  const verificado = sesion !== null && mail === sesion;
+  if (soloRevisar) {
+    return Response.json({ revisado: true, verificado } satisfies CompraRevisada);
+  }
+  if (!sesion || !verificado) return responderError({ error: "falta_ingresar" }, 401);
+  const cliente = { ...entrada.data.cliente, mail: sesion };
+
   let pedidoId: number;
   try {
+    if (!(await permitir("pedido", sesion, PEDIDOS_POR_DIA, DIA_MINUTOS))) {
+      return responderError({ error: "demasiados_pedidos" }, 429);
+    }
     const resumen = resumenPedido(lineas);
     pedidoId = await crearPedido({
       cliente,
@@ -93,6 +125,7 @@ export async function POST(req: Request): Promise<Response> {
     return noDisponible("no se pudo guardar el pedido", error);
   }
 
+  await renovarCliente();
   // Después de responder: si el correo tarda, el cliente no espera.
   after(() => mandarMails({ pedidoId, cliente, lineas, subtotal, descuento, total, config }));
 

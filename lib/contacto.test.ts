@@ -1,5 +1,12 @@
 import { describe, expect, test } from "vitest";
-import { completarNumero, linkCorreo, linkTelefono, textoTelefono } from "./contacto";
+import {
+  abreChat,
+  completarNumero,
+  linkCorreo,
+  linkTelefono,
+  telefonoParaEditar,
+  textoTelefono,
+} from "./contacto";
 
 describe("linkTelefono", () => {
   test.each(["+54 9 11 1234-5678", "5491112345678"])("%j se puede marcar con código de país", (numero) => {
@@ -51,4 +58,15 @@ describe("linkCorreo", () => {
       expect(linkCorreo(correo)).toBeNull();
     },
   );
+});
+
+// Como lo escribiría el cliente, y que el checkout lo vuelva a aceptar.
+test.each([
+  ["1112345678", "11 1234-5678"],
+  ["5491112345678", "11 1234-5678"],
+  ["541112345678", "+54 11 1234-5678"],
+  ["59899123456", "+59899123456"],
+])("telefonoParaEditar(%s) → %s", (guardado, escrito) => {
+  expect(telefonoParaEditar(guardado)).toBe(escrito);
+  expect(abreChat(escrito)).toBe(true);
 });

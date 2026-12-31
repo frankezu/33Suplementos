@@ -41,6 +41,8 @@
   --nicho: var(--paleta-lila-clara);
   --whatsapp: #25d366;
   --whatsapp-canto: color-mix(in oklab, var(--whatsapp) 50%, white);
+  /* "Confirmar pedido" y el mail "Verificado": el verde que la tienda ya usa. */
+  --confirmar: var(--whatsapp);
   /* Fuera de la paleta de la marca: solo la etiqueta de descuento. */
   --oferta: #dc2626;
   /* Rojo de los avisos sobre papel: más oscuro, para que se lea en letra chica. */
@@ -56,7 +58,7 @@
   --barra-texto: var(--texto);
   --barra-suave: var(--texto-suave);
   --barra-marca: var(--repisa-canto);
-  /* Solo en el panel. Verde: confirmar o guardar. Violeta: agregar o avanzar. Rojo: cancelar,
+  /* En el panel. En la tienda, de estos se usa solo --cancelado, para cancelar un pedido propio. Verde: confirmar o guardar. Violeta: agregar o avanzar. Rojo: cancelar,
      sacar o sin stock. Ámbar: algo para mirar. Los estados de un pedido usan los mismos: el mismo color en la pestaña, la etiqueta y el botón
      que lleva a ese estado. Los "claro" son para íconos y texto. */
   --pendiente: #fbbf24;
@@ -138,6 +140,7 @@ html:has(.panel-admin) {
   --color-repisa-canto: var(--repisa-canto);
   --color-nicho: var(--nicho);
   --color-whatsapp: var(--whatsapp);
+  --color-confirmar: var(--confirmar);
   --color-tinta: var(--tinta);
   --color-tiza: var(--tiza);
   --color-campo: var(--borde-campo);

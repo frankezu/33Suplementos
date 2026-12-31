@@ -24,13 +24,15 @@ export type PedidoGuardado = {
 };
 
 const COLUMNAS =
-  "id, creado_en, descuento, total, pedido_items(variante_id, marca, submarca, nombre, sabor, tamano, cantidad, subtotal)";
+  "id, estado, creado_en, descuento, total, pedido_items(variante_id, marca, submarca, nombre, sabor, tamano, cantidad, subtotal)";
 
 /** Postgres: la columna no existe. Pasa hasta que se ejecuta `0007_intento.sql`. */
 const COLUMNA_INEXISTENTE = "42703";
 
-/** El pedido que ya se guardó con ese intento, o null si es una compra nueva. */
-export async function buscarPedido(intento: string): Promise<PedidoGuardado | null> {
+/** El pedido que ya se guardó con ese intento, "cancelado" si después se canceló, o null si es una compra nueva. */
+export async function buscarPedido(
+  intento: string,
+): Promise<PedidoGuardado | "cancelado" | null> {
   const { data, error } = await getSupabase()
     .from("pedidos")
     .select(COLUMNAS)
@@ -44,6 +46,7 @@ export async function buscarPedido(intento: string): Promise<PedidoGuardado | nu
   }
   if (error) throw new Error(`No se pudo buscar el pedido (código ${error.code})`);
   if (!data) return null;
+  if (data.estado === "cancelado") return "cancelado";
   return {
     pedidoId: data.id,
     fecha: data.creado_en,
