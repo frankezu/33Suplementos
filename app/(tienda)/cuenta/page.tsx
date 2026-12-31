@@ -25,8 +25,8 @@ export default async function PaginaCuenta() {
       titulo={TITULO}
       bajada={
         <>
-          Ingresá con tu mail, sin contraseña.{" "}
-          <strong>Si ya compraste antes, usá el mismo mail</strong> para ver tus pedidos.
+          <strong>No hace falta crear una cuenta:</strong> ingresás directamente con tu mail. Si ya
+          compraste antes, usá el mismo para ver tus pedidos.
         </>
       }
     >
