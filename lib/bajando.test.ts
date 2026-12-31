@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import { seguirScroll } from "./bajando";
 
 /** Recorre las posiciones una por una, como llegan los eventos de scroll. */
-const bajandoAlFinal = (posiciones: number[], inicio = 0) =>
-  posiciones.reduce(seguirScroll, { bajando: false, giro: inicio }).bajando;
+const bajandoAlFinal = (posiciones: number[], inicio = 0, bajando = false) =>
+  posiciones.reduce(seguirScroll, { bajando, giro: inicio }).bajando;
 
 test.each([
   ["baja más de 8 px", [200, 209], 200, true],
@@ -19,4 +19,14 @@ test.each([
   ["rebote de iPhone arriba", [400, -30], 200, false],
 ])("%s", (_, posiciones, inicio, esperado) => {
   expect(bajandoAlFinal(posiciones, inicio)).toBe(esperado);
+});
+
+test.each([
+  ["baja un poco", [50], true],
+  ["baja mucho", [50, 300], true],
+  ["sube después de bajar", [300, 291], false],
+  ["vuelve arriba de un salto", [400, 0], false],
+  ["rebote de iPhone sin haber bajado", [-30, 0], true],
+])("recién entra y %s", (_, posiciones, esperado) => {
+  expect(bajandoAlFinal(posiciones, 0, true)).toBe(esperado);
 });

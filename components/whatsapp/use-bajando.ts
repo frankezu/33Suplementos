@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { seguirScroll } from "@/lib/bajando";
 
-/** True mientras se baja por la página; false al subir o cerca de arriba. */
+/** True hasta que se sube, y otra vez mientras se baja. */
 export function useBajando(): boolean {
-  const [bajando, setBajando] = useState(false);
+  const [bajando, setBajando] = useState(true);
 
   useEffect(() => {
-    let scroll = { bajando: false, giro: window.scrollY };
+    let scroll = { bajando: true, giro: Math.max(0, window.scrollY) };
     function alMover() {
       scroll = seguirScroll(scroll, window.scrollY);
       // Con el mismo valor React no redibuja.
