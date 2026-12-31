@@ -67,7 +67,7 @@ function Bloque({ fino, fuerte, texto, href, boton, classNameBoton }: BloqueProp
         <span className="block font-light text-acento">{fino}</span>{" "}
         <span className="block font-bold">{fuerte}</span>
       </h2>
-      {texto && <p className="mt-4 text-lg">{texto}</p>}
+      {texto && <p className="mt-4 text-lg text-pretty">{texto}</p>}
       {href && (
         <a
           href={href}

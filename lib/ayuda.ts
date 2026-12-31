@@ -47,8 +47,8 @@ export function preguntasFrecuentes(
   config: Pick<ConfigTienda, "descuentoTransferencia" | "lugarRetiro" | "direccionRetiro">,
 ): Pregunta[] {
   const pct = config.descuentoTransferencia;
-  const lugar = [config.lugarRetiro, config.direccionRetiro].filter(Boolean).join(", ");
-  const enLugar = lugar ? `en ${lugar}` : "en el gimnasio";
+  const lugar =
+    [config.lugarRetiro, config.direccionRetiro].filter(Boolean).join(", ") || "el gimnasio";
 
   return [
     {
@@ -60,7 +60,7 @@ export function preguntasFrecuentes(
     },
     {
       pregunta: "¿Dónde retiro mi compra?",
-      respuesta: `Retirás [${enLugar}](lugar).`,
+      respuesta: `Retirás en [${lugar}](lugar).`,
     },
     {
       pregunta: "¿Cuándo puedo retirar?",

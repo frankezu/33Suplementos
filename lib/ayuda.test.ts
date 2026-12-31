@@ -21,7 +21,7 @@ describe("preguntasFrecuentes", () => {
   });
 
   test("el lugar y cada mención de WhatsApp son links", () => {
-    expect(texto(config)).toContain("[en Gimnasio de prueba, Calle Falsa 123](lugar)");
+    expect(texto(config)).toContain("Retirás en [Gimnasio de prueba, Calle Falsa 123](lugar).");
     expect(texto(config).replace(/\[[^\]]+\]\(whatsapp\)/g, "")).not.toContain("WhatsApp");
   });
 
@@ -43,7 +43,7 @@ describe("preguntasFrecuentes", () => {
 
   test("sin lugar ni dirección → no quedan huecos en el texto", () => {
     const vacio = texto({ ...config, lugarRetiro: "", direccionRetiro: "" });
-    expect(vacio).toContain("[en el gimnasio](lugar).");
+    expect(vacio).toContain("Retirás en [el gimnasio](lugar).");
     expect(vacio).not.toMatch(/ ,|, ?[\].]|en ?[\].]/);
   });
 });

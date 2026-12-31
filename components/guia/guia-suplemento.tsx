@@ -21,7 +21,7 @@ function Lista({ items }: { items: string[] }) {
   return (
     <ul className="flex list-disc flex-col gap-2.5 pl-[1.1em] marker:text-texto-suave">
       {items.map((item) => (
-        <li key={item}>
+        <li key={item} className="text-pretty">
           <Texto>{item}</Texto>
         </li>
       ))}
