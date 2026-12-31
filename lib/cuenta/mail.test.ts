@@ -7,9 +7,13 @@ describe("mailCodigoCliente", () => {
   const mail = mailCodigoCliente("482913", "5491100000000");
 
   test("el código va en el asunto y seguido en el cuerpo, para que el celular lo ofrezca", () => {
-    expect(mail.asunto).toBe("482913 es tu código de 33 Suplementos");
+    expect(mail.asunto).toBe("482913 es tu código de verificación");
     expect(mail.html).toContain(">482913<");
     expect(mail.html).toContain("Vence en 10 minutos.");
+  });
+
+  test("la vista previa ya dice el código: se lee sin abrir el mail", () => {
+    expect(mail.html).toContain(">Tu código de verificación es 482913. Vence en 10 minutos.<");
   });
 
   test("el pie es el de los clientes, con el link de WhatsApp", () => {

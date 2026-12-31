@@ -147,6 +147,17 @@ export function datos(
   return tabla(`<tr>${celda(COLORES.lila, "padding:18px 20px", tabla(html))}</tr>`, "margin:4px 0 16px");
 }
 
+/**
+ * Asunto y vista previa de un código, para leerlo sin abrir el mail. Dicen "código de verificación" al
+ * lado del número y no llevan ningún otro (ni el 33): así lo reconocen más fácil el celular y Gmail.
+ */
+export function avisoDeCodigo(codigo: string): { asunto: string; previa: string } {
+  return {
+    asunto: `${codigo} es tu código de verificación`,
+    previa: `Tu código de verificación es ${codigo}. Vence en 10 minutos.`,
+  };
+}
+
 /** El código va seguido y solo en su bloque: así lo reconocen más fácil el celular y Gmail. */
 export function codigoGrande(codigo: string): string {
   // Con 8 números y más separación, no entra en un celular de 320 px.

@@ -3,7 +3,8 @@ import { mailCambioDeTienda, mailCodigo, mailIngreso } from "./mail";
 
 test("el código va seguido, en el asunto y en el texto", () => {
   const { asunto, html } = mailCodigo("01234567");
-  expect(asunto).toBe("01234567 es tu código para entrar");
+  expect(asunto).toBe("01234567 es tu código de verificación");
+  expect(html).toContain(">Tu código de verificación es 01234567. Vence en 10 minutos.<");
   expect(html).toContain("Tu código de verificación");
   expect(html).toContain(">01234567<");
   expect(html).toContain("Vence en 10 minutos.");

@@ -3,6 +3,7 @@ import type { Cuenta } from "@/lib/admin/validaciones";
 import { textoTelefono } from "@/lib/contacto";
 import type { Mail } from "@/lib/mail";
 import {
+  avisoDeCodigo,
   codigoGrande,
   datos,
   encabezado,
@@ -15,10 +16,11 @@ const PIE = "Panel de 33 Suplementos.";
 
 /** El código para entrar al panel. Va en el asunto para verlo sin abrir el mail. */
 export function mailCodigo(codigo: string): Mail {
+  const { asunto, previa } = avisoDeCodigo(codigo);
   return {
-    asunto: `${codigo} es tu código para entrar`,
+    asunto,
     html: plantilla({
-      previa: "Vence en 10 minutos.",
+      previa,
       cuerpo: [
         encabezado("Tu código de verificación"),
         codigoGrande(codigo),

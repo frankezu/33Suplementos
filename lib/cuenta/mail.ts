@@ -2,6 +2,7 @@ import "server-only";
 import { formatearPesos } from "@/lib/formato";
 import type { Mail } from "@/lib/mail";
 import {
+  avisoDeCodigo,
   codigoGrande,
   encabezado,
   escapar,
@@ -15,10 +16,11 @@ const PIE_TIENDA = "Aviso para la tienda.";
 
 /** El código para comprar o ver los pedidos. Va en el asunto para verlo sin abrir el mail. */
 export function mailCodigoCliente(codigo: string, whatsapp: string): Mail {
+  const { asunto, previa } = avisoDeCodigo(codigo);
   return {
-    asunto: `${codigo} es tu código de 33 Suplementos`,
+    asunto,
     html: plantilla({
-      previa: "Vence en 10 minutos.",
+      previa,
       cuerpo: [
         encabezado("Tu código de verificación"),
         parrafo("Escribilo en la página para confirmar que este mail es tuyo."),
