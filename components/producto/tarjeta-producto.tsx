@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -65,6 +66,7 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
   const unidades = p.opciones.reduce((suma, o) => suma + (cantidades[o.id] ?? 0), 0);
   // En la lista, la submarca acompaña al nombre: es lo que distingue productos de una marca.
   const nombre = nombreConSubmarca(p);
+  const ultimaPalabra = nombre.lastIndexOf(" ") + 1;
   // Entre varias agotadas, la tarjeta tiene que decir cuál cuenta el contador.
   const detalle = enCarrito && p.opciones.length > 1 ? enCarrito.etiqueta : p.resumen;
   const completo = [p.marca, nombre, detalle].filter(Boolean).join(" ");
@@ -145,7 +147,17 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
             >
               <span className="block text-base leading-tight">{p.marca}</span>{" "}
               <span className="mt-1 line-clamp-3 text-lg leading-tight group-hover:underline sm:text-xl">
-                {nombre}
+                {nombre.slice(0, ultimaPalabra)}
+                {/* La flecha avisa que se abre. Va pegada a la última palabra: nunca queda sola en un
+                    renglón. En los celulares más angostos no entra al lado de una palabra larga. */}
+                <span className="whitespace-nowrap">
+                  {nombre.slice(ultimaPalabra)}
+                  <ChevronRight
+                    aria-hidden
+                    strokeWidth={2.5}
+                    className="ml-0.5 hidden size-4.5 align-[-0.15em] text-texto-suave min-[360px]:inline-block"
+                  />
+                </span>
               </span>
             </Link>
           </h3>
@@ -178,9 +190,23 @@ export function TarjetaProducto(props: TarjetaProductoProps) {
                 : `Elegir ${p.eleccion} de ${p.marca} ${nombre}`
             }
             onClick={abrir}
-            className={cn(BASE, unidades > 0 ? COLORES.link : COLORES.boton, BOTON, LETRA)}
+            // De contorno y con flecha: abre las opciones, no agrega. El lleno, con el carrito, agrega.
+            className={cn(
+              BASE,
+              COLORES.link,
+              BOTON,
+              LETRA,
+              "gap-1 px-0 min-[360px]:gap-1.5 [&_svg]:size-3.5 min-[360px]:[&_svg]:size-4",
+              unidades > 0 && "bg-accion/15 hover:bg-accion/25",
+            )}
           >
-            {unidades > 0 ? `${unidades} en el carrito` : `Elegir ${p.eleccion}`}
+            {unidades > 0 ? (
+              `${unidades} en el carrito`
+            ) : (
+              <>
+                Elegir {p.eleccion} <ChevronDown aria-hidden strokeWidth={3} />
+              </>
+            )}
           </button>
         ) : (
           <AgregarOContar

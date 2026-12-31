@@ -5,11 +5,11 @@ const ESCALA = 0.72;
 
 /**
  * Los logos en una fila, de un solo color, para que no compitan con el cubo: del archivo se usa solo
- * la forma. Si no entran, se achican todos por igual.
+ * la forma. Si no entran, se achican todos por igual. Van apoyados en la misma línea de abajo.
  */
 export function LogosPortada({ marcas }: { marcas: Marca[] }) {
   return (
-    <ul aria-label="Marcas que vendemos" className="flex items-center gap-6 pt-2 pb-1.5 sm:gap-8 lg:pb-2">
+    <ul aria-label="Marcas que vendemos" className="flex items-end gap-6 pt-2 pb-1.5 sm:gap-8 lg:pb-2">
       {marcas.map(({ nombre, logo, ancho, alto }) => (
         // Crece según su ancho: así todos mantienen la proporción entre sí.
         <li
@@ -21,7 +21,7 @@ export function LogosPortada({ marcas }: { marcas: Marca[] }) {
             role="img"
             aria-label={nombre}
             style={{ aspectRatio: `${ancho} / ${alto}`, maskImage: `url("${logo}")` }}
-            className="block bg-texto mask-contain mask-center mask-no-repeat"
+            className="block bg-texto mask-contain mask-bottom mask-no-repeat"
           />
         </li>
       ))}

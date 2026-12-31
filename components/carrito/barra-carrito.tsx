@@ -1,3 +1,4 @@
+import { ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { textoCantidad } from "@/lib/carrito";
 
@@ -6,8 +7,8 @@ type BarraCarritoProps = {
 };
 
 /**
- * Acceso al carrito siempre a mano en el celular. A la derecha deja lugar para el botón de
- * WhatsApp y la insignia de Netlify.
+ * Acceso al carrito siempre a mano en el celular: el ícono con la cantidad, abajo a la izquierda.
+ * Es angosto a propósito: a su derecha, Netlify muestra una insignia de casi 200 px.
  */
 export function BarraCarrito({ cantidad }: BarraCarritoProps) {
   return (
@@ -16,17 +17,16 @@ export function BarraCarrito({ cantidad }: BarraCarritoProps) {
         {textoCantidad(cantidad)} en el carrito
       </p>
       {cantidad > 0 && (
-        <div className="placa sticky bottom-4 mr-20 flex select-none items-center justify-between gap-2 p-2 pl-3 shadow-base lg:hidden">
-          <p className="text-[clamp(0.875rem,4.4vw,1rem)] leading-tight font-bold">
-            {textoCantidad(cantidad)}
-          </p>
-          <Link
-            href="/carrito"
-            className="repisa-boton letra-boton flex h-11 items-center rounded-lg bg-texto px-3 text-[0.8125rem] whitespace-nowrap text-fondo outline-none hover:bg-nicho focus-visible:ring-3 focus-visible:ring-texto-suave"
-          >
-            Ver carrito
-          </Link>
-        </div>
+        <Link
+          href="/carrito"
+          aria-label={`Ver carrito, ${textoCantidad(cantidad)}`}
+          className="placa repisa-boton sticky bottom-4 flex h-11 items-center gap-2 self-start rounded-lg px-3 shadow-base outline-none select-none focus-visible:ring-3 focus-visible:ring-tinta focus-visible:ring-offset-2 focus-visible:ring-offset-tiza lg:hidden"
+        >
+          <ShoppingCart aria-hidden className="size-5" />
+          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-texto px-1 text-xs font-bold text-fondo">
+            {cantidad}
+          </span>
+        </Link>
       )}
     </>
   );
