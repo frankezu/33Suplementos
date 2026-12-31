@@ -23,13 +23,17 @@ export function registrarError(error: unknown): void {
 /**
  * Toda acción del panel pasa por acá: sesión, validación, cambio y tienda actualizada.
  * `soloLee`: no cambia nada, así que la tienda no se actualiza.
+ * `siFalla`: qué decir si falla la base, también al leer la sesión.
  * `ejecutar` no puede usar `redirect` ni `notFound`: el `catch` los tomaría como un error.
  */
 export async function conAdmin<E, T>(
   esquema: z.ZodType<E>,
   entrada: unknown,
   ejecutar: (datos: E, mail: string) => Promise<T>,
-  { soloLee }: { soloLee?: true } = {},
+  {
+    soloLee,
+    siFalla = `No se pudo ${soloLee ? "buscar" : "guardar"}. Probá de nuevo.`,
+  }: { soloLee?: true; siFalla?: string } = {},
 ): Promise<Resultado<T>> {
   try {
     const mail = await leerAdmin();
@@ -48,6 +52,6 @@ export async function conAdmin<E, T>(
   } catch (error) {
     if (error instanceof ErrorParaMostrar) return { ok: false, error: error.message };
     registrarError(error);
-    return { ok: false, error: `No se pudo ${soloLee ? "buscar" : "guardar"}. Probá de nuevo.` };
+    return { ok: false, error: siFalla };
   }
 }

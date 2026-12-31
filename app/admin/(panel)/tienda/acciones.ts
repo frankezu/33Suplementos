@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { conAdmin } from "@/lib/admin/accion";
+import { cerrarDemasSesiones } from "@/lib/admin/sesion";
 import { guardarCategorias, guardarTienda } from "@/lib/admin/tienda";
 import { categoriasSchema, tiendaSchema } from "@/lib/admin/validaciones";
 
@@ -33,5 +34,12 @@ export async function guardarCategoriasAdmin(entrada: unknown) {
   return conAdmin(categoriasSchema, entrada, async (categorias) => {
     await guardarCategorias(categorias);
     return null;
+  });
+}
+
+/** Las de todos los que entran al panel, menos la del equipo que lo pide. Devuelve cuántas. */
+export async function cerrarSesionesAdmin() {
+  return conAdmin(z.undefined(), undefined, () => cerrarDemasSesiones(), {
+    siFalla: "No pudimos cerrar las sesiones. Probá de nuevo.",
   });
 }

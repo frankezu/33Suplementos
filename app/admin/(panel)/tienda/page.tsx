@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
-import { guardarCategoriasAdmin, guardarDatosTienda } from "@/app/admin/(panel)/tienda/acciones";
+import {
+  cerrarSesionesAdmin,
+  guardarCategoriasAdmin,
+  guardarDatosTienda,
+} from "@/app/admin/(panel)/tienda/acciones";
 import { Categorias } from "@/components/admin/categorias";
 import { FormularioTienda } from "@/components/admin/formulario-tienda";
+import { Sesiones } from "@/components/admin/sesiones";
 import { exigirAdmin } from "@/lib/admin/sesion";
 import { leerTienda, listarCategorias } from "@/lib/admin/tienda";
 
@@ -18,6 +23,7 @@ export default async function Tienda() {
         <FormularioTienda tienda={tienda} guardar={guardarDatosTienda} />
       </div>
       <Categorias categorias={categorias} guardar={guardarCategoriasAdmin} />
+      <Sesiones cerrar={cerrarSesionesAdmin} />
     </div>
   );
 }
