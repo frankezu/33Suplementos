@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { preguntasFrecuentes } from "./ayuda";
+import { PASOS, preguntasFrecuentes } from "./ayuda";
 
 const config = {
   descuentoTransferencia: 10,
@@ -39,6 +39,18 @@ describe("preguntasFrecuentes", () => {
     expect(respuesta).toContain("efectivo al retirar");
     expect(respuesta.indexOf("efectivo")).toBeGreaterThan(respuesta.indexOf("transferencia"));
     expect(respuesta).not.toMatch(/\*\*[^*]*efectivo[^*]*\*\*/);
+  });
+
+  test("para comprar se ingresa con un código: nada dice que no hace falta una cuenta", () => {
+    const pasos = PASOS.flatMap(({ pasos }) => pasos);
+    expect(texto(config) + JSON.stringify(pasos)).not.toContain("sin crear una cuenta");
+    // Como mucho, unas 26 letras por renglón.
+    for (const { texto } of pasos) for (const renglon of texto) expect(renglon.length).toBeLessThan(28);
+  });
+
+  test("quien no anotó los datos para transferir los encuentra en Mi cuenta", () => {
+    const pregunta = preguntasFrecuentes(config).find((p) => p.pregunta.includes("no anoté"));
+    expect(pregunta?.respuesta).toContain("Mi cuenta");
   });
 
   test("sin lugar ni dirección → no quedan huecos en el texto", () => {

@@ -8,6 +8,7 @@ import { formatearDni, formatearPesos } from "@/lib/formato";
 import type { Linea } from "@/lib/pedidos/calculo";
 import {
   botonWhatsApp,
+  COLORES,
   datos,
   detalleCompra,
   encabezado,
@@ -16,6 +17,7 @@ import {
   pieCliente,
   plantilla,
   seccion,
+  sitio,
   type Compra,
 } from "@/lib/plantilla-mail";
 import type { Cliente } from "@/lib/validaciones";
@@ -64,6 +66,15 @@ const lugar = (config: DatosPago["config"]) =>
 
 const pie = (config: DatosPago["config"], pedidoId: number) =>
   pieCliente(config.whatsappTienda, textoConsultaPedido(pedidoId));
+
+/** Link a "Mi cuenta". Vacío si no está cargada la dirección del sitio. */
+function verPedido(): string {
+  const base = sitio();
+  if (!base) return "";
+  return parrafo(
+    `<a href="${escapar(base)}/cuenta" style="color:${COLORES.acento};text-decoration:underline">Mirá el estado de tu pedido</a>`,
+  );
+}
 
 /** Aviso interno de pedido nuevo. Es el único mail que lleva el DNI. */
 export function mailAviso(d: DatosMail): Mail {
@@ -119,6 +130,7 @@ export function mailCliente(d: DatosMail): Mail {
         link && botonWhatsApp(link, "Enviar comprobante por WhatsApp"),
         link && parrafo("Adjuntá la foto o el PDF del comprobante en el chat.", "chico"),
         detalleCompra("Tu compra", compra(d)),
+        verPedido(),
         seccion("Retiro en el gimnasio"),
         lugar(config),
         parrafo(COORDINAR),
@@ -147,6 +159,7 @@ export function mailPago(d: DatosPago): Mail {
         link ? botonWhatsApp(link, "Coordinar entrega por WhatsApp") : parrafo(COORDINAR),
         donde && seccion("Retiro en el gimnasio") + donde,
         detalleCompra("Tu compra", d),
+        verPedido(),
       ]
         .filter(Boolean)
         .join("\n"),

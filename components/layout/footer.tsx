@@ -106,6 +106,7 @@ export function Footer(p: FooterProps) {
           <LinkPagina href="/guia/creatina">Guía de suplementos</LinkPagina>
           <LinkPagina href="/preguntas-frecuentes">Preguntas frecuentes</LinkPagina>
           <LinkPagina href="/sobre-nosotros">Sobre nosotros</LinkPagina>
+          <LinkPagina href="/cuenta">Mi cuenta</LinkPagina>
         </div>
         {(lugarRetiro || direccionRetiro) && (
           <section>

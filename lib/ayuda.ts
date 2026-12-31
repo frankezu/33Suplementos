@@ -20,7 +20,7 @@ export const PASOS: Momento[] = [
       },
       {
         titulo: "Confirmá el pedido",
-        texto: ["Con tus datos de contacto,", "sin crear una cuenta."],
+        texto: ["Con tus datos y un código", "que te llega por mail."],
       },
       {
         titulo: "Transferí",
@@ -72,9 +72,19 @@ export function preguntasFrecuentes(
       respuesta: "Por ahora no, **lo pasás a buscar**. Más adelante vamos a sumar **envío gratis**.",
     },
     {
+      pregunta: "¿Tengo que crear una cuenta?",
+      respuesta:
+        "**No hay contraseñas ni registro.** Para comprar o ver tus pedidos te enviamos un código por mail. Mientras tengas la sesión iniciada, no te lo volvemos a pedir.",
+    },
+    {
+      pregunta: "¿Cómo veo mi pedido?",
+      respuesta:
+        "Tocá el **ícono de cuenta**, arriba a la derecha, y entrá con **el mail que usaste al comprar**.",
+    },
+    {
       pregunta: "Cerré la página y no anoté los datos para transferir. ¿Qué hago?",
       respuesta:
-        "[Escribinos por WhatsApp](whatsapp) con tu nombre y, si lo tenés, el número de pedido. **No hace falta que hagas el pedido de nuevo.**",
+        "Están en **Mi cuenta**: tocá el ícono de arriba a la derecha y entrá con el mail que usaste al comprar. **No hace falta que hagas el pedido de nuevo.**",
     },
   ];
 }

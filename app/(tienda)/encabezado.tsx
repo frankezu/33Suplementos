@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { useCarrito } from "@/components/carrito/use-carrito";
+import { useHayCuenta } from "@/components/cuenta/use-cuenta";
 import { Header, type LinkCategoria } from "@/components/layout/header";
 import { cantidadTotal } from "@/lib/carrito";
 import { categoriaALaVista } from "@/lib/categoria-a-la-vista";
@@ -28,6 +29,7 @@ function medirActiva(categorias: LinkCategoria[]): string | null {
 
 export function Encabezado({ categorias }: { categorias: LinkCategoria[] }) {
   const { items } = useCarrito();
+  const cuentaIniciada = useHayCuenta();
   const ruta = usePathname();
   const activa = useSyncExternalStore(
     alMoverse,
@@ -37,6 +39,7 @@ export function Encabezado({ categorias }: { categorias: LinkCategoria[] }) {
   return (
     <Header
       cantidadCarrito={cantidadTotal(items)}
+      cuentaIniciada={cuentaIniciada}
       categorias={categorias}
       enProductos={ruta === "/productos"}
       activa={activa}

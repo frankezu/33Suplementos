@@ -9,6 +9,7 @@ import {
   leerEstado,
   leerNumero,
   PASOS_PEDIDO,
+  textoEstado,
   textoFaltantes,
   type PedidoAdmin,
 } from "./estados";
@@ -147,4 +148,12 @@ describe("leerNumero", () => {
       expect(leerNumero(texto)).toBeUndefined();
     },
   );
+});
+
+test.each([
+  ["cancelado", true, "cancelado por el cliente"],
+  ["cancelado", false, "cancelado por la tienda"],
+  ["pagado", false, "pagado"],
+] as const)("textoEstado: %s, por el cliente %s → %s", (estado, canceladoPorCliente, texto) => {
+  expect(textoEstado({ estado, canceladoPorCliente })).toBe(texto);
 });

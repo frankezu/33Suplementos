@@ -62,9 +62,10 @@ export function TarjetaPedido({ pedido, conEstado, cambiar, onCambio }: TarjetaP
         <p className="text-sm text-texto-suave">
           Pedido #{id} · {pedido.fecha}
         </p>
-        {conEstado && (
+        {/* En "Cancelados" también: dice quién lo canceló. */}
+        {(conEstado || estado === "cancelado") && (
           <p className="mt-1 text-sm">
-            <EtiquetaEstado estado={estado} />
+            <EtiquetaEstado pedido={pedido} />
           </p>
         )}
       </div>

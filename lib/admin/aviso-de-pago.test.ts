@@ -29,6 +29,7 @@ const pedido: PedidoAdmin = {
   estado: "pagado",
   notas: "Nota interna",
   stockDescontado: true,
+  canceladoPorCliente: false,
   items: [
     {
       varianteId: 7,

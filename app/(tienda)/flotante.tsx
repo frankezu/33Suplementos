@@ -10,10 +10,10 @@ function FlotanteDePagina({ href }: { href: string }) {
 }
 
 /**
- * En el carrito taparía los campos. En gracias, el botón de WhatsApp que importa es el de coordinar
+ * En el carrito y en "Mi cuenta" taparía los campos y los botones. En gracias, el botón de WhatsApp que importa es el de coordinar
  * la entrega.
  */
-const SIN_FLOTANTE = ["/carrito", "/gracias"];
+const SIN_FLOTANTE = ["/carrito", "/cuenta", "/gracias"];
 
 export function Flotante({ href }: { href: string }) {
   const ruta = usePathname();

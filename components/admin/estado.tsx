@@ -1,5 +1,5 @@
 import { Check, Clock, ShoppingBag, X, type LucideIcon } from "lucide-react";
-import type { EstadoPedido } from "@/lib/admin/estados";
+import { textoEstado, type EstadoPedido, type PedidoDeLista } from "@/lib/admin/estados";
 import { cn } from "@/lib/utils";
 
 /** Cómo se ve cada estado en todo el panel: la cantidad, la etiqueta y el botón que lleva a él. */
@@ -14,12 +14,16 @@ export const ASPECTO_ESTADO: Record<
 };
 
 /** El estado escrito, con su color y su ícono. */
-export function EtiquetaEstado({ estado }: { estado: EstadoPedido }) {
-  const { Icono, claro } = ASPECTO_ESTADO[estado];
+export function EtiquetaEstado({
+  pedido,
+}: {
+  pedido: Pick<PedidoDeLista, "estado" | "canceladoPorCliente">;
+}) {
+  const { Icono, claro } = ASPECTO_ESTADO[pedido.estado];
   return (
     <span className={cn("flex items-center gap-1.5 font-bold", claro)}>
       <Icono aria-hidden className="size-4 shrink-0" strokeWidth={3} />
-      <span className="first-letter:uppercase">{estado}</span>
+      <span className="first-letter:uppercase">{textoEstado(pedido)}</span>
     </span>
   );
 }

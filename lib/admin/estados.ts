@@ -57,6 +57,8 @@ export type PedidoAdmin = {
   estado: EstadoPedido;
   notas: string;
   stockDescontado: boolean;
+  /** Si está cancelado, lo hizo el cliente desde "Mi cuenta" y no la tienda. */
+  canceladoPorCliente: boolean;
   items: {
     varianteId: number;
     titulo: string;
@@ -71,6 +73,14 @@ export type PedidoAdmin = {
 
 /** En la lista no viaja el DNI: se ve solo en el detalle. */
 export type PedidoDeLista = Omit<PedidoAdmin, "dni">;
+
+/** El estado, como se lee en el panel: si está cancelado, dice quién lo canceló. */
+export function textoEstado(
+  pedido: Pick<PedidoDeLista, "estado" | "canceladoPorCliente">,
+): string {
+  if (pedido.estado !== "cancelado") return pedido.estado;
+  return `cancelado por ${pedido.canceladoPorCliente ? "el cliente" : "la tienda"}`;
+}
 
 export type Faltante = { titulo: string; producto: string; faltan: number };
 

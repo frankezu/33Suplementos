@@ -257,6 +257,22 @@ describe.each([
     expect(html).not.toContain("Adjuntá");
     expect(html).not.toContain("escribinos");
   });
+
+  test("con la dirección del sitio cargada, lleva a los pedidos del cliente", () => {
+    vi.stubEnv("SITE_URL", "https://tienda.example.com/");
+    const { html } = armar(datos.config);
+    vi.unstubAllEnvs();
+    expect(html).toContain('href="https://tienda.example.com/cuenta"');
+    expect(html).toContain("Mirá el estado de tu pedido");
+  });
+
+  test("sin la dirección del sitio, el mail queda sin ese link", () => {
+    vi.stubEnv("SITE_URL", "");
+    const { html } = armar(datos.config);
+    vi.unstubAllEnvs();
+    expect(html).not.toContain("/cuenta");
+    expect(html).not.toContain("Mirá el estado");
+  });
 });
 
 test.each([

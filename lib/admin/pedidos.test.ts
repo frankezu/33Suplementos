@@ -44,6 +44,7 @@ import {
   leerPedido,
   listarPedidos,
 } from "./pedidos";
+import { ESTADOS } from "./estados";
 
 const fila = (id: number, cambios: object = {}) => ({
   id,
@@ -56,6 +57,7 @@ const fila = (id: number, cambios: object = {}) => ({
   estado: "pendiente de pago",
   notas: null,
   stock_descontado: false,
+  cancelado_por_cliente: false,
   pedido_items: [
     {
       variante_id: 7,
@@ -83,6 +85,7 @@ const pedido = {
   estado: "pendiente de pago",
   notas: "",
   stockDescontado: false,
+  canceladoPorCliente: false,
   items: [
     {
       varianteId: 7,
@@ -158,6 +161,12 @@ describe("listarPedidos", () => {
     expect(pedidos).toHaveLength(30);
     expect(pedidos.at(-1)?.id).toBe(71);
     expect(hayMas).toBe(true);
+  });
+
+  test("dice si lo canceló el cliente", async () => {
+    respuesta.data = [fila(12, { estado: "cancelado", cancelado_por_cliente: true })];
+    const { pedidos } = await listarPedidos({ estado: "cancelado" });
+    expect(pedidos[0].canceladoPorCliente).toBe(true);
   });
 
   test("si falla la base, el error lleva solo el código", async () => {
@@ -276,10 +285,25 @@ describe("cambiarEstado", () => {
   test("solo cambia si el pedido sigue como lo vio quien toca", async () => {
     respuesta.data = [];
     expect(await cambiarEstado({ id: 12, desde: "pagado", hasta: "retirado" })).toBe(false);
-    expect(update).toHaveBeenCalledExactlyOnceWith({ estado: "retirado" });
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      estado: "retirado",
+      cancelado_por_cliente: false,
+    });
     expect(eq).toHaveBeenCalledWith("id", 12);
     expect(eq).toHaveBeenCalledWith("estado", "pagado");
   });
+
+  // Lo canceló el cliente, la tienda lo volvió a pendiente y después lo canceló ella.
+  test.each(ESTADOS)(
+    "pasar a %s desde el panel no queda como cancelado por el cliente",
+    async (hasta) => {
+      await cambiarEstado({ id: 12, desde: "pagado", hasta });
+      expect(update).toHaveBeenCalledExactlyOnceWith({
+        estado: hasta,
+        cancelado_por_cliente: false,
+      });
+    },
+  );
 
   test("si cambió, true", async () => {
     respuesta.data = [{ id: 12 }];

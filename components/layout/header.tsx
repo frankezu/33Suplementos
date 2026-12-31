@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, ShoppingCart, X } from "lucide-react";
+import { CircleUserRound, Menu, ShoppingCart, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/marca/wordmark";
@@ -13,12 +13,13 @@ export type LinkCategoria = { nombre: string; ancla: string };
 
 type HeaderProps = {
   cantidadCarrito: number;
+  cuentaIniciada: boolean;
   categorias: LinkCategoria[];
   /** En la lista completa: las categorías son partes de la misma página. */
   enProductos: boolean;
   /** Ancla de la categoría que se está mirando en la lista. */
   activa: string | null;
-  /** En el carrito y en gracias: solo el nombre y el carrito, para no distraer. */
+  /** En el carrito y en gracias: solo el nombre, la cuenta y el carrito, para no distraer. */
   simple: boolean;
 };
 
@@ -27,6 +28,27 @@ const LINKS = [
   { texto: "Preguntas frecuentes", href: "/preguntas-frecuentes" },
   { texto: "Sobre nosotros", href: "/sobre-nosotros" },
 ];
+
+/** Lleno con la cuenta iniciada. Ocupa siempre lo mismo: iniciarla no corre nada. */
+function LinkCuenta({ iniciada }: { iniciada: boolean }) {
+  return (
+    <Link
+      href="/cuenta"
+      aria-label={iniciada ? "Mi cuenta" : "Ingresar"}
+      className={`flex size-11 shrink-0 items-center justify-center ${FOCO}`}
+    >
+      {iniciada ? (
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+          <circle cx="12" cy="12" r="11" className="fill-texto" />
+          <circle cx="12" cy="10" r="3.75" className="fill-panel" />
+          <path d="M5.2 18.6a7.4 7.4 0 0 1 13.6 0A9.5 9.5 0 0 1 12 21.5a9.5 9.5 0 0 1-6.8-2.9Z" className="fill-panel" />
+        </svg>
+      ) : (
+        <CircleUserRound aria-hidden />
+      )}
+    </Link>
+  );
+}
 
 function LinkCarrito({ cantidad }: { cantidad: number }) {
   return (
@@ -46,7 +68,7 @@ function LinkCarrito({ cantidad }: { cantidad: number }) {
 }
 
 /**
- * Nombre con carrito y categorías, todo fijo: si algo se fuera al bajar, el resto
+ * Nombre con cuenta, carrito y categorías, todo fijo: si algo se fuera al bajar, el resto
  * pegaría un salto. Con el teléfono acostado taparía mucho y quedan solo las categorías.
  * En el celular, los links de ayuda van en un menú: no entran al lado del nombre.
  */
@@ -76,10 +98,10 @@ export function Header(p: HeaderProps) {
           className={`mr-auto flex h-11 items-center ${FOCO}`}
         >
           <Wordmark
-            className="gap-2.5 lg:gap-3.5"
-            cubo="h-10 lg:h-12"
-            // Crece con la pantalla: en la más angosta, más grande empujaría el carrito.
-            palabra="h-[clamp(1.3125rem,10vw-0.6875rem,1.6875rem)] lg:h-[2.3125rem]"
+            className="gap-2.5 max-[23rem]:gap-2 lg:gap-3.5"
+            cubo="h-10 max-[23rem]:h-8 lg:h-12"
+            // Crece con la pantalla: en la más angosta, más grande empujaría los íconos.
+            palabra="h-[min(1.6875rem,13.8vw-1.8375rem)] max-[23rem]:h-[min(1.35rem,13.8vw-1.71875rem)] lg:h-[2.3125rem]"
           />
         </LinkInicio>
         {!simple && (
@@ -96,6 +118,7 @@ export function Header(p: HeaderProps) {
           </nav>
         )}
         <div className="-mr-2.5 flex">
+          <LinkCuenta iniciada={p.cuentaIniciada} />
           <LinkCarrito cantidad={cantidadCarrito} />
           {!simple && (
             <button

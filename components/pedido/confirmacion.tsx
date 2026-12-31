@@ -1,8 +1,8 @@
 import { Download } from "lucide-react";
-import type { ReactNode } from "react";
+import Link from "next/link";
 import { CLASES_WHATSAPP_LARGO } from "@/components/layout/boton-link";
 import { Pagina } from "@/components/layout/pagina";
-import { BotonCopiar } from "@/components/pedido/boton-copiar";
+import { Dato, DatosTransferencia } from "@/components/pedido/datos-transferencia";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
 import { formatearPesos } from "@/lib/formato";
 
@@ -21,33 +21,6 @@ type ConfirmacionProps = {
   /** Descarga el comprobante del pedido. El de compra es otro: va cuando se confirma el pago. */
   onDescargar: () => void;
 };
-
-type DatoProps = {
-  etiqueta: string;
-  valor: string;
-  /** El que más importa: en letra grande. */
-  grande?: boolean;
-  /** Letra más chica en el celular, para que un número largo entre en un renglón. */
-  largo?: boolean;
-  children?: ReactNode;
-};
-
-/** Un dato con su etiqueta. Vacío, no se muestra. */
-function Dato({ etiqueta, valor, grande = false, largo = false, children }: DatoProps) {
-  if (!valor) return null;
-  const letra = grande
-    ? "font-titulo text-5xl leading-tight font-bold tracking-tight"
-    : `font-bold ${largo ? "text-sm leading-7 sm:text-lg" : "text-lg"}`;
-  return (
-    <div className="flex items-center justify-between gap-2 sm:gap-3">
-      <div className="min-w-0">
-        <dt className="text-sm">{etiqueta}</dt>
-        <dd className={`wrap-anywhere select-all ${letra}`}>{valor}</dd>
-      </div>
-      {children}
-    </div>
-  );
-}
 
 const TITULO = "font-marca text-[1.2rem] leading-[1.12] font-bold tracking-marca";
 const BLOQUE = "flex flex-col gap-5 px-5 py-6 shadow-panel sm:px-8 sm:py-8";
@@ -90,6 +63,16 @@ function Compra({ lineas, descuento, total, onDescargar }: CompraProps) {
           Descargar comprobante del pedido
         </button>
         <p className="text-sm text-texto-suave">Es el detalle del pedido, no confirma el pago.</p>
+        <p className="mt-2">
+          Podés ver cómo va tu pedido en{" "}
+          <Link
+            href="/cuenta"
+            className="rounded-sm whitespace-nowrap underline underline-offset-4 outline-offset-2 outline-current hover:decoration-2 focus-visible:outline-2"
+          >
+            Mi cuenta
+          </Link>
+          .
+        </p>
       </div>
     </section>
   );
@@ -109,16 +92,14 @@ export function Confirmacion(p: ConfirmacionProps) {
             <p>Podés transferir ahora o en el momento de la entrega.</p>
             <p className="text-sm">También aceptamos efectivo al retirar.</p>
           </div>
-          <dl className="flex flex-col gap-4 border-t-2 border-current pt-5">
-            <Dato etiqueta="Monto" valor={formatearPesos(p.total)} grande />
-            <Dato etiqueta="Alias" valor={p.alias}>
-              <BotonCopiar nombre="alias" valor={p.alias} />
-            </Dato>
-            <Dato etiqueta="CVU" valor={p.cvu} largo>
-              <BotonCopiar nombre="CVU" valor={p.cvu} />
-            </Dato>
-            <Dato etiqueta="Titular" valor={p.titular} />
-          </dl>
+          <div className="border-t-2 border-current pt-5">
+            <DatosTransferencia
+              total={p.total}
+              alias={p.alias}
+              cvu={p.cvu}
+              titular={p.titular}
+            />
+          </div>
           {/* Un link de WhatsApp no puede adjuntar archivos: lo hace el cliente. */}
           <p className="mt-auto border-t-2 border-current pt-5">
             Cuando transfieras, mandanos por WhatsApp el comprobante de la transferencia.

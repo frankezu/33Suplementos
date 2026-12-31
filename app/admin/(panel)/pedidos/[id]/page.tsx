@@ -40,7 +40,7 @@ export default async function Pedido({ params, searchParams }: Props) {
       <div className="flex flex-col gap-1">
         <h1 className="font-titulo text-2xl font-bold tracking-tight">Pedido #{pedido.id}</h1>
         <p className="text-texto-suave first-letter:uppercase">{pedido.fecha}</p>
-        <EtiquetaEstado estado={pedido.estado} />
+        <EtiquetaEstado pedido={pedido} />
       </div>
       <DetallePedido
         key={pedido.id}

@@ -22,7 +22,7 @@ const POR_PAGINA = 30;
 const MAX_PARECIDOS = 1000;
 
 const COLUMNAS =
-  "id, creado_en, nombre, whatsapp, subtotal, descuento, total, estado, notas, stock_descontado, " +
+  "id, creado_en, nombre, whatsapp, subtotal, descuento, total, estado, notas, stock_descontado, cancelado_por_cliente, " +
   "pedido_items(variante_id, marca, submarca, nombre, sabor, tamano, cantidad, subtotal, descontado)";
 
 const itemSchema = z.object({
@@ -48,6 +48,7 @@ const filaSchema = z.object({
   estado: z.enum(ESTADOS),
   notas: z.string().nullable(),
   stock_descontado: z.boolean(),
+  cancelado_por_cliente: z.boolean(),
   pedido_items: z.array(itemSchema),
 });
 
@@ -65,6 +66,7 @@ function aPedido(fila: z.infer<typeof filaSchema>): PedidoDeLista {
     estado: fila.estado,
     notas: fila.notas ?? "",
     stockDescontado: fila.stock_descontado,
+    canceladoPorCliente: fila.cancelado_por_cliente,
     items: fila.pedido_items.map((item) => ({
       varianteId: item.variante_id,
       titulo: titulo(item),
@@ -181,7 +183,8 @@ export async function cambiarEstado({
 }): Promise<boolean> {
   const { data, error } = await getSupabase()
     .from("pedidos")
-    .update({ estado: hasta })
+    // Lo que cambia el panel lo hizo la tienda, aunque antes lo hubiera cancelado el cliente.
+    .update({ estado: hasta, cancelado_por_cliente: false })
     .eq("id", id)
     .eq("estado", desde)
     .select("id");
