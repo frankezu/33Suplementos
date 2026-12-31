@@ -7,7 +7,11 @@ import { getConfig } from "@/lib/catalogo";
 import { MARCAS } from "@/lib/marcas";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Sobre nosotros" };
+export const metadata: Metadata = {
+  title: "Sobre nosotros",
+  description:
+    "Somos de Allen y vendemos suplementos para los que entrenan todos los días y para los que recién arrancan.",
+};
 export const revalidate = 300;
 
 export default async function SobreNosotros() {
@@ -22,7 +26,7 @@ export default async function SobreNosotros() {
             que recién arrancan.
           </p>
           {linkConsulta && (
-            <p className="text-lg">
+            <p className="text-lg text-pretty">
               ¿No sabés cuál llevar? Mandanos un WhatsApp y te damos una mano, sin vueltas.
             </p>
           )}

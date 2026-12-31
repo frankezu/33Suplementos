@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Unbounded } from "next/font/google";
+import { baseDelSitio, openGraph } from "@/lib/compartir";
 import "./globals.css";
 
 const fuenteMarca = Unbounded({
@@ -13,11 +14,13 @@ const fuenteTitulo = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: baseDelSitio(),
   title: {
     default: "33 Suplementos",
     template: "%s · 33 Suplementos",
   },
-  description: "Suplementos para tu entrenamiento. Retiro en el gimnasio.",
+  description: "Suplementos de las mejores marcas. Comprá hoy y retirá mañana en Allen.",
+  openGraph: openGraph(),
   // Tienda en prueba: que los buscadores no la muestren. Se saca al abrir al público.
   robots: { index: false, follow: false },
 };

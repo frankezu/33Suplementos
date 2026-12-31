@@ -6,7 +6,10 @@ import { getConfig } from "@/lib/catalogo";
 import { linkMaps } from "@/lib/maps";
 import { linkWhatsApp, textoConsulta } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Preguntas frecuentes" };
+export const metadata: Metadata = {
+  title: "Preguntas frecuentes",
+  description: "Cómo pagar, dónde retirar y cuándo está lista tu compra.",
+};
 export const revalidate = 300;
 
 export default async function PreguntasFrecuentes() {

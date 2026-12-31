@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
-import { agruparPorProducto, disponibles } from "@/lib/catalogo/productos";
+import { agruparPorProducto, disponibles, opcionInicial } from "@/lib/catalogo/productos";
+import { descripcionProducto, openGraph } from "@/lib/compartir";
 import { linkGuia } from "@/lib/guia";
 import { linkMaps } from "@/lib/maps";
 import { linkWhatsApp, textoConsultaProducto, textoConsultaStock } from "@/lib/whatsapp";
@@ -29,7 +30,12 @@ async function buscar({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  return { title: (await buscar(props)).nombre };
+  const { producto, nombre } = await buscar(props);
+  return {
+    title: nombre,
+    description: descripcionProducto(producto),
+    openGraph: openGraph(opcionInicial(producto).imagen),
+  };
 }
 
 export default async function PaginaProducto(props: Props) {

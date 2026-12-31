@@ -13,7 +13,10 @@ import { linkWhatsApp, textoAyudaElegir, textoConsulta } from "@/lib/whatsapp";
 import { Barra } from "./barra";
 import { ListaProductos } from "./lista-productos";
 
-export const metadata: Metadata = { title: "Productos" };
+export const metadata: Metadata = {
+  title: "Productos",
+  description: "Elegí tus suplementos y retiralos mañana en Allen.",
+};
 export const revalidate = 300;
 
 export default async function PaginaProductos() {
