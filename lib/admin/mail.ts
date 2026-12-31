@@ -31,6 +31,30 @@ export function mailCodigo(codigo: string): Mail {
 }
 
 /**
+ * Aviso a todos los que entran al panel, en cada ingreso. Si solo le llegara a quien entró, un
+ * intruso lo borraría.
+ */
+export function mailIngreso(p: { quien: string; cuando: string; dispositivo: string }): Mail {
+  const asunto = "Entraron al panel de 33 Suplementos";
+  const ingreso = `${p.quien} entró el ${p.cuando}, desde ${p.dispositivo}.`;
+  return {
+    asunto,
+    html: plantilla({
+      previa: ingreso,
+      cuerpo: [
+        encabezado(asunto),
+        parrafo(escapar(ingreso)),
+        parrafo(
+          "Si no fue nadie de confianza, entrá al panel y, en Ajustes, tocá Cerrar las demás " +
+            "sesiones. Después cambiá la contraseña de ese mail.",
+        ),
+      ].join("\n"),
+      pie: PIE,
+    }),
+  };
+}
+
+/**
  * Aviso a todos los que entran al panel. Si alguien se metiera, esto es lo primero que cambiaría:
  * a dónde transfieren los clientes, o a quién le escriben. Null: eso no cambió.
  */
@@ -68,9 +92,8 @@ export function mailCambioDeTienda(p: {
   cuerpo.push(
     parrafo(`Lo cambió ${escapar(p.quien)}.`),
     parrafo(
-      "Si no fue nadie de confianza, corregilo en el panel, en Ajustes, y avisale enseguida a " +
-        "quien administra la página: hay que cerrar todas las sesiones, porque quien lo cambió " +
-        "puede seguir adentro.",
+      "Si no fue nadie de confianza, corregilo en el panel, en Ajustes, y ahí mismo tocá Cerrar " +
+        "las demás sesiones: quien lo cambió puede seguir adentro.",
     ),
   );
 

@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const { rpc, from, leerFila, filtro, borrar, enviarMail, galletas, redirect } = vi.hoisted(() => ({
+const { rpc, from, leerFila, filtro, distinto, borrar, enviarMail, galletas, redirect } = vi.hoisted(() => ({
   rpc: vi.fn(),
   from: vi.fn(),
   leerFila: vi.fn(),
   filtro: vi.fn(),
+  distinto: vi.fn(),
   borrar: vi.fn(),
   enviarMail: vi.fn(),
   galletas: { get: vi.fn(), set: vi.fn(), delete: vi.fn() },
@@ -27,6 +28,10 @@ vi.mock("@/lib/supabase", () => ({
         select: () => lectura,
         delete: () => ({
           eq: (columna: string, valor: string) => (filtro(columna, valor), borrar()),
+          neq: (columna: string, valor: string) => (
+            distinto(columna, valor),
+            { select: () => borrar() }
+          ),
         }),
       };
     },
@@ -37,6 +42,7 @@ vi.mock("next/headers", () => ({ cookies: async () => galletas }));
 vi.mock("next/navigation", () => ({ redirect }));
 
 import {
+  cerrarDemasSesiones,
   entrar,
   exigirAdmin,
   leerAdmin,
@@ -137,9 +143,11 @@ describe("entrar", () => {
     },
   );
 
-  test("un mail que no está en la lista no entra ni con un código", async () => {
+  test("un mail que no está en la lista consulta igual, con un hash que no sirve, y no entra", async () => {
+    // La base contesta que sí: aun así no entra.
     expect(await entrar("otro@example.com", "12345678")).toBe(false);
-    expect(rpc).not.toHaveBeenCalled();
+    expect(rpc).toHaveBeenCalledOnce();
+    expect(rpc.mock.calls[0][1].p_codigo_hash).not.toBe(sha256("12345678"));
     expect(galletas.set).not.toHaveBeenCalled();
   });
 
@@ -243,5 +251,30 @@ describe("salir", () => {
     borrar.mockResolvedValue({ error: { code: "57014" } });
     await expect(salir()).rejects.toMatchObject({ code: "57014" });
     expect(galletas.delete).toHaveBeenCalledOnce();
+  });
+});
+
+describe("cerrarDemasSesiones", () => {
+  const vence = (enMs: number) => ({ vence_en: new Date(Date.now() + enMs).toISOString() });
+
+  test("cierra todas menos la de este equipo y cuenta solo las vigentes", async () => {
+    conCookie(TOKEN);
+    borrar.mockResolvedValue({ data: [vence(60_000), vence(-60_000)], error: null });
+    expect(await cerrarDemasSesiones()).toBe(1);
+    expect(from).toHaveBeenCalledExactlyOnceWith("admin_sesiones");
+    expect(distinto).toHaveBeenCalledExactlyOnceWith("token_hash", sha256(TOKEN));
+    expect(galletas.delete).not.toHaveBeenCalled();
+  });
+
+  test.each([undefined, "cualquier cosa"])("con la cookie en %j no borra nada", async (valor) => {
+    if (valor) conCookie(valor);
+    await expect(cerrarDemasSesiones()).rejects.toMatchObject({ code: "sin sesión" });
+    expect(borrar).not.toHaveBeenCalled();
+  });
+
+  test("si falla la base, lanza con el código", async () => {
+    conCookie(TOKEN);
+    borrar.mockResolvedValue({ data: null, error: { code: "57014", message: "detalle interno" } });
+    await expect(cerrarDemasSesiones()).rejects.toMatchObject({ code: "57014" });
   });
 });

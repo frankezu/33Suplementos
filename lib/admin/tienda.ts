@@ -1,9 +1,8 @@
 import "server-only";
-import { ErrorParaMostrar, registrarError } from "@/lib/admin/accion";
-import { conTope } from "@/lib/admin/con-tope";
+import { ErrorParaMostrar } from "@/lib/admin/accion";
+import { avisarATodos } from "@/lib/admin/avisar";
 import { errorDeBase } from "@/lib/admin/error-de-base";
 import { mailCambioDeTienda } from "@/lib/admin/mail";
-import { mailsAdmin } from "@/lib/admin/sesion";
 import {
   cambioElWhatsapp,
   cambioLaCuenta,
@@ -13,7 +12,6 @@ import {
 } from "@/lib/admin/validaciones";
 import { porOrden } from "@/lib/catalogo/orden";
 import { type ConfigTienda, filaAConfig, filaSchema } from "@/lib/config";
-import { enviarMail, type Mail } from "@/lib/mail";
 import { getSupabase } from "@/lib/supabase";
 
 const COLUMNAS: Record<keyof ConfigTienda, string> = {
@@ -89,17 +87,6 @@ export async function guardarTienda(
   const whatsapp = cambioElWhatsapp(antes, t) ? guardada.whatsappTienda : null;
   if (cuenta || whatsapp) await avisarATodos(mailCambioDeTienda({ cuenta, whatsapp, quien: mail }));
   return guardada;
-}
-
-/**
- * Se espera a que salgan: en Netlify, lo que queda pendiente se corta. Van a la vez, para que uno
- * trabado no deje a los demás sin aviso. El cambio ya está guardado, así que un mail que falla
- * solo queda en el log.
- */
-async function avisarATodos(aviso: Mail) {
-  await Promise.all(
-    mailsAdmin().map((para) => conTope(enviarMail({ para, ...aviso })).catch(registrarError)),
-  );
 }
 
 export type CategoriaAdmin = {

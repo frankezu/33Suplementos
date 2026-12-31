@@ -103,7 +103,7 @@ export function Formulario() {
     <form key="codigo" method="post" onSubmit={ingresar} noValidate className="flex flex-col gap-4">
       <Aviso tipo="info">
         {paso === "mandado"
-          ? "Si tu mail está autorizado, el código llega en un minuto. Mirá también en correo no deseado. Podés pedir hasta 5 por hora."
+          ? "Si tu mail está autorizado, el código llega en un minuto. Mirá también en correo no deseado. Si no llega, pedí otro: podés pedir hasta 5 por hora."
           : "Escribí el último código que te llegó. Vence a los 10 minutos."}
       </Aviso>
       <Campo
