@@ -40,6 +40,8 @@ export function GuiaSuplemento(props: GuiaSuplementoProps) {
             <Link
               key={href}
               href={href}
+              // Se queda a la misma altura: subir de golpe corría los botones bajo el dedo.
+              scroll={false}
               aria-current={actual ? "page" : undefined}
               className="contorno-boton letra-boton flex h-11 items-center rounded-lg px-3.5 text-[0.8125rem] outline-none hover:[--contorno:var(--texto)] focus-visible:ring-3 focus-visible:ring-texto-suave aria-[current=page]:border-accion aria-[current=page]:border-t-repisa-canto aria-[current=page]:bg-accion aria-[current=page]:text-tiza sm:px-4 sm:text-[0.9375rem]"
             >

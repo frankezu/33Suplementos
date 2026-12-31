@@ -31,7 +31,11 @@ export default async function PaginaGuia(props: Props) {
   // Si falla, la guía se ve igual, sin ese link; el layout ya registra el error.
   const config = await getConfig().catch(() => null);
   return (
-    <Pagina titulo={{ fuerte: "¿Qué es", fino: `${guia.conArticulo}?` }} bajada={guia.bajada}>
+    <Pagina
+      titulo={{ fuerte: "¿Qué es", fino: `${guia.conArticulo}?` }}
+      bajada={guia.bajada}
+      dosRenglones
+    >
       <GuiaSuplemento
         guia={guia}
         estudios={estudiosDe(guia)}
