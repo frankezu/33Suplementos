@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import type { Ref } from "react";
 import { AgregarOContar } from "@/components/carrito/agregar-o-contar";
-import { nombreConSubmarca, type Producto } from "@/lib/catalogo/productos";
+import { nombreConSubmarca, textoElegir, type Producto } from "@/lib/catalogo/productos";
 import { formatearPesos } from "@/lib/formato";
 
 type OpcionesTarjetaProps = {
@@ -21,12 +21,6 @@ const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ac
     si el nombre pasa a otro renglón, al agregar se corre lo de abajo. */
 const TAMANO = "text-[clamp(0.6875rem,3.3vw,0.75rem)] sm:text-[0.8125rem]";
 const ETIQUETA = `letra-boton ${TAMANO}`;
-
-const PEDIDO = {
-  sabor: "Elegí el sabor",
-  tamaño: "Elegí el tamaño",
-  opción: "Elegí una opción",
-};
 
 /** Sabores o tamaños de un producto, dentro de su tarjeta. Cada uno se agrega y se cuenta aparte. */
 export function OpcionesTarjeta(props: OpcionesTarjetaProps) {
@@ -54,7 +48,7 @@ export function OpcionesTarjeta(props: OpcionesTarjetaProps) {
           <X aria-hidden className="size-5" />
         </button>
       </div>
-      <p className="mt-1 pl-0.5 text-sm text-texto-suave sm:pl-1">{PEDIDO[p.eleccion ?? "opción"]}</p>
+      <p className="mt-1 pl-0.5 text-sm text-texto-suave sm:pl-1">{textoElegir(p.eleccion)}</p>
       <ul className="mt-2 flex flex-col gap-2">
         {p.opciones.map((o) => {
           const cantidad = cantidades[o.id] ?? 0;

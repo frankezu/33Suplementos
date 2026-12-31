@@ -4,9 +4,11 @@ import {
   conStockPrimero,
   descuentoDe,
   disponibles,
+  elegidaAlAbrir,
   esSinFondo,
   nombreConSubmarca,
   opcionInicial,
+  textoElegir,
   textoStock,
 } from "./productos";
 import type { Variante } from "./variante";
@@ -224,6 +226,32 @@ describe("opcionInicial", () => {
   });
   test("mismo precio → la primera", () => expect(inicial([[300, 1], [300, 1]])).toBe(1));
   test("sin stock en ninguna → la más barata", () => expect(inicial([[700, 0], [300, 0]])).toBe(2));
+});
+
+describe("elegidaAlAbrir", () => {
+  const alAbrir = (variantes: Variante[]) =>
+    elegidaAlAbrir(agruparPorProducto(variantes)[0])?.id ?? null;
+
+  test("dos sabores con stock → ninguna", () => {
+    expect(alAbrir([v({ id: 1 }), v({ id: 2, sabor: "Vainilla" })])).toBeNull();
+  });
+  test("un solo sabor con stock → ese", () => {
+    expect(alAbrir([v({ id: 1, stock: 0 }), v({ id: 2, sabor: "Vainilla" })])).toBe(2);
+  });
+  test("una sola variante → esa", () => expect(alAbrir([v({ id: 1 })])).toBe(1));
+  test("todo agotado → la más barata", () => {
+    const barata = v({ id: 2, sabor: "Vainilla", stock: 0, precio: 900, precioVigente: 900 });
+    expect(alAbrir([v({ id: 1, stock: 0 }), barata])).toBe(2);
+  });
+});
+
+test.each([
+  ["sabor", "Elegí el sabor"],
+  ["tamaño", "Elegí el tamaño"],
+  ["opción", "Elegí una opción"],
+  [null, "Elegí una opción"],
+] as const)("textoElegir(%j) → %s", (eleccion, esperado) => {
+  expect(textoElegir(eleccion)).toBe(esperado);
 });
 
 test.each([

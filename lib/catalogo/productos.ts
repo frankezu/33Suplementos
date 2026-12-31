@@ -127,12 +127,28 @@ export function descuentoDe(
   return { porcentaje, hasta: porcentajes.some((p) => p !== porcentaje) };
 }
 
-/** La que aparece elegida al entrar: la más barata que se puede comprar; sin stock, de todas. */
+/** La que se muestra mientras no se elige: la más barata que se puede comprar; sin stock, de todas. */
 export function opcionInicial({ opciones }: Producto): Opcion {
   const precio = (o: Opcion) => o.precioOferta ?? o.precio;
   const hay = disponibles({ opciones });
   const [masBarata] = [...(hay.length ? hay : opciones)].sort((a, b) => precio(a) - precio(b));
   return masBarata;
+}
+
+/** La que aparece elegida en la página del producto. Null si primero hay que elegir. */
+export function elegidaAlAbrir(p: Producto): Opcion | null {
+  return p.eleccion ? null : opcionInicial(p);
+}
+
+const PEDIDO = {
+  sabor: "Elegí el sabor",
+  tamaño: "Elegí el tamaño",
+  opción: "Elegí una opción",
+};
+
+/** El título de las opciones. */
+export function textoElegir(eleccion: Producto["eleccion"]): string {
+  return PEDIDO[eleccion ?? "opción"];
 }
 
 export function textoStock(stock: number): string {
