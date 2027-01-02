@@ -6,7 +6,9 @@ import {
   disponibles,
   elegidaAlAbrir,
   esSinFondo,
+  linkOpcion,
   nombreConSubmarca,
+  opcionDelLink,
   opcionInicial,
   textoElegir,
   textoStock,
@@ -278,4 +280,14 @@ test("nombreConSubmarca junta submarca y nombre", () => {
     "Platinum Whey Protein",
   );
   expect(nombreConSubmarca({ submarca: null, nombre: "Creatina" })).toBe("Creatina");
+});
+
+test("el link de una opción la deja elegida", () => {
+  const link = linkOpcion({ id: 31, productoId: 7 });
+  expect(link).toBe("/productos/7?opcion=31");
+  expect(opcionDelLink(new URL(link, "https://x.com").search)).toBe(31);
+});
+
+test.each(["", "?otra=1", "?opcion=", "?opcion=abc"])("sin opción en el link (%j), ninguna", (q) => {
+  expect(opcionDelLink(q)).toBeNull();
 });

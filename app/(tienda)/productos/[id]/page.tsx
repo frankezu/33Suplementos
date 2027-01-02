@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getCatalogo, getConfig } from "@/lib/catalogo";
 import { agruparPorCategoria } from "@/lib/catalogo/categorias";
 import { agruparPorProducto, disponibles, opcionInicial } from "@/lib/catalogo/productos";
-import { descripcionProducto, openGraph } from "@/lib/compartir";
+import { baseDelSitio, descripcionProducto, openGraph } from "@/lib/compartir";
+import { datosDeProducto, enScript } from "@/lib/google";
 import { linkGuia } from "@/lib/guia";
 import { linkMaps } from "@/lib/maps";
 import { linkWhatsApp, textoConsultaProducto, textoConsultaStock } from "@/lib/whatsapp";
@@ -26,7 +27,8 @@ async function buscar({ params }: Props) {
   if (!producto) notFound();
   const categoria = agruparPorCategoria(variantes).find((c) => c.nombre === producto.categoria)!;
   const nombre = [producto.marca, producto.submarca, producto.nombre].filter(Boolean).join(" ");
-  return { producto, categoria, nombre };
+  const opciones = variantes.filter((v) => v.productoId === producto.id);
+  return { producto, categoria, nombre, opciones };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -39,7 +41,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function PaginaProducto(props: Props) {
-  const [{ producto, categoria, nombre }, config] = await Promise.all([
+  const [{ producto, categoria, nombre, opciones }, config] = await Promise.all([
     buscar(props),
     getConfig(),
   ]);
@@ -47,6 +49,11 @@ export default async function PaginaProducto(props: Props) {
   const agotado = disponibles(producto).length === 0;
   return (
     <div className="franja claro flex-1">
+      {/* Para Google: precio y stock de cada opción. No se ve. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: enScript(datosDeProducto(opciones, baseDelSitio())) }}
+      />
       <Ficha
         producto={producto}
         volver={{ texto: categoria.nombre, href: `/productos#${categoria.ancla}` }}

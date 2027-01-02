@@ -3,7 +3,7 @@
 import { ArrowLeft, ChevronUp, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { AgregarOContar } from "@/components/carrito/agregar-o-contar";
 import { IconoWhatsApp } from "@/components/whatsapp/icono";
 import {
@@ -11,6 +11,7 @@ import {
   elegidaAlAbrir,
   esSinFondo,
   nombreConSubmarca,
+  opcionDelLink,
   opcionInicial,
   textoElegir,
   textoStock,
@@ -45,15 +46,28 @@ type FichaProductoProps = {
 
 const FOCO = "rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-texto-suave";
 
+const sinAvisos = () => () => {};
+
+/** La opción con la que llega quien viene de Google. La página ya está armada: se lee al abrirla. */
+function useOpcionDelLink(): number | null {
+  return useSyncExternalStore(
+    sinAvisos,
+    () => opcionDelLink(window.location.search),
+    () => null,
+  );
+}
+
 const LETRA_BOTON = "h-full w-full text-[1.0625rem]";
 
 /**
  * Página de un producto. Las fotos, el precio y el botón son los de la opción elegida. Si hay varias
- * con stock, ninguna viene marcada: se elige antes de agregar.
+ * con stock, ninguna viene marcada, salvo que el link la pida: se elige antes de agregar.
  */
 export function FichaProducto(props: FichaProductoProps) {
   const { producto: p, volver, beneficio, guia, retiro, linkConsulta, cantidades } = props;
-  const [elegidaId, setElegidaId] = useState<number | null>(null);
+  const [tocadaId, setTocadaId] = useState<number | null>(null);
+  const delLink = useOpcionDelLink();
+  const elegidaId = tocadaId ?? delLink;
   const [pidiendo, setPidiendo] = useState(false);
   const opciones = useRef<HTMLFieldSetElement>(null);
   const elegida = p.opciones.find((o) => o.id === elegidaId) ?? elegidaAlAbrir(p);
@@ -149,7 +163,7 @@ export function FichaProducto(props: FichaProductoProps) {
                     value={o.id}
                     checked={o.id === elegida?.id}
                     disabled={o.stock === 0}
-                    onChange={() => setElegidaId(o.id)}
+                    onChange={() => setTocadaId(o.id)}
                     className="sr-only"
                   />
                   {o.etiqueta}

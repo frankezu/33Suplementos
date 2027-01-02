@@ -101,6 +101,16 @@ export function agruparPorProducto(variantes: Variante[]): Producto[] {
   return [...grupos.values()].map(aProducto);
 }
 
+/** La página del producto, con esa opción ya elegida. */
+export function linkOpcion({ id, productoId }: Pick<Variante, "id" | "productoId">): string {
+  return `/productos/${productoId}?opcion=${id}`;
+}
+
+/** El id de la opción que pide el link, o null. Puede no ser una del producto. */
+export function opcionDelLink(busqueda: string): number | null {
+  return Number(new URLSearchParams(busqueda).get("opcion")) || null;
+}
+
 /** Como se nombra un producto debajo de su marca: la submarca distingue a los que se llaman igual. */
 export function nombreConSubmarca({ submarca, nombre }: Pick<Producto, "submarca" | "nombre">) {
   return unir([submarca, nombre], " ");
