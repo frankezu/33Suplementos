@@ -21,8 +21,11 @@ export const metadata: Metadata = {
   },
   description: "Suplementos de las mejores marcas. Comprá hoy y retirá mañana en Allen.",
   openGraph: openGraph(),
-  // Tienda en prueba: que los buscadores no la muestren. Se saca al abrir al público.
-  robots: { index: false, follow: false },
+  // La tienda también responde en la dirección de Netlify: esta les dice a los buscadores cuál es
+  // la principal. "./" es la de cada página, sin lo que venga después de "?".
+  alternates: { canonical: "./" },
+  // Demuestra a Google (Merchant Center) que el sitio es nuestro. No es secreta: sale en la página.
+  verification: { google: "8FOpFzMvVBEy1-xqZ7sY6sgkT4AlhL5fxApKaazExnM" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
